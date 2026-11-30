@@ -242,6 +242,11 @@ if (buffett(bs0).v !== buffett(Object.assign({}, bs0)).v) errs.push("Buffett oyu
   const vN = valuation(Object.assign({}, bs0, {eps: -1, fcf: -1, roe: -5})), cN = cheapness(Object.assign({}, bs0, {eps: -1, fcf: -1, roe: -5}));
   if (vN.fair != null || !vN.why || cN !== null) errs.push("kazancı olmayan hissede model değeri hesaplanamaz olmalı");
   if (!(vN.methods.some(x => x.id === "pb") || true)) errs.push("(bilgi) karşılaştırma yöntemi bulunamadı");
+  // 4b) TEK bağımsız yöntemle değer üretilmez (BAHKM vakası: zarardaki şirketin küçük pozitif nakit akışı %14.056 "pahalı" üretiyordu)
+  const bahk = Object.assign({}, bs0, {sector: "Industrials", eps: -4.97, roe: -19, epsg: -678, fcf: 7.9e6, mcap: 1.1e10, close: 208, bvps: 26.7}), vB = valuation(bahk);
+  if (vB.absN !== 1 || vB.fair != null || !/yalnız 1 bağımsız/.test(vB.why || "") || cheapness(bahk) !== null) errs.push("tek bağımsız yöntemle model değeri üretilmemeli: " + JSON.stringify({a: vB.absN, f: vB.fair, w: vB.why}));
+  const two = valuation(Object.assign({}, bs0, {sector: "Industrials", eps: 2, roe: 20, epsg: 30, fcf: 5e9, mcap: 2e10, close: 40, bvps: 10}));
+  if (two.absN < 2 || two.fair == null || !(two.lo <= two.fair && two.fair <= two.hi)) errs.push("iki bağımsız yöntemle model değeri üretilmeli ve aralık içinde olmalı");
   // 5) bağımsız yöntem sayısı raporlanır ve sektör çarpanlarını saymaz
   if (vA.absN !== vA.methods.filter(x => !x.rel).length) errs.push("absN bağımsız yöntem sayısı olmalı");
   stat.val_indep = UNI.filter(s => s.ok && s.tl >= 10 && valuation(s).fair != null).length;

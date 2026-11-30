@@ -41,6 +41,11 @@ setTimeout(async function () {
     var dhh = dataHealth(5); ok("veri_sagligi", dhh && dhh.score >= 0 && dhh.score <= 100 && ["IYI", "İYİ", "DİKKAT", "KÖTÜ"].indexOf(dhh.label) >= 0);
     var sh = scoreHealth(); ok("skor_sagligi", !!sh && typeof sh.label === "string"); ok("brifing_uc_cumle", briefSentences().length === 3);
     show("dashboard"); ok("brifing_karti", ($("briefCard").innerHTML || "").indexOf("Brifing") >= 0); ok("isi_haritasi", document.querySelectorAll(".ht").length > 20);
+    var bs1 = briefSentences()[0]; ok("brifing_rejim_gerekcesi_ve_seans_dili", bs1.indexOf("son seansta") >= 0 && (!REGIME || !REGIME.idx || bs1.indexOf("günlük ortalamanın") >= 0) && bs1.indexOf("NaN") < 0 && bs1.indexOf("hisse düşüyor") < 0);
+    ok("brifing_rejim_aciklamasi", ($("briefCard").innerHTML || "").indexOf("yükselen/düşen sayısı tek seansı gösterir") >= 0);
+    show("dashboard"); var gpb = $("briefCard").querySelector('[data-go="gunici"]'); ok("brifing_gunluk_plani_dugmesi_var", !!gpb && !gpb.dataset.bound); gpb.click(); ok("brifing_gunluk_plani_acar", view === "gunici" && $("v-gunici").classList.contains("show")); show("dashboard");
+    var chb = cheapBadge(Object.assign({}, UNIVERSE.filter(function (s) { return s.ok && s.sector !== "Finance"; })[0], {eps: 0.001, bvps: 1, roe: 1, fcf: 0.5, close: 1000, mcap: 5e9, epsg: 0}));
+    ok("ucuz_pahali_asiri_yuzde_kisaltilir", chb.indexOf("PAHALI") >= 0 && chb.indexOf("&gt;%500") >= 0 && chb.indexOf("NaN") < 0);
     /* ---- Gunluk / Risk / Takvim ---- */
     show("gunluk"); $("jN").value = s0.name; $("jQ").value = "100"; $("jP").value = String(s0.close * 0.95); $("jS").value = String(s0.close * 0.90); $("jT").value = String(s0.close * 1.1);
     document.querySelector("[data-jadd]").click(); ok("gunluk_eklendi", JR.trades.length === 1);

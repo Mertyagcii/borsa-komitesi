@@ -801,11 +801,13 @@ function valuation(s) {
   if (st && st.medPb > 0 && book) m.push({id: "pb", rel: true, l: `Sektör medyan PD/DD (${fmt(st.medPb, 2)}) × defter değeri`, v: st.medPb * book});
   const med = a => a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null;
   const vals = m.filter(x => !x.rel).map(x => x.v).filter(x => x > 0).sort((a, b) => a - b), rv = m.filter(x => x.rel).map(x => x.v).filter(x => x > 0).sort((a, b) => a - b);
-  const mid = med(vals), relMid = med(rv), spread = vals.length >= 2 ? vals[vals.length - 1] / vals[0] : null;
-  return {book, price: s.close, pbNow: book ? s.close / book : null, methods: m, absN, lo: vals.length ? vals[0] : null, hi: vals.length ? vals[vals.length - 1] : null, fair: mid,
+  /* Model değeri için EN AZ İKİ bağımsız yöntem gerekir. Tek yöntem (ör. zarardaki bir şirketin küçük pozitif nakit akışı) bir değer değil bir gürültüdür: BAHKM (EPS −4,97, ROE −%19, nakit akışı verimi %0,07)
+     tek yöntemle 1,5 TL "adil değer" bulup fiyatı %14.056 pahalı gösteriyordu. Tek yöntemli hisselerde değer hesaplanamaz sayılır; sektör çarpanı karşılaştırması ayrı gösterilir. */
+  const mid1 = med(vals), enough = vals.length >= 2, mid = enough ? mid1 : null, relMid = med(rv), spread = enough ? vals[vals.length - 1] / vals[0] : null;
+  return {book, price: s.close, pbNow: book ? s.close / book : null, methods: m, absN, lo: enough ? vals[0] : null, hi: enough ? vals[vals.length - 1] : null, fair: mid,
     upside: mid ? (mid / s.close - 1) * 100 : null, bookUpside: book ? (book / s.close - 1) * 100 : null, confidence: spread == null ? "az yöntem" : spread < 1.6 ? "yüksek" : spread < 3 ? "orta" : "düşük",
     relFair: relMid, relUpside: relMid ? (relMid / s.close - 1) * 100 : null,
-    why: mid == null ? (s.eps > 0 || s.fcf > 0 ? "bağımsız yöntemlerin değeri sıfır/negatif" : "kazanç ve serbest nakit akışı yok: adil değer hesaplanamaz") : null};
+    why: mid == null ? (vals.length === 1 ? "yalnız 1 bağımsız yöntem var (kazanç ya da nakit akışı tek başına yeterli değil)" : s.eps > 0 || s.fcf > 0 ? "bağımsız yöntemlerin değeri sıfır/negatif" : "kazanç ve serbest nakit akışı yok: adil değer hesaplanamaz") : null};
 }
 
 
