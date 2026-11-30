@@ -250,6 +250,15 @@ if (buffett(bs0).v !== buffett(Object.assign({}, bs0)).v) errs.push("Buffett oyu
   // 5) bağımsız yöntem sayısı raporlanır ve sektör çarpanlarını saymaz
   if (vA.absN !== vA.methods.filter(x => !x.rel).length) errs.push("absN bağımsız yöntem sayısı olmalı");
   stat.val_indep = UNI.filter(s => s.ok && s.tl >= 10 && valuation(s).fair != null).length;
+  // 6) Değerleme tablosu dereceleri: güçlü şirket yüksek, zayıf şirket düşük derece; finansta mali durum/nakit akışı hesaplanmaz; veri yoksa null
+  const strong = stockGrades(Object.assign({}, bs0, {sector: "Industrials", cr: 2.2, de: 0.2, nd: -1e9, ebitda: 5e9, fcf: 4e9, mcap: 3e10, fcfpos4: 4, revg: 80, epsg: 90, eps: 5, roe: 25, nm: 22, nipos8: 8}));
+  const weak = stockGrades(Object.assign({}, bs0, {sector: "Industrials", cr: 0.5, de: 3, nd: 8e9, ebitda: 1e9, fcf: -2e9, mcap: 3e10, fcfpos4: 0, revg: 5, epsg: -50, eps: -1, roe: -15, nm: -10, nipos8: 1}));
+  if (!["mali", "nakit", "buyume", "karlilik"].every(k => strong[k].lv >= 4 && weak[k].lv <= 2 && strong[k].p > weak[k].p)) errs.push("dereceler güçlü/zayıf şirketi ayırmıyor: " + JSON.stringify({s: strong, w: weak}));
+  const bnk = stockGrades(Object.assign({}, bs0, {sector: "Finance", cr: 0.4, de: 1.4, fcf: 2e11, mcap: 5e11, roe: 40, nm: 22, revg: 60, epsg: 70, eps: 9, nipos8: 8}));
+  if (bnk.mali.p != null || bnk.nakit.p != null || !/finans/.test(bnk.mali.why) || bnk.karlilik.p == null) errs.push("finansta mali durum/nakit akışı hesaplanmamalı, kârlılık hesaplanmalı");
+  const none = stockGrades(Object.assign({}, bs0, {sector: "Industrials", cr: null, de: null, nd: null, ebitda: null, fcf: null, fcfpos4: null, revg: null, epsg: null, eps: null, roe: null, nm: null, nipos8: null}));
+  if (!["mali", "nakit", "buyume", "karlilik"].every(k => none[k].p == null && none[k].lab == null)) errs.push("verisi olmayan hissede derece null olmalı");
+  if (gradeLab(0).lab !== "Zayıf" || gradeLab(19.9).lab !== "Zayıf" || gradeLab(20).lab !== "Adil" || gradeLab(80).lab !== "Mükemmel" || gradeLab(100).lab !== "Mükemmel" || gradeLab(null) !== null) errs.push("derece sınırları hatalı");
 }
 // --- Takas filtresi (AKD birikim/dağıtım) ---
 const hist3 = [0.15, 0.2, 0.12].map((b, i) => ({d: "2026-10-1" + i, bal: b, conc: 0.1, vol: 1000, sak5: 40 + i * 2})), au3 = {d: "2026-10-12", bal: 0.12, conc: 0.1, n: 3, hist: hist3};

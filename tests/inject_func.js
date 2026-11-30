@@ -170,6 +170,16 @@ setTimeout(async function () {
     ok("deger_taramasi_siralama_ve_kume", vsr.book.every(function (r, i, a) { return i === 0 || a[i - 1].ey >= r.ey; }) && vsr.fair.every(function (r, i, a) { return i === 0 || a[i - 1].disc >= r.disc; }) && vsr.both.length <= Math.min(vsr.book.length, vsr.fair.length));
     ok("deger_taramasi_ana_sayfada", vsh.indexOf("Değer taraması") >= 0 && vsh.indexOf("Defter değerinin altında") >= 0 && vsh.indexOf("Alım sinyali değildir") >= 0 && vsh.indexOf("NaN") < 0 && vsh.indexOf("undefined") < 0);
     kpSym = null; renderKokpit(); ok("deger_taramasi_kokpit_giris", $("kpBody").innerHTML.indexOf("Değer taraması") >= 0);
+    /* ---- Degerleme Tablosu: fiyat, model degeri, fark, 4 derece, F/K ---- */
+    dtP = {minTl: 10, q: "", sort: "up", dir: -1, lim: 100, onlyFair: true}; show("degerleme"); var dth = $("dtView").innerHTML, dtr = dtRows();
+    ok("degerleme_tablosu_acilir", dth.indexOf("Değerleme Tablosu") >= 0 && dth.indexOf("Mali durum") >= 0 && dth.indexOf("Nakit akışı") >= 0 && dth.indexOf("Kârlılık") >= 0 && dth.indexOf("NaN") < 0 && dth.indexOf("undefined") < 0 && dtr.length > 0);
+    ok("degerleme_tablosu_siralama_fark_azalan", dtr.every(function (r, i, a) { return i === 0 || a[i - 1].v.upside >= r.v.upside; }) && dtr.every(function (r) { return r.v.fair != null; }));
+    ok("degerleme_tablosu_dereceler_gecerli", dtr.every(function (r) { return ["mali", "nakit", "buyume", "karlilik"].every(function (k) { var g = r.g[k]; return g.p == null ? g.lab == null : g.p >= 0 && g.p <= 100 && g.lv >= 1 && g.lv <= 5; }); }));
+    dtP = Object.assign({}, dtP, {sort: "mali", dir: -1}); renderDegerleme(); var dtm = dtRows().filter(function (r) { return r.g.mali.p != null; });
+    ok("degerleme_tablosu_derece_siralama", dtm.length > 1 && dtm.every(function (r, i, a) { return i === 0 || a[i - 1].g.mali.p >= r.g.mali.p; }));
+    var dq = UNIVERSE.find(function (s) { return s.ok && avgTl(s) >= 10; }); dtP = Object.assign({}, dtP, {q: dq.name, sort: "up"}); renderDegerleme();
+    ok("degerleme_tablosu_arama", dtRows().some(function (r) { return r.s.name === dq.name; }) && $("dtView").innerHTML.indexOf(dq.name) >= 0);
+    dtP = {minTl: 10, q: "", sort: "up", dir: -1, lim: 100, onlyFair: true}; show("dashboard");
     /* ---- Olasilik tahmini + hisse bazli dogruluk: Kokpit, yan panel, Zaman Taramasi, Tarama Senaryolari ---- */
     var okh = kpOutlook(ogk), fa = fcAcc(ogk.name, 21);
     ok("tahmin_gunluk_ufuk_var", !!FORECAST.horizons["1"] && !!FORECAST.s[ogk.name].f["1"] && okh.indexOf("Günlük") >= 0);

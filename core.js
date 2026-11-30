@@ -1598,6 +1598,37 @@ function valueScreens(uni, P) {
 }
 
 /* =====================================================================================
+   DEĞERLEME TABLOSU DERECELERİ (Mali Durum / Nakit Akışı / Büyüme / Kârlılık): her biri 0-100 puan, 5 basamak.
+   Şirketin KENDİ verisinden, açık eşiklerle hesaplanır (alt puanların ortalaması; ≥ 2 alt puan şart, büyümede ≥ 1). Eşikler bir yargıdır; geçmiş getiriyle DOĞRULANMADI,
+   yalnız "bu şirketin rakamları nasıl" özetidir (al/sat sinyali değil). Finans (banka vb.) için borç/nakit akışı kavramları farklı olduğundan mali durum ve nakit akışı hesaplanmaz.
+   Reel hesap: nominal büyüme enflasyon varsayımıyla reele çevrilir (TMS 29 sonrası rakamlar). */
+const GRADE_LABS = [[20, "Zayıf", 1], [40, "Adil", 2], [60, "İyi", 3], [80, "Çok iyi", 4], [101, "Mükemmel", 5]];
+function gradeLab(p) { if (p == null) return null; const g = GRADE_LABS.find(x => p < x[0]); return {lab: g[1], lv: g[2]}; }
+function stepPts(v, steps, low) { // steps: [[eşik, puan]...] büyükten küçüğe; hiçbiri sağlanmazsa low
+  for (const [t, p] of steps) if (v >= t) return p; return low;
+}
+function gradeAvg(parts, minN) { const xs = parts.filter(p => p != null); return xs.length >= minN ? xs.reduce((a, b) => a + b, 0) / xs.length : null; }
+function stockGrades(s) {
+  const fin = isFin(s), infl = macro().infl, real = g => g == null ? null : ((1 + g / 100) / (1 + infl) - 1) * 100;
+  const ltlLe = (v, steps, hi) => { for (const [t, p] of steps) if (v <= t) return p; return hi; }; // küçük iyi
+  let mali = null, nakit = null;
+  if (!fin) {
+    const nde = s.nd == null ? null : s.nd <= 0 ? 100 : s.ebitda > 0 ? ltlLe(s.nd / s.ebitda, [[1, 90], [2, 70], [3, 50], [5, 25]], 5) : 0;
+    mali = gradeAvg([s.cr == null ? null : stepPts(s.cr, [[2, 100], [1.5, 80], [1.2, 65], [1, 45], [0.8, 25]], 10),
+      s.de == null ? null : ltlLe(s.de, [[0.3, 100], [0.6, 80], [1, 60], [1.5, 40], [2.5, 20]], 5), nde], 2);
+    const fy = s.fcf != null && s.mcap > 0 ? s.fcf / s.mcap * 100 : null;
+    nakit = gradeAvg([fy == null ? null : fy <= 0 ? 5 : stepPts(fy, [[10, 100], [6, 80], [3, 60], [1, 40]], 25), s.fcfpos4 == null ? null : s.fcfpos4 * 25], 2);
+  }
+  const rg = real(s.revg), eg = s.eps != null && s.eps <= 0 ? -100 : real(s.epsg);
+  const buyume = gradeAvg([rg == null ? null : stepPts(rg, [[30, 100], [15, 85], [5, 70], [0, 55], [-10, 30]], 10), eg == null ? null : stepPts(eg, [[40, 100], [20, 85], [5, 70], [0, 55], [-20, 30]], 10)], 1);
+  const rr = roeRealPct(s);
+  const karl = gradeAvg([rr == null ? null : stepPts(rr, [[20, 100], [12, 85], [6, 65], [2, 45], [0, 25]], 5), s.nm == null ? null : stepPts(s.nm, [[20, 100], [10, 80], [5, 60], [1, 40], [0, 20]], 5), s.nipos8 == null ? null : s.nipos8 * 12.5], 2);
+  const mk = (p, why) => p == null ? {p: null, lab: null, lv: 0, why} : Object.assign({p, why}, gradeLab(p));
+  return {mali: mk(mali, fin ? "finans şirketlerinde borç/nakit akışı ölçütleri geçerli değil" : "veri yetersiz"), nakit: mk(nakit, fin ? "finans şirketlerinde serbest nakit akışı geçerli değil" : "veri yetersiz"),
+    buyume: mk(buyume, "veri yetersiz"), karlilik: mk(karl, "veri yetersiz"), fin};
+}
+
+/* =====================================================================================
    YORUMCU NOTLARI KARNESİ: kullanıcının kendi girdiği yorumlar (X hesapları, TradingView fikirleri, aracı kurum/birim görüşleri, tanıdıklar...). Otomatik çekilmez:
    X'in ücretsiz API'si yok ve kişi/hesap sınıflaması (ör. "tahtacı") doğrulanamaz bir iddiadır. Bunun yerine her yorumun YÖNÜ (al/sat) ve tarihi kaydedilir,
    sonradan 5/10/20 iş günü içinde BIST 100'e göre fazla getiriyle ölçülür; yorumcu "ünlü" değil "isabetli mi" diye değerlendirilir (%95 Wilson aralığı, n < 30 yetersiz). */

@@ -355,6 +355,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
       <a data-view="dashboard"><i data-ico="grid"></i>Genel Bakış</a>
       <a data-view="analiz"><i data-ico="search"></i>Analiz Masası</a>
       <a data-view="tarama"><i data-ico="filter"></i>Tarama Senaryoları</a>
+      <a data-view="degerleme"><i data-ico="list"></i>Değerleme Tablosu</a>
       <a data-view="halkaarz"><i data-ico="award"></i>Halka Arz</a>
       <a data-view="ozelveri"><i data-ico="clipboard"></i>Özel Veri (Takas/AKD)</a>
       <a data-view="grafik"><i data-ico="bars"></i>Grafik &amp; Göstergeler</a>
@@ -524,6 +525,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
     <div class="view" id="v-defter"><section class="card" id="dfView"></section></div>
     <div class="view" id="v-ongoru"><section class="card" id="ogView"></section></div>
     <div class="view" id="v-arena"><section class="card" id="arenaView"></section></div>
+    <div class="view" id="v-degerleme"><section class="card" id="dtView"></section></div>
     <div class="view" id="v-kalite"><section class="card" id="qdView"></section></div>
     <div class="view" id="v-yorumcu"><section class="card" id="cmView"></section></div>
     <div class="view" id="v-gunici"><section class="card" id="giView"></section></div>
@@ -1605,6 +1607,44 @@ document.addEventListener("change", e => {
   qdP = {minQual: +$("qdQ").value || 0, p1m: -(+$("qdM").value || 0), dd52: -(+$("qdD").value || 0)}; store.set("qdP", qdP); renderQualityDip();
 });
 document.addEventListener("click", e => { if (view === "kalite" && e.target.closest("[data-qdreset]")) { qdP = {minQual: 55, p1m: -8, dd52: -25}; store.set("qdP", qdP); renderQualityDip(); } });
+
+/* ---------- Değerleme Tablosu: fiyat, model değeri, fark, 4 derece, F/K ---------- */
+let dtP = store.get("dtP", {minTl: 10, q: "", sort: "up", dir: -1, lim: 100, onlyFair: true});
+const DT_COL = {1: "down", 2: "", 3: "", 4: "up", 5: "up"};
+function dtGrade(g) { return g.lab ? `<span class="${DT_COL[g.lv]}" title="${esc(g.lab)} · puan ${fmt(g.p, 0)}/100" style="${g.lv === 5 ? "font-weight:700;" : ""}${g.lv === 2 ? "color:var(--warn)" : ""}">${esc(g.lab)}</span>` : `<span class="mute" title="${esc(g.why)}">–</span>`; }
+function dtRows() {
+  const q = (dtP.q || "").trim().toUpperCase();
+  const rows = UNIVERSE.filter(s => s.close > 0 && (!q || s.name.includes(q) || (s.description || "").toUpperCase().includes(q)) && (q || avgTl(s) >= dtP.minTl)).map(s => {
+    let v = null, g = null; try { v = valuation(s); g = stockGrades(s); } catch (e) { return null; }
+    return {s, v, g};
+  }).filter(r => r && (!dtP.onlyFair || r.v.fair != null || (dtP.q || "").trim()));
+  const key = {up: r => r.v.upside, fair: r => r.v.fair, price: r => r.s.close, pe: r => r.s.pe, name: r => r.s.name, mali: r => r.g.mali.p, nakit: r => r.g.nakit.p, buyume: r => r.g.buyume.p, karl: r => r.g.karlilik.p}[dtP.sort] || (r => r.v.upside);
+  return rows.sort((a, b) => { const x = key(a), y = key(b), nz = dtP.dir > 0 ? 1e12 : -1e12; return typeof x === "string" ? dtP.dir * x.localeCompare(y) : dtP.dir * ((x ?? nz) - (y ?? nz)); });
+}
+function renderDegerleme() {
+  const el = $("dtView"), all = dtRows(), L = all.slice(0, dtP.lim);
+  const th = (k, n, tip) => `<th data-dts="${k}" title="${esc(tip || "")}" style="cursor:pointer;${k === "name" ? "text-align:left" : ""}">${n}${dtP.sort === k ? (dtP.dir > 0 ? " ▲" : " ▼") : ""}</th>`;
+  el.innerHTML = `<h2>Değerleme Tablosu <span class="sub">${all.length} hisse · model değeri + 4 derece</span></h2>
+    <p class="note"><b>Fark</b> = modelin hesapladığı değere göre fiyatın uzaklığı (+ = fiyat model değerinin altında). <b>Model değeri</b> en az 2 bağımsız yöntemin (kazanç, nakit akışı, ROE'li PD/DD) ortancasıdır; 2 yöntem yoksa "–" yazılır. <b>Dereceler</b> şirketin kendi rakamlarından açık eşiklerle hesaplanır (Zayıf → Adil → İyi → Çok iyi → Mükemmel): <b>Mali durum</b> (cari oran, borç/özsermaye, net borç/FAVÖK), <b>Nakit akışı</b> (serbest nakit akışı verimi, son 4 çeyrekte pozitif sayısı), <b>Büyüme</b> (reel satış ve kazanç büyümesi), <b>Kârlılık</b> (reel ROE, net marj, son 8 çeyrekte kârlı sayısı). Hücrenin üstüne gelince puan görünür. <b>Uyarı:</b> hem model değeri hem dereceler geçmiş getiriyle henüz doğrulanmadı; "ucuz" görünen çoğu zaman düşük kaliteli ya da veri hatasıdır, bu liste karar değil ilk süzgeçtir. Finans şirketlerinde mali durum ve nakit akışı hesaplanmaz. Analist hedef fiyatı verimiz yok, bu yüzden o sütun yok.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0">
+      <label>Ara<input id="dtQ" type="search" placeholder="hisse kodu / ad" value="${esc(dtP.q || "")}" style="width:150px"></label>
+      <label>Min. günlük hacim (mn TL)<input id="dtTl" type="number" min="0" step="5" value="${dtP.minTl}" style="width:90px"></label>
+      <label><input id="dtFair" type="checkbox" ${dtP.onlyFair ? "checked" : ""}> Yalnız model değeri hesaplananlar</label></div>
+    ${L.length ? `<div class="tw"><table class="arena"><thead><tr>${th("name", "Hisse")}${th("price", "Fiyat")}${th("up", "Fark", "Model değerine göre; + = fiyat altında")}${th("fair", "Model değeri")}<th title="Bağımsız yöntem sayısı ve uyumu">Güven</th>${th("mali", "Mali durum")}${th("nakit", "Nakit akışı")}${th("buyume", "Büyüme")}${th("karl", "Kârlılık")}${th("pe", "F/K")}</tr></thead><tbody>
+    ${L.map(({s, v, g}) => `<tr data-x="${esc(s.name)}" style="cursor:pointer"><td style="text-align:left"><b>${esc(s.name)}</b><span class="nm" style="display:block;font-size:11px;color:var(--mute)">${esc(s.description || "")}</span></td><td>${fmt(s.close)}</td>
+      <td class="${v.upside == null ? "mute" : v.upside >= 0 ? "up" : "down"}"><b>${v.upside == null ? "–" : (v.upside >= 0 ? "+" : "−") + (Math.abs(v.upside) > 500 ? ">%500" : "%" + fmt(Math.abs(v.upside), 1))}</b></td><td>${v.fair == null ? '<span class="mute" title="' + esc(v.why || "") + '">–</span>' : fmt(v.fair)}</td><td class="mute">${v.fair == null ? "–" : v.absN + " yöntem · " + esc(v.confidence)}</td>
+      <td>${dtGrade(g.mali)}</td><td>${dtGrade(g.nakit)}</td><td>${dtGrade(g.buyume)}</td><td>${dtGrade(g.karlilik)}</td><td>${s.pe > 0 ? fmt(s.pe, 2) : s.pe < 0 ? '<span class="down">' + fmt(s.pe, 2) + "</span>" : "–"}</td></tr>`).join("")}</tbody></table></div>
+      ${all.length > L.length ? `<p><button data-dtmore="1">Daha fazla göster (${all.length - L.length} hisse daha)</button></p>` : ""}` : '<p class="mute">Bu filtrelerle hisse yok. Hacim eşiğini düşürün ya da "yalnız model değeri hesaplananlar" seçimini kapatın.</p>'}`;
+}
+document.addEventListener("change", e => {
+  if (view !== "degerleme" || !["dtQ", "dtTl", "dtFair"].includes(e.target.id)) return;
+  dtP = Object.assign({}, dtP, {q: $("dtQ").value, minTl: +$("dtTl").value || 0, onlyFair: $("dtFair").checked, lim: 100}); store.set("dtP", dtP); renderDegerleme();
+});
+document.addEventListener("click", e => {
+  if (view !== "degerleme") return;
+  const h = e.target.closest("[data-dts]"); if (h) { const k = h.dataset.dts; dtP = Object.assign({}, dtP, k === dtP.sort ? {dir: -dtP.dir} : {sort: k, dir: k === "name" || k === "pe" ? 1 : -1}); store.set("dtP", dtP); renderDegerleme(); return; }
+  if (e.target.closest("[data-dtmore]")) { dtP = Object.assign({}, dtP, {lim: dtP.lim + 200}); renderDegerleme(); }
+});
 
 /* ---------- KAP ve aracı kurum akışı (detay paneli) ---------- */
 function kapKurumHtml(s) {
@@ -4304,6 +4344,7 @@ function refreshView() {
   else if (view === "defter") renderDefter();
   else if (view === "ongoru") renderOngoru();
   else if (view === "kalite") renderQualityDip();
+  else if (view === "degerleme") renderDegerleme();
   else if (view === "yorumcu") renderCommentators();
   else if (view === "halkaarz") renderIpo();
   else if (view === "gunluk") renderJournal();
