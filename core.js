@@ -1628,6 +1628,24 @@ function stockGrades(s) {
     buyume: mk(buyume, "veri yetersiz"), karlilik: mk(karl, "veri yetersiz"), fin};
 }
 
+/* YILLIK LİSTE (Plan sayfası): 1 yıllık bakışta "kaliteli ve model değerinin altında" şirketler. Tüm ölçütler KANITSIZ bağlamdır (valuation_eval.json: derece IC ≈ +0,1 ama anlamlı değil; model farkı ≈ 0).
+   Şart: likit (≥10 mn TL), piyasa değeri ≥1 mlr, GYO değil, ≥3 derece hesaplanabilir ve ortalaması ≥60, model değeri var (≥2 bağımsız yöntem) ve fiyat modelin %15-200 altında (>%200 veri sorunu sayılır).
+   Sıralama: derece ortalaması ×0,6 + (fark, en çok 100) ×0,4. */
+function yearList(uni, P) {
+  P = Object.assign({minTl: 10, minMcap: 1e9, minGrade: 60, minUp: 15, maxUp: 200}, P || {});
+  const out = [];
+  for (const s of uni) {
+    try {
+      if (!s.ok || !(avgTl(s) >= P.minTl) || !(s.mcap >= P.minMcap) || /GYO$/.test(s.name)) continue;
+      const v = valuation(s); if (v.fair == null || !(v.upside >= P.minUp && v.upside <= P.maxUp)) continue;
+      const g = stockGrades(s), gm = ["mali", "nakit", "buyume", "karlilik"].map(k => g[k].p).filter(x => x != null); if (gm.length < 3) continue;
+      const grade = gm.reduce((a, b) => a + b, 0) / gm.length; if (grade < P.minGrade) continue;
+      out.push({s, grade, upside: v.upside, fair: v.fair, absN: v.absN, conf: v.confidence, g, rank: grade * 0.6 + Math.min(v.upside, 100) * 0.4});
+    } catch (e) { /* atla */ }
+  }
+  return out.sort((a, b) => b.rank - a.rank);
+}
+
 /* =====================================================================================
    YORUMCU NOTLARI KARNESİ: kullanıcının kendi girdiği yorumlar (X hesapları, TradingView fikirleri, aracı kurum/birim görüşleri, tanıdıklar...). Otomatik çekilmez:
    X'in ücretsiz API'si yok ve kişi/hesap sınıflaması (ör. "tahtacı") doğrulanamaz bir iddiadır. Bunun yerine her yorumun YÖNÜ (al/sat) ve tarihi kaydedilir,

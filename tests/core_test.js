@@ -259,6 +259,8 @@ if (buffett(bs0).v !== buffett(Object.assign({}, bs0)).v) errs.push("Buffett oyu
   if (bnk.mali.p != null || bnk.nakit.p != null || !/finans/.test(bnk.mali.why) || bnk.karlilik.p == null) errs.push("finansta mali durum/nakit akışı hesaplanmamalı, kârlılık hesaplanmalı");
   const none = stockGrades(Object.assign({}, bs0, {sector: "Industrials", cr: null, de: null, nd: null, ebitda: null, fcf: null, fcfpos4: null, revg: null, epsg: null, eps: null, roe: null, nm: null, nipos8: null}));
   if (!["mali", "nakit", "buyume", "karlilik"].every(k => none[k].p == null && none[k].lab == null)) errs.push("verisi olmayan hissede derece null olmalı");
+  const yl0 = yearList(UNI); if (!yl0.every(o => o.grade >= 60 && o.upside >= 15 && o.upside <= 200 && !/GYO$/.test(o.s.name)) || !yl0.every((o, i, a) => i === 0 || a[i - 1].rank >= o.rank)) errs.push("yıllık liste koşulları/sıralaması hatalı");
+  if (yearList(UNI, {minGrade: 101}).length !== 0) errs.push("yıllık liste: imkansız derece eşiğinde boş olmalı");
   if (gradeLab(0).lab !== "Zayıf" || gradeLab(19.9).lab !== "Zayıf" || gradeLab(20).lab !== "Adil" || gradeLab(80).lab !== "Mükemmel" || gradeLab(100).lab !== "Mükemmel" || gradeLab(null) !== null) errs.push("derece sınırları hatalı");
 }
 // --- Takas filtresi (AKD birikim/dağıtım) ---

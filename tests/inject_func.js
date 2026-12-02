@@ -182,6 +182,21 @@ setTimeout(async function () {
     dtP = {minTl: 10, q: "", sort: "up", dir: -1, lim: 100, onlyFair: true, hideExtreme: true}; renderDegerleme(); var dtx = dtRows();
     ok("degerleme_tablosu_asiri_farklar_gizli", dtx.length > 0 && dtx.every(function (r) { return Math.abs(r.v.upside) <= DT_MAXUP; }) && $("dtView").innerHTML.indexOf("&gt;%500") < 0 && $("dtView").innerHTML.indexOf("Aşırı farkları") >= 0);
     ok("portfoy_golge_adlari_tanimli", ["buffett", "simons", "livermore", "kellogg", "komite", "zaman", "akilli", "vol", "kelly"].every(function (k) { return typeof LNAMES[k] === "string" && /^#/.test(LCOL[k]); }));
+    /* ---- Planlar & Listeler: 4 sekme, kanit duzeyi, senaryolar; Kokpit karti; Tahmin Karnesi'nde degerleme karnesi ---- */
+    var planOk = true, planMsg = [];
+    ["haftalik", "gunluk", "aylik", "yillik"].forEach(function (t) { planTab = t; show("plan"); var h = $("planView").innerHTML; var lst = planScan(t);
+      if (h.indexOf("Kanıt düzeyi") < 0 || h.indexOf("NaN") >= 0 || h.indexOf("undefined") >= 0 || h.indexOf("Planlar") < 0) { planOk = false; planMsg.push(t + ":html"); }
+      if (lst.length && (h.indexOf("Senaryolar") < 0 || h.indexOf("Yükseliş") < 0 || h.indexOf("Düşüş") < 0)) { planOk = false; planMsg.push(t + ":senaryo"); } });
+    ok("plan_sekmeleri_acilir", planOk, planMsg.join(","));
+    planTab = "haftalik"; show("plan"); var plh = $("planView").innerHTML, pll = planScan("haftalik");
+    var noF = pll.filter(function (s) { return !(FORECAST && FORECAST.s && FORECAST.s[s.name] && FORECAST.s[s.name].f["5"]); });
+    ok("plan_konisi_olmayan_hisse_aciklanir", noF.length === 0 || plh.indexOf("olasılık konisi yok") >= 0);
+    ok("plan_haftalik_liste_ve_beklenti", pll.length === 0 ? plh.indexOf("Bu ölçütlerle hisse yok") >= 0 : plh.indexOf("ortanca") >= 0 && plh.indexOf("%80 aralık") >= 0 && plh.indexOf("SINIRLI OLUMLU KANIT") >= 0);
+    var yl = planScan("yillik"); ok("plan_yillik_kosullar", yl.every(function (o) { return o.grade >= 60 && o.upside >= 15 && o.upside <= 200 && o.s.mcap >= 1e9; }) && yl.every(function (o, i, a) { return i === 0 || a[i - 1].rank >= o.rank; }));
+    show("plan"); document.querySelector("#planView [data-plantab=gunluk]").click(); ok("plan_sekme_tiklama", planTab === "gunluk" && $("planView").innerHTML.indexOf("ZAYIF KANIT") >= 0); planTab = "haftalik";
+    kpSym = null; show("kokpit"); ok("plan_kokpit_karti", $("kpBody").innerHTML.indexOf("Bu haftanın alış adayları") >= 0 && $("kpBody").innerHTML.indexOf('data-go="plan"') >= 0);
+    show("tahmin"); var tkh = $("tahminView") ? $("tahminView").innerHTML : document.getElementById("v-tahmin").innerHTML;
+    ok("tahmin_karnesi_degerleme_bolumu", tkh.indexOf("Değerleme ve derece karnesi") >= 0 && tkh.indexOf("Model değeri farkı") >= 0 && tkh.indexOf("NaN") < 0);
     dtP = {minTl: 10, q: "", sort: "up", dir: -1, lim: 100, onlyFair: true}; show("dashboard");
     /* ---- Olasilik tahmini + hisse bazli dogruluk: Kokpit, yan panel, Zaman Taramasi, Tarama Senaryolari ---- */
     var okh = kpOutlook(ogk), fa = fcAcc(ogk.name, 21);
