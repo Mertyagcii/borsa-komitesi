@@ -1611,8 +1611,44 @@ document.addEventListener("change", e => {
 document.addEventListener("click", e => { if (view === "kalite" && e.target.closest("[data-qdreset]")) { qdP = {minQual: 55, p1m: -8, dd52: -25}; store.set("qdP", qdP); renderQualityDip(); } });
 
 /* ---------- Planlar & Listeler: günlük / haftalık / aylık / yıllık alış adayları + her hisse için ufka göre beklenti ve senaryolar ---------- */
-const PLAN_TABS = [["haftalik", "Haftalık", 5], ["gunluk", "Günlük", 1], ["aylik", "Aylık", 21], ["yillik", "Yıllık", 252]];
-let planTab = store.get("planTab", "haftalik"), VALEVAL = null;
+const PLAN_TABS = [["haftalik", "Haftalık", 5], ["gunluk", "Günlük", 1], ["aylik", "Aylık", 21], ["yillik", "Yıllık", 252], ["tavan", "🚀 Tavan", 1]];
+let planTab = store.get("planTab", "haftalik"), VALEVAL = null, TAVT = null, TAVM = null, TAVL = null;
+/* ---- Tavan adayları (tavan_model.py haftalık eğitim, tavan_daily.py günlük puanlama; kural: kapanışta bilinenlerle "bir sonraki seansta tavan" olasılığı) ---- */
+const TAV_BANDS = () => (TAVM && TAVM.bands) || [];
+const tavBand = p => TAV_BANDS().find(b => p >= b.lo && p < b.hi) || TAV_BANDS()[TAV_BANDS().length - 1] || null;
+const tavPct = (v, d = 0) => v == null ? "–" : "%" + fmt(v * 100, d);
+function tavanLine(s) { // hisse arayınca Kokpit ve yan panelde: yalnız anlamlı olasılıkta (≥ %5) gösterilir
+  const r = TAVT && TAVT.rows && TAVT.rows.find(x => x.n === s.name); if (!r || r.p < 0.05) return "";
+  const b = tavBand(r.p);
+  return `<div class="kpcard" style="margin:0 0 16px"><div class="kpl">🚀 Tavan olasılığı (bir sonraki seans, kapanışa göre)</div><div><b class="${r.p >= 0.2 ? "up" : ""}" style="font-size:18px">${tavPct(r.p, 1)}</b> <span class="kps">tahmin (taban oran ${tavPct(TAVM && TAVM.baseRate, 1)})${b ? ` · geçmişte bu bantta gerçekleşen ${tavPct(b.ci[0], 0)}–${tavPct(b.ci[1], 0)} (${fmt(b.n, 0)} vaka)` : ""}</span></div>
+    <div class="kps" style="margin-top:6px">${r.streak ? `Tavan serisi: ${r.streak}. gün. ` : ""}${b ? `<b>Risk:</b> tavan kapanışında hisse alınamaz; ertesi açılışta kilit olasılığı ${tavPct(b.lock, 0)}, ertesi gün taban kapatma olasılığı ${tavPct(b.taban, 0)}. ` : ""}Bu bir al önerisi değil, olasılık ölçümüdür. <a href="#plan" data-go="plan" data-plan="tavan">Tavan adayları →</a></div></div>`;
+}
+function tavanLiveStats() { // tavan_live.json: kayıt günü ertesi gün gerçekle skorlanmış tahminler, banda göre
+  const days = ((TAVL && TAVL.days) || []).filter(d => d.res && d.res.length), edges = [[0, 0.05], [0.05, 0.1], [0.1, 0.2], [0.2, 0.4], [0.4, 1.01]];
+  const all = days.flatMap(d => d.res);
+  return {days: days.length, rows: edges.map(([lo, hi]) => { const xs = all.filter(x => x[1] >= lo && x[1] < hi), k = xs.reduce((a, x) => a + x[2], 0); return {lo, hi: Math.min(hi, 1), n: xs.length, k, pred: xs.length ? xs.reduce((a, x) => a + x[1], 0) / xs.length : null}; }).filter(r => r.n)};
+}
+function planTavanHtml() {
+  if (!TAVM) return `<p class="mute">Tavan modeli henüz yüklenmedi (tavan_model.json).</p>`;
+  const W = TAVM.wf || {}, bands = TAV_BANDS(), top = TAVM.top1pct || {}, yr = TAVM.aucByYear || {};
+  const ev = `<div class="card" style="background:var(--panel2);margin:8px 0"><b class="warn">Kanıt düzeyi: ÖLÇÜLMÜŞ ÖNGÖRÜ GÜCÜ VAR, AMA KÂR KANITI YOK</b>
+    <p class="note" style="margin:6px 0 0">Model, ${fmt(TAVM.stocks, 0)} hissede ${fmt(TAVM.days, 0)} işlem günü (${fmt(TAVM.events, 0)} tavan) üzerinde <b>ileri doğrulamalı</b> sınandı: her blokta yalnız geçmişle eğitilip sonraki 40 günü tahmin etti (${fmt(W.n, 0)} hisse-günü). Ayrım gücü (AUC) <b>${fmt(W.auc, 2)}</b> (0,5 = şans; yıllara göre ${Object.entries(yr).map(([y, a]) => y + ": " + fmt(a, 2)).join(", ")}). Taban oran ${tavPct(TAVM.baseRate, 1)} iken modelin en yüksek %1'lik diliminde tavan oranı <b>${tavPct(top.hit, 0)}</b> (${fmt(top.lift, 1)} kat). Olasılıklar örneklem dışı sonuçlara göre kalibre edilmiştir (aşağıdaki tablo).
+    <b>Ama</b> tavan olasılığı yüksek hisseyi almak kazandırmaz: tavan kapanışında alınamaz, ertesi açılışta çoğu zaman fiyat zaten yukarı açılır (aşağıdaki "ertesi gün" sütunları) ve taban riski vardır.</p></div>`;
+  const cal = `<div class="tw" style="max-height:none"><table><thead><tr><th style="text-align:left">Olasılık bandı</th><th>Vaka</th><th>Tahmin</th><th title="Gerçekten ertesi gün tavan kapatan oran (%95 aralık)">Gerçekleşen</th><th title="Ertesi açılışta hisse tavan kilidinde açıldı: alınamaz">Açılış kilitli</th><th title="Önceki kapanışa göre ertesi açılış farkı (ortalama)">Açılış farkı</th><th title="Açılıştan alıp kapanışta satsaydın (maliyetsiz ortalama)">Açılış→kapanış</th><th title="Ertesi gün taban kapattı">Taban riski</th><th title="Tavan kapatmayan günlerde önceki kapanışa göre ortalama getiri">Tavan olmazsa</th></tr></thead><tbody>${bands.map(b => `<tr><td style="text-align:left">${tavPct(b.lo, 0)}–${tavPct(b.hi, 0)}</td><td>${fmt(b.n, 0)}</td><td>${tavPct(b.pred, 1)}</td><td><b>${tavPct(b.real, 1)}</b> <span class="kps">(${tavPct(b.ci[0], 0)}–${tavPct(b.ci[1], 0)})</span></td><td>${tavPct(b.lock, 1)}</td><td class="${sign(b.gap)}">${b.gap > 0 ? "+" : ""}${fmt(b.gap, 2)}%</td><td class="${sign(b.oc)}">${b.oc > 0 ? "+" : ""}${fmt(b.oc, 2)}%</td><td class="${b.taban > 0.05 ? "down" : ""}">${tavPct(b.taban, 1)}</td><td class="${sign(b.cc_miss)}">${b.cc_miss == null ? "–" : (b.cc_miss > 0 ? "+" : "") + fmt(b.cc_miss, 2) + "%"}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note">Okuma: %40+ bandında tavan olasılığı ≈ %${fmt((bands[bands.length - 1] || {}).real * 100, 0)}; ama bu hisselerin ertesi açılışı ortalama +%${fmt((bands[bands.length - 1] || {}).gap, 1)} yukarıdadır ve açılıştan sonrası ortalama sadece +%${fmt((bands[bands.length - 1] || {}).oc, 1)} (işlem maliyeti ~%0,5 düşülünce avantaj kalmaz). Tavan olmayan %${fmt((1 - (bands[bands.length - 1] || {}).real) * 100, 0)}'lik kısımda ortalama kayıp ${fmt((bands[bands.length - 1] || {}).cc_miss, 1)}%, taban kapatma olasılığı ${tavPct((bands[bands.length - 1] || {}).taban, 0)}.</p>`;
+  const LS = tavanLiveStats(), live = `<h3 style="margin:14px 0 4px">Canlı karne <span class="mute" style="font-weight:400">(her kapanışta kaydedilen tahminler, ertesi gün gerçekle skorlanır)</span></h3>${LS.days ? `<div class="tw" style="max-height:none"><table><thead><tr><th style="text-align:left">Tahmin bandı</th><th>Gözlem</th><th>Ort. tahmin</th><th>Gerçekleşen</th><th>%95 aralık</th></tr></thead><tbody>${LS.rows.map(r => { const ci = wilsonP(r.k / r.n, r.n); return `<tr><td style="text-align:left">${tavPct(r.lo, 0)}–${tavPct(r.hi, 0)}</td><td>${r.n}</td><td>${tavPct(r.pred, 1)}</td><td><b>${tavPct(r.k / r.n, 1)}</b></td><td class="mute">${tavPct(ci[0], 0)}–${tavPct(ci[1], 0)}${r.n < 30 ? " · örnek az" : ""}</td></tr>`; }).join("")}</tbody></table></div><p class="note">${LS.days} günlük canlı kayıt. Her gün en yüksek ${(TAVL.days[TAVL.days.length - 1].p || []).length} aday kaydedilir.</p>` : `<p class="note">Canlı kayıt yeni başladı: ilk skorlanmış gün, bir sonraki kapanıştan sonra oluşur. Burada tahminlerin gerçekte tutup tutmadığı zamanla birikir.</p>`}`;
+  let today;
+  if (!TAVT || !TAVT.rows) today = `<h3 style="margin:14px 0 4px">Bir sonraki seans için adaylar</h3><p class="mute">Günlük tahmin henüz üretilmedi: model her işlem gününde kapanış verisi geldikten sonra bir kez çalışır (ilk çalışma bir sonraki kapanıştan sonra).</p>`;
+  else {
+    const rows = TAVT.rows.filter(r => r.p >= 0.05).slice(0, 40);
+    today = `<h3 style="margin:14px 0 4px">Bir sonraki seans için adaylar <span class="mute" style="font-weight:400">(${esc(TAVT.asof)} kapanışına göre · ${rows.length} hisse ≥ %5)</span></h3>
+    ${TAVT.tavanToday && TAVT.tavanToday.length ? `<p class="note"><b>${esc(TAVT.asof)} günü tavan kapatanlar (${TAVT.tavanToday.length}):</b> ${TAVT.tavanToday.map(t => `<span class="pill" data-x="${esc(t.n)}">${esc(t.n)}${t.pPrev != null ? ` <span class="kps">dünkü tahminimiz ${tavPct(t.pPrev, 0)}</span>` : ""}</span>`).join(" ")}</p>` : ""}
+    ${rows.length ? `<div class="tw" style="max-height:none"><table class="arena"><thead><tr><th>#</th><th style="text-align:left">Hisse</th><th>Fiyat</th><th title="Kalibre edilmiş olasılık">Tavan olasılığı</th><th title="Geçmişte aynı bantta gerçekleşen oran (%95 aralık)">Bantta gerçekleşen</th><th style="text-align:left">Neden yüksek?</th><th style="text-align:left">Risk</th></tr></thead><tbody>${rows.map((r, i) => { const b = tavBand(r.p); return `<tr data-x="${esc(r.n)}" style="cursor:pointer"><td>${i + 1}</td><td style="text-align:left"><b>${esc(r.n)}</b>${r.ipo ? ' <span class="pill">yeni arz</span>' : ""}<span class="nm" style="display:block;font-size:11px;color:var(--mute)">${esc(r.d)}</span></td><td>${fmt(r.px)}<div class="kps ${sign(r.chg)}">${r.chg > 0 ? "+" : ""}${fmt(r.chg, 1)}%</div></td><td><b class="${r.p >= 0.2 ? "up" : ""}" style="font-size:15px">${tavPct(r.p, 0)}</b></td><td class="mute">${b ? tavPct(b.ci[0], 0) + "–" + tavPct(b.ci[1], 0) : "–"}</td><td style="text-align:left;white-space:normal;font-size:12.5px">${(r.why || []).map(k => esc((TAVM.labels || {})[k] || k) + (k === "streak" && r.streak ? ` (${r.streak}. gün)` : k === "rvol" ? ` (${fmt(r.rvol, 1)}x)` : "")).join(" · ") || "–"}${r.tl < 50 ? `<div class="kps down">işlem hacmi küçük (${fmt(r.tl, 0)} mn TL/gün)</div>` : ""}</td><td style="text-align:left;white-space:normal;font-size:12.5px">${b ? `açılış kilidi ${tavPct(b.lock, 0)} · taban riski ${tavPct(b.taban, 0)} · tavan olmazsa ${b.cc_miss == null ? "–" : fmt(b.cc_miss, 1) + "%"}` : "–"}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="mute">%5'in üstünde olasılıklı aday yok.</p>`}`;
+  }
+  return `${ev}${today}<h3 style="margin:14px 0 4px">Model doğru mu? <span class="mute" style="font-weight:400">(örneklem dışı kalibrasyon ve risk ölçümü)</span></h3>${cal}${live}
+    <p class="note"><b>Neye göre tavan gidiyor?</b> Modelin öğrendikleri (etki sırasıyla): ${(TAVM.coef || []).filter(c => Math.abs(c.beta) >= 0.1).map(c => esc(c.label) + (c.beta < 0 ? " (ters)" : "")).join(", ")}. Yani tavan; oynak, küçük ve hafif likit hisselerde, o gün zaten hareketli ve hacmi artmış olanlarda ve yakın geçmişte tavan yapmış ("dikkat çeken") hisselerde yoğunlaşıyor; seri uzadıkça devam olasılığı artıyor. Araştırma da aynı yönde: Borsa İstanbul'da küçük, oynak ve hacimli hisselerin limit görme olasılığı yüksek, art arda limit kapatan hisseler bireysel yatırımcı ilgisini çekiyor. Borsa İstanbul tedbirleri (brüt takas, kredili işlem yasağı, açığa satış yasağı, tek fiyat) modelde yoktur ve aniden seriyi bozabilir.<br>
+    <b>Sınırlar:</b> haber/KAP, halka arz ve borsa tedbiri verisi yok; olasılıklar geçmiş dönem davranışına dayanır ve rejim değişirse bozulur; bu bir kâr stratejisi değil, olasılık ölçümüdür. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</p>`;
+}
 const planMemo = {};
 function planScan(id) { // aynı veri sürümünde bir kez hesaplanır (komite vetosu pahalı)
   const key = id + "|" + (DATA && DATA.ts) + "|" + UNIVERSE.length; if (planMemo[key]) return planMemo[key];
@@ -1627,7 +1663,11 @@ function planEvidence(id) {
     gunluk: ["down", "ZAYIF KANIT", "Günlük skorun avantajı küçük (~%0,25/gün) ve maliyetle büyük ölçüde erir; liste yalnızca haftalık zemini sağlam hisselerde GİRİŞ ZAMANLAMASI içindir."],
     aylik: ["down", "KANITSIZ", "Aylık ufukta fiyat skorları anlamlı çıkmadı; değerleme ve kalite ölçüleri geçmişte doğrulanamıyor. Liste bağlamdır, sinyal değil."],
     yillik: ["down", "KANITSIZ (ön ölçüm)", (() => { const S = VALEVAL && VALEVAL.summary; return S ? `Haftalık temel veri kayıtlarıyla (${VALEVAL.snapshots} kayıt, ${VALEVAL.first} → ${VALEVAL.last}) ölçüldü: dört derecenin ortalaması IC ${S.grade.meanIC >= 0 ? "+" : ""}${fmt(S.grade.meanIC, 2)} (${S.grade.positive}/${S.grade.windows} pencerede pozitif; en iyi beşte bir en kötüden ${fmt(S.grade.meanSpread, 1)} puan önde), model değerinin "fark"ı IC ${fmt(S.upside.meanIC, 2)} (en ucuz beşte bir ${fmt(S.upside.meanSpread, 1)} puan, yani avantaj yok). Pencereler üst üste biner ve tek bir düşüş dönemini kapsar: anlamlı sayılmaz.` : "Değerleme ve derece ölçümü henüz yüklenmedi."; })()]};
-  const [c, t, d] = E[id]; return `<div class="card" style="background:var(--panel2);margin:8px 0"><b class="${c}">Kanıt düzeyi: ${t}</b><p class="note" style="margin:6px 0 0">${d}</p>${live}</div>`;
+  /* Yön iddiası kapısı: canlı "piyasayı yenme" isabetinin Wilson %95 alt sınırı (bağımsız gözlem ≈ n/h; kesişen pencereler) %50'nin üstündeyse "göreli üstünlük kanıtlı", değilse "yön iddiası yok" yazılır. */
+  const gate = id === "yillik" ? "" : (() => { const cells = hs.map(h => { const a = (L.out[id] || {})[h] || [], n = a.length, ne = n / h; if (ne < 10) return `<td class="mute">örnek yetersiz (≈${fmt(ne, 0)} bağımsız)</td>`; const hit = a.filter(x => x > 0).length / n, ci = wilsonP(hit, ne), pass = ci[0] > 0.5;
+      return `<td class="${pass ? "up" : ""}">isabet ${tavPct(hit, 0)} · alt sınır <b>${tavPct(ci[0], 0)}</b> · ${pass ? "kanıtlı üstünlük" : "<b>yön iddiası yok</b>"}</td>`; }).join("");
+    return `<div class="tw" style="margin-top:6px"><table><thead><tr><th style="text-align:left">Yön iddiası kapısı (%95 alt sınır &gt; %50 ister)</th>${hs.map(h => `<th>${h} gün</th>`).join("")}</tr></thead><tbody><tr><td style="text-align:left" class="mute">piyasayı yenme isabeti; bağımsız gözlem ≈ kayıt/ufuk</td>${cells}</tr></tbody></table></div>`; })();
+  const [c, t, d] = E[id]; return `<div class="card" style="background:var(--panel2);margin:8px 0"><b class="${c}">Kanıt düzeyi: ${t}</b><p class="note" style="margin:6px 0 0">${d}</p>${live}${gate}</div>`;
 }
 function planCells(s, hz) { // ufka göre beklenti + senaryo hücreleri (olasılık konisi: %10/25/50/75/90 kantilleri)
   const r = FORECAST && FORECAST.s && FORECAST.s[s.name], F = r && r.f && r.f[hz]; if (!F) return `<td class="mute" colspan="3" style="text-align:left;white-space:normal;font-size:12.5px">Bu hisse için ${OG_S[hz]} olasılık konisi yok (fiyat geçmişi yetersiz ya da hisse tahmin evreninde değil): beklenti ve senaryo hesaplanamadı, yalnızca stop/hedef planı geçerli.</td>`;
@@ -1646,8 +1686,9 @@ function renderPlan() {
   const el = $("planView"); if (!el) return;
   if (!UNIVERSE.length) { el.innerHTML = "<h2>Planlar &amp; Listeler</h2><p class='mute'>Veri bekleniyor…</p>"; return; }
   if ((!FORECAST || !SLOG || !MTFS) && !renderPlan.tried) { renderPlan.tried = true; loadAux().then(() => { if (view === "plan") renderPlan(); }); }
-  const tab = PLAN_TABS.find(t => t[0] === planTab) || PLAN_TABS[0], id = tab[0], hz = tab[2], L = planScan(id);
+  const tab = PLAN_TABS.find(t => t[0] === planTab) || PLAN_TABS[0], id = tab[0], hz = tab[2], L = id === "tavan" ? (TAVT && TAVT.rows ? TAVT.rows.filter(r => r.p >= 0.05) : []) : planScan(id);
   const tabs = `<div class="tabs">${PLAN_TABS.map(([k, n]) => `<button class="tab ${id === k ? "on" : ""}" data-plantab="${k}">${n}${planTab === k ? ` · ${L.length}` : ""}</button>`).join("")}</div>`;
+  if (id === "tavan") { el.innerHTML = `<h2>Planlar &amp; Listeler <span class="sub">tavan adayları: bir sonraki seansta tavan olasılığı</span></h2>${tabs}<p class="note">Tavan günlük %10 fiyat sınırında kapanış demektir. Bu sekme "yarın tavan olur" iddiası değil, geçmiş davranıştan ölçülmüş <b>olasılık</b> verir; riskli bir alandır: tavanda alınamaz, açılış kilitli olabilir, taban riski vardır.</p>${planTavanHtml()}`; return; }
   const intro = {haftalik: "Ana liste. Haftalık skoru yüksek, trendi yukarı, stop mesafesi makul ve komite vetosu olmayan hisseler. Tutma süresi 2-4 hafta; her gün sıralama değişebilir.",
     gunluk: "Haftalık zemini sağlam hisselerden BUGÜN giriş zamanlaması iyi olanlar (güç, para girişi, aşırı uzamamış). Tek başına yeterli kanıt taşımaz; stop zorunlu.",
     aylik: "Uzun trendi bozulmamış, kaliteli ve model değerine göre ucuz işletmeler (Buffett tarzı). 2-3 ay bağlam; kanıtsızdır.",
@@ -1662,6 +1703,7 @@ function renderPlan() {
     ${L.length ? `<div class="tw" style="max-height:none"><table class="arena"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="mute">Bu ölçütlerle hisse yok. ${id === "yillik" ? "" : "Eşikleri <a href='#tarama' data-go='tarama'>Tarama Senaryoları</a> sayfasından gevşetebilirsiniz."}</p>`}
     <p class="note"><b>Nasıl okunur:</b> "Beklenti" ve "Senaryolar" bir fiyat hedefi ya da yön iddiası değil, hissenin geçmiş oynaklığından ölçülen olasılık aralığıdır (olasılıklar kantil aralıklarıdır ve tüm hisselerde aynıdır; hisseye özel olan fiyat basamaklarıdır). Listeye girmek "al" demek değildir: kanıt düzeyini yukarıdan okuyun, stopsuz işlem yapmayın. Bir satıra tıklayınca hisse ayrıntısı açılır. <a href="#tahmin" data-go="tahmin">Tahmin Karnesi</a> · <a href="#tarama" data-go="tarama">Tarama Senaryoları</a>. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</p>`;
 }
+document.addEventListener("click", e => { const g = e.target.closest("[data-plan]"); if (!g) return; planTab = g.dataset.plan; store.set("planTab", planTab); if (view === "plan") renderPlan(); }, true); /* yakalama aşaması: Kokpit kendi dinleyicisinde yayılımı durdursa da sekme seçilir */
 document.addEventListener("click", e => { if (view !== "plan") return; const t = e.target.closest("[data-plantab]"); if (t) { planTab = t.dataset.plantab; store.set("planTab", planTab); renderPlan(); } });
 function kpPlan() { // Kokpit ana sayfa: bu haftanın alış adayları (ilk 6) + tam listeye bağlantı
   let L = []; try { L = planScan("haftalik").slice(0, 6); } catch (e) { /* boş */ }
@@ -2209,7 +2251,8 @@ function kpOutlook(s) {
 }
 /* Senaryolar (hisse arayınca Kokpit ve yan panelde): olasılık konisinin kantillerinden beş senaryo, haftalık ve aylık fiyat basamaklarıyla; teyit seviyeleri ve stop olasılığı.
    Olasılıklar yöntem gereği kantil aralıklarıdır (%10/15/50/15/10) ve tüm hisselerde aynıdır; hisseye özgü olan fiyat basamakları (oynaklık) ve altındaki geçmiş doğruluktur. Fiyat hedefi değildir. */
-function kpScenarios(s) {
+function kpScenarios(s) { return tavanLine(s) + kpScenarios0(s); }
+function kpScenarios0(s) {
   const r = FORECAST && FORECAST.s && FORECAST.s[s.name]; if (!r || !r.f || !r.f["5"] || !r.f["21"]) return "";
   const F = h => r.f[h], P = (h, i) => ogPrice(ogP(r.p, F(h)[i])), G = (h, i) => ogSg(F(h)[i]) + "%";
   const cell = (h, lo, hi) => lo == null ? `&gt; ${P(h, hi)} <span class="kps">(&gt; ${G(h, hi)})</span>` : hi == null ? `&lt; ${P(h, lo)} <span class="kps">(&lt; ${G(h, lo)})</span>` : `${P(h, lo)} – ${P(h, hi)} <span class="kps">(${G(h, lo)} / ${G(h, hi)})</span>`;
@@ -4539,6 +4582,9 @@ async function loadAux() {
   late.push(hj("forecast_live.json").then(m => { if (m && m.h) FCLIVE = m; }));
   late.push(hj("portfolio_backtest.json").then(m => { if (m && m.regimes) PBT = m; }));
   late.push(hj("valuation_eval.json").then(m => { if (m && m.summary) VALEVAL = m; }));
+  late.push(hj("tavan_model.json").then(m => { if (m && m.model) TAVM = m; }));
+  late.push(hj("tavan_today.json").then(m => { if (m && m.rows) TAVT = m; }));
+  late.push(hj("tavan_live.json").then(m => { if (m && m.days) TAVL = m; }));
   late.push(hj("seal_hist.json").then(m => { if (m && m.stocks) SEALHIST = m; }));
   if (!TECHSEAL) late.push(hj("tech_seal.json").then(m => { if (m && m.h) TECHSEAL = m; }));
   late.push(hj("analyst_now.json").then(m => { if (m && m.rows) ANALYST = m; }));

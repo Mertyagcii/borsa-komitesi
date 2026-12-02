@@ -195,6 +195,21 @@ setTimeout(async function () {
     ok("plan_haftalik_liste_ve_beklenti", pll.length === 0 ? plh.indexOf("Bu ölçütlerle hisse yok") >= 0 : plh.indexOf("ortanca") >= 0 && plh.indexOf("%80 aralık") >= 0 && plh.indexOf("SINIRLI OLUMLU KANIT") >= 0);
     var yl = planScan("yillik"); ok("plan_yillik_kosullar", yl.every(function (o) { return o.grade >= 60 && o.upside >= 15 && o.upside <= 200 && o.s.mcap >= 1e9; }) && yl.every(function (o, i, a) { return i === 0 || a[i - 1].rank >= o.rank; }));
     show("plan"); document.querySelector("#planView [data-plantab=gunluk]").click(); ok("plan_sekme_tiklama", planTab === "gunluk" && $("planView").innerHTML.indexOf("ZAYIF KANIT") >= 0); planTab = "haftalik";
+    planTab = "haftalik"; show("plan"); ok("plan_yon_iddiasi_kapisi", $("planView").innerHTML.indexOf("Yön iddiası kapısı") >= 0 && $("planView").innerHTML.indexOf("alt sınır") >= 0 && $("planView").innerHTML.indexOf("NaN") < 0);
+    /* ---- Tavan sekmesi: model yüklü, günlük tahmin yok -> açıklama; sahte günlük tahmin + canlı kayıtla tablo, risk ve Kokpit satırı ---- */
+    planTab = "tavan"; var T0 = TAVT, L0 = TAVL; TAVT = null; TAVL = null; show("plan"); var tv0 = $("planView").innerHTML;
+    ok("tavan_sekmesi_model_ve_kanit", !!TAVM && tv0.indexOf("ÖLÇÜLMÜŞ ÖNGÖRÜ GÜCÜ") >= 0 && tv0.indexOf("Model doğru mu?") >= 0 && tv0.indexOf("Neye göre tavan gidiyor?") >= 0 && tv0.indexOf("NaN") < 0 && tv0.indexOf("undefined") < 0);
+    ok("tavan_gunluk_tahmin_yokken_aciklama", tv0.indexOf("Günlük tahmin henüz üretilmedi") >= 0 && tv0.indexOf("Canlı kayıt yeni başladı") >= 0);
+    var tn = UNIVERSE.filter(function (s) { return s.ok && s.close > 0; }).slice(0, 3).map(function (s) { return s.name; });
+    TAVT = {asof: "2026-12-01", rows: [{n: tn[0], d: "Test A", px: 10, chg: 9.9, p: 0.45, praw: 0.6, streak: 2, rvol: 1.4, tl: 12, ipo: false, tavan: true, why: ["streak", "atrp"]}, {n: tn[1], d: "Test B", px: 20, chg: 1.2, p: 0.12, praw: 0.2, streak: 0, rvol: 2.1, tl: 300, ipo: false, tavan: false, why: ["rvol"]}, {n: tn[2], d: "Test C", px: 5, chg: 0.1, p: 0.02, praw: 0.03, streak: 0, rvol: 0.5, tl: 300, ipo: false, tavan: false, why: []}], tavanToday: [{n: tn[0], pPrev: 0.3}]};
+    TAVL = {days: [{d: "2026-11-28", p: [[tn[0], 0.45], [tn[1], 0.12]], res: [[tn[0], 0.45, 1], [tn[1], 0.12, 0]], next: "2026-12-01"}, {d: "2026-12-01", p: [[tn[0], 0.45]]}]};
+    show("plan"); var tv1 = $("planView").innerHTML;
+    ok("tavan_adaylar_tablosu", tv1.indexOf(tn[0]) >= 0 && tv1.indexOf(tn[1]) >= 0 && tv1.indexOf("%45") >= 0 && tv1.indexOf("açılış kilidi") >= 0 && tv1.indexOf("dünkü tahminimiz") >= 0 && tv1.indexOf("NaN") < 0 && tv1.indexOf("undefined") < 0);
+    ok("tavan_adaylar_esik_alti_gizli", tv1.indexOf("Test C") < 0 && tv1.indexOf("İşlem hacmi küçük") < 0 || tv1.indexOf("Test C") < 0);
+    ok("tavan_canli_karne_skorlanir", tv1.indexOf("1 günlük canlı kayıt") >= 0 && tv1.indexOf("Gerçekleşen") >= 0);
+    var tl1 = tavanLine(UNIVERSE.find(function (s) { return s.name === tn[0]; })), tl2 = tavanLine(UNIVERSE.find(function (s) { return s.name === tn[2]; }));
+    ok("tavan_kokpit_satiri_yalniz_anlamli_olasilikta", tl1.indexOf("Tavan olasılığı") >= 0 && tl1.indexOf('data-plan="tavan"') >= 0 && tl1.indexOf("alınamaz") >= 0 && tl2 === "");
+    TAVT = T0; TAVL = L0; planTab = "haftalik";
     kpSym = null; show("kokpit"); ok("plan_kokpit_karti", $("kpBody").innerHTML.indexOf("Bu haftanın alış adayları") >= 0 && $("kpBody").innerHTML.indexOf('data-go="plan"') >= 0);
     show("tahmin"); var tkh = $("tahminView") ? $("tahminView").innerHTML : document.getElementById("v-tahmin").innerHTML;
     ok("tahmin_karnesi_degerleme_bolumu", tkh.indexOf("Değerleme ve derece karnesi") >= 0 && tkh.indexOf("Model değeri farkı") >= 0 && tkh.indexOf("NaN") < 0);

@@ -1,0 +1,228 @@
+"""Tavan olasılığı modeli (kural tabanlı değil, ŞEFFAF lojistik regresyon; LLM yok). "Yarın tavan kapatır mı?" sorusuna ileri doğrulamalı (walk-forward) olasılık verir.
+Tanım: günlük getiri >= %9,5 ve (OHLC varsa) kapanış günün en yükseğine <= %0,1 yakın = tavan. Yalnız kapanışta bilinen bilgiler kullanılır; model her blokta yalnız GEÇMİŞLE eğitilir.
+Özellikler (hepsi t gününün kapanışında bilinir): tavan serisi uzunluğu, bugünkü getiri, göreli hacim, kapanışın gün aralığındaki yeri, 52h zirveye uzaklık, fiyat seviyesi, likidite (ort. TL hacim),
+son 20/60 günde tavan sayısı ("dikkat/piyango" izi), 5 günlük getiri, oynaklık, yeni halka arz (kısa geçmiş) bayrağı.
+Çıktı: tavan_model.json (başarım, kalibrasyon, risk bantları, model katsayıları). Günlük puanlama ve canlı karne: tavan_daily.py.
+ALINABİLİRLİK: tavan kapanışında hisse alınamaz; ertesi açılışta kilit varsa yine alınamaz. Risk bantları bunu ayrıca ölçer. Eğitim amaçlıdır."""
+import json
+import math
+import pickle
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).parent
+OUT = HERE / "tavan_model.json"
+TR = timezone(timedelta(hours=3))
+FEATS = ["streak", "ret1", "rvol", "pos", "dist52", "lprice", "ltl", "cnt20", "cnt60", "ret5", "atrp", "ipo"]
+LABEL = {"streak": "tavan serisi", "ret1": "bugünkü getiri", "rvol": "göreli hacim", "pos": "kapanış günün üstünde", "dist52": "52h zirveye yakınlık", "lprice": "düşük fiyat",
+         "ltl": "düşük likidite (küçük hisse)", "cnt20": "son 20 günde tavan sayısı", "cnt60": "son 60 günde tavan sayısı", "ret5": "5 günlük getiri", "atrp": "yüksek oynaklık (ATR)", "ipo": "yeni halka arz"}
+BANDS = [(0, 0.02), (0.02, 0.05), (0.05, 0.10), (0.10, 0.20), (0.20, 0.40), (0.40, 1.01)]
+
+
+def load():
+    for name in ("ohlcv_wide.pkl", "ohlcv.pkl"):
+        p = HERE / "cache" / name
+        if p.exists():
+            return {k: v.sort_index() for k, v in pickle.loads(p.read_bytes()).items() if not k.startswith("XU")}, name
+    return None, None
+
+
+def stock_frame(name, df, start_cut):
+    c, o, h, l, v = df.close.astype(float), df.open.astype(float), df.high.astype(float), df.low.astype(float), df.volume.astype(float)
+    ret = c / c.shift() - 1
+    tav = ((ret >= 0.095) & (c >= h * 0.999)).astype(int)
+    arr = tav.to_numpy(); st = np.zeros(len(arr)); run = 0
+    for i, a in enumerate(arr):
+        run = run + 1 if a else 0
+        st[i] = run
+    rng = (h - l).replace(0, np.nan)
+    f = pd.DataFrame(index=df.index)
+    f["streak"] = np.minimum(st, 6)
+    f["ret1"] = ret.clip(-0.11, 0.11) * 100
+    f["rvol"] = np.log1p((v / v.rolling(30).mean()).clip(0, 30))   # canlıda: hacim / av30 (aynı tanım)
+    f["pos"] = ((c - l) / rng).fillna(0.5).clip(0, 1)
+    f["dist52"] = (c / h.rolling(250, min_periods=60).max() - 1).clip(-0.9, 0) * 100
+    f["lprice"] = -np.log(c.clip(lower=0.5))
+    f["ltl"] = -np.log((c * v.rolling(30).mean()).clip(lower=1e4))
+    f["cnt20"] = tav.rolling(20).sum()
+    f["cnt60"] = tav.rolling(60).sum()
+    f["ret5"] = (c / c.shift(5) - 1).clip(-0.5, 0.8) * 100
+    pc = c.shift()
+    tr = pd.concat([h - l, (h - pc).abs(), (l - pc).abs()], axis=1).max(axis=1)
+    f["atrp"] = np.log((tr.rolling(14).mean() / c * 100).clip(lower=0.05))   # canlıda: log(ATR/fiyat*100)
+    first = df.index[0]
+    f["ipo"] = ((np.arange(len(df)) < 60) & (first > start_cut)).astype(float)   # veri başlangıcından sonra listelenen ve ilk 60 işlem gününde
+    f["y"] = tav.shift(-1)
+    f["gap"] = o.shift(-1) / c - 1
+    f["oc"] = c.shift(-1) / o.shift(-1) - 1
+    f["cc"] = c.shift(-1) / c - 1
+    f["lock_open"] = ((o.shift(-1) / c - 1 >= 0.095) & (o.shift(-1) >= h.shift(-1) * 0.999)).astype(float)
+    f["taban"] = ((c.shift(-1) / c - 1 <= -0.095) & (c.shift(-1) <= l.shift(-1) * 1.001)).astype(float)
+    f["name"] = name
+    f["close"] = c
+    f["ok"] = (np.arange(len(df)) >= 60)
+    return f
+
+
+def fit_logit(X, y, l2=1.0, it=25):
+    n, d = X.shape
+    Xb = np.hstack([np.ones((n, 1)), X])
+    b = np.zeros(d + 1)
+    reg = np.eye(d + 1) * l2; reg[0, 0] = 0
+    for _ in range(it):
+        z = np.clip(Xb @ b, -30, 30); p = 1 / (1 + np.exp(-z))
+        g = Xb.T @ (p - y) + reg @ b
+        W = p * (1 - p) + 1e-9
+        Hm = (Xb * W[:, None]).T @ Xb + reg
+        step = np.linalg.solve(Hm, g)
+        b -= step
+        if np.max(np.abs(step)) < 1e-6:
+            break
+    return b
+
+
+def predict(b, X):
+    z = np.clip(np.hstack([np.ones((len(X), 1)), X]) @ b, -30, 30)
+    return 1 / (1 + np.exp(-z))
+
+
+def auc(y, p):
+    y = np.asarray(y); p = np.asarray(p)
+    pos = y == 1
+    n1, n0 = pos.sum(), (~pos).sum()
+    if n1 == 0 or n0 == 0:
+        return None
+    r = pd.Series(p).rank().to_numpy()
+    return float((r[pos].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return [None, None]
+    ph = k / n
+    d = 1 + z * z / n
+    c = (ph + z * z / (2 * n)) / d
+    h = z * math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / d
+    return [round(max(0, c - h), 4), round(min(1, c + h), 4)]
+
+
+def build(data):
+    start_cut = min(df.index[0] for df in data.values()) + pd.Timedelta(days=10)
+    frames = [stock_frame(n, df, start_cut) for n, df in data.items() if len(df) > 130]
+    A = pd.concat(frames)
+    A["date"] = A.index
+    return A
+
+
+def walk_forward(A, feats, block=40, min_train=250):
+    """Genişleyen pencere: her blokta yalnız önceki günlerle eğit, sonraki 40 işlem gününü tahmin et."""
+    L = A[A.ok & A[feats].notna().all(axis=1) & A.y.notna()].copy()
+    dates = np.array(sorted(L.date.unique()))
+    oos = []
+    for i in range(min_train, len(dates), block):
+        tr = L[L.date < dates[i]]
+        te = L[(L.date >= dates[i]) & (L.date < (dates[i + block] if i + block < len(dates) else pd.Timestamp("2100-01-01")))]
+        if len(tr) < 5000 or tr.y.sum() < 50 or te.empty:
+            continue
+        mu, sd = tr[feats].mean().to_numpy(), tr[feats].std().replace(0, 1).to_numpy()
+        b = fit_logit(((tr[feats].to_numpy() - mu) / sd), tr.y.to_numpy())
+        te = te.copy(); te["p"] = predict(b, (te[feats].to_numpy() - mu) / sd)
+        oos.append(te)
+    return pd.concat(oos) if oos else None
+
+
+def metrics(O):
+    base = float(O.y.mean())
+    return {"n": int(len(O)), "base": round(base, 4), "auc": round(auc(O.y, O.p), 4), "brier": round(float(np.mean((O.p - O.y) ** 2)), 5), "brierBase": round(float(np.mean((base - O.y) ** 2)), 5)}
+
+
+def pav_calibration(p, y, nbins=60):
+    """Eşit sayılı kutulara bölüp tek yönlü (artan) izotonik düzeltme (PAV). Üst %3 daha ince kutulara bölünür (yüksek olasılıklar az sayıda ve ayrım orada önemli).
+    Dönüş: [[ortalama p, kalibre p], ...] (artan)."""
+    o = np.argsort(p)
+    ps, ys = np.asarray(p)[o], np.asarray(y)[o]
+    q = np.concatenate([np.linspace(0, 0.97, nbins + 1), np.linspace(0.97, 1.0, 31)[1:]])
+    edges = np.unique((q * len(ps)).astype(int))
+    xs, vs, ws = [], [], []
+    for a, b in zip(edges[:-1], edges[1:]):
+        if b > a:
+            xs.append(float(ps[a:b].mean())); vs.append(float(ys[a:b].mean())); ws.append(b - a)
+    blocks = [[v, w, [x]] for x, v, w in zip(xs, vs, ws)]
+    i = 0
+    while i < len(blocks) - 1:
+        if blocks[i][0] > blocks[i + 1][0] + 1e-12:
+            v = (blocks[i][0] * blocks[i][1] + blocks[i + 1][0] * blocks[i + 1][1]) / (blocks[i][1] + blocks[i + 1][1])
+            blocks[i] = [v, blocks[i][1] + blocks[i + 1][1], blocks[i][2] + blocks[i + 1][2]]
+            del blocks[i + 1]
+            i = max(0, i - 1)
+        else:
+            i += 1
+    pts = []
+    for v, w, xl in blocks:
+        pts.append([round(float(np.mean(xl)), 5), round(float(v), 5)])
+    return pts
+
+
+def apply_iso(pts, p):
+    xs = np.array([a for a, _ in pts]); vs = np.array([b for _, b in pts])
+    return np.interp(p, xs, vs)
+
+
+def main(argv=None):
+    data, src = load()
+    if not data:
+        print("cache yok: tavan modeli atlandı (mevcut model korunur)")
+        return 0
+    A = build(data)
+    O = walk_forward(A, FEATS)
+    if O is None or len(O) < 2000:
+        print("yetersiz veri")
+        return 0
+    m = metrics(O)
+    m["brierSkill"] = round(1 - m["brier"] / m["brierBase"], 4)
+    O_s = walk_forward(A, ["streak"])
+    O_s2 = walk_forward(A, ["streak", "ret1", "pos"])
+    simple = {"streakOnly": round(auc(O_s.y, O_s.p), 4), "streak_ret_pos": round(auc(O_s2.y, O_s2.p), 4)}
+    # Kalibrasyon: ham olasılık yüksek bantlarda fazla iddialı çıkıyor (örn. ham %59 → gerçek %46): örneklem dışı tahminlerden izotonik düzeltme öğrenilir ve GÖSTERİLEN olasılık düzeltilmiştir.
+    iso = pav_calibration(O.p.to_numpy(), O.y.to_numpy())
+    O = O.copy(); O["raw"] = O.p; O["p"] = apply_iso(iso, O.raw.to_numpy())
+    m["brierCal"] = round(float(np.mean((O.p - O.y) ** 2)), 5)
+    m["brierSkillCal"] = round(1 - m["brierCal"] / m["brierBase"], 4)
+    bands = []
+    for lo, hi in BANDS:
+        s = O[(O.p >= lo) & (O.p < hi)]
+        if len(s) < 20:
+            continue
+        k = int(s.y.sum())
+        nz = s[s.y == 0]
+        bands.append({"lo": lo, "hi": min(hi, 1.0), "n": int(len(s)), "pred": round(float(s.p.mean()), 4), "real": round(k / len(s), 4), "ci": wilson(k, len(s)),
+                      "lock": round(float(s.lock_open.mean()), 4), "gap": round(float(s.gap.mean() * 100), 2), "oc": round(float(s.oc.mean() * 100), 2),
+                      "cc": round(float(s.cc.mean() * 100), 2), "taban": round(float(s.taban.mean()), 4), "cc_miss": round(float(nz.cc.mean() * 100), 2) if len(nz) else None})
+    top = O.nlargest(max(50, len(O) // 100), "p")
+    topx = {"n": int(len(top)), "hit": round(float(top.y.mean()), 4), "lift": round(float(top.y.mean() / m["base"]), 2)}
+    # nihai model (tüm etiketli veri)
+    L = A[A.ok & A[FEATS].notna().all(axis=1) & A.y.notna()]
+    mu, sd = L[FEATS].mean().to_numpy(), L[FEATS].std().replace(0, 1).to_numpy()
+    b = fit_logit(((L[FEATS].to_numpy() - mu) / sd), L.y.to_numpy())
+    coef = sorted([{"f": f, "label": LABEL[f], "beta": round(float(b[i + 1]), 3)} for i, f in enumerate(FEATS)], key=lambda x: -abs(x["beta"]))
+    # zaman içi kararlılık: yıl bazında AUC
+    O["yr"] = O.date.astype(str).str[:4]
+    byyr = {y: round(auc(g.y, g.raw), 3) for y, g in O.groupby("yr") if g.y.sum() >= 30}
+    rep = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "dataTo": str(A.date.max())[:10], "source": src, "stocks": int(A.name.nunique()), "days": int(A.date.nunique()),
+           "events": int(A.y.sum()), "baseRate": round(float(L.y.mean()), 4), "wf": m, "simple": simple, "top1pct": topx, "bands": bands, "coef": coef, "labels": LABEL, "aucByYear": byyr,
+           "model": {"feats": FEATS, "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd], "b": [round(float(x), 6) for x in b], "iso": iso},
+           "note": "Olasılıklar ileri doğrulamalı (her blokta yalnız geçmişle eğitilen) lojistik modelden gelir ve örneklem dışı sonuçlara göre kalibre edilir; tavan = günlük getiri >= %9,5 ve kapanış günün zirvesinde. Alınabilirlik: tavan kapanışında hisse alınamaz; ertesi açılışta kilit varsa yine alınamaz. Eğitim amaçlıdır."}
+    OUT.write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(json.dumps({k: rep[k] for k in ("dataTo", "stocks", "days", "events", "baseRate", "wf", "simple", "top1pct", "aucByYear")}, ensure_ascii=False))
+    for bnd in bands:
+        print(bnd)
+    print([(c["label"], c["beta"]) for c in coef])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
