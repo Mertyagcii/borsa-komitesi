@@ -179,6 +179,9 @@ setTimeout(async function () {
     ok("degerleme_tablosu_derece_siralama", dtm.length > 1 && dtm.every(function (r, i, a) { return i === 0 || a[i - 1].g.mali.p >= r.g.mali.p; }));
     var dq = UNIVERSE.find(function (s) { return s.ok && avgTl(s) >= 10; }); dtP = Object.assign({}, dtP, {q: dq.name, sort: "up"}); renderDegerleme();
     ok("degerleme_tablosu_arama", dtRows().some(function (r) { return r.s.name === dq.name; }) && $("dtView").innerHTML.indexOf(dq.name) >= 0);
+    dtP = {minTl: 10, q: "", sort: "up", dir: -1, lim: 100, onlyFair: true, hideExtreme: true}; renderDegerleme(); var dtx = dtRows();
+    ok("degerleme_tablosu_asiri_farklar_gizli", dtx.length > 0 && dtx.every(function (r) { return Math.abs(r.v.upside) <= DT_MAXUP; }) && $("dtView").innerHTML.indexOf("&gt;%500") < 0 && $("dtView").innerHTML.indexOf("Aşırı farkları") >= 0);
+    ok("portfoy_golge_adlari_tanimli", ["buffett", "simons", "livermore", "kellogg", "komite", "zaman", "akilli", "vol", "kelly"].every(function (k) { return typeof LNAMES[k] === "string" && /^#/.test(LCOL[k]); }));
     dtP = {minTl: 10, q: "", sort: "up", dir: -1, lim: 100, onlyFair: true}; show("dashboard");
     /* ---- Olasilik tahmini + hisse bazli dogruluk: Kokpit, yan panel, Zaman Taramasi, Tarama Senaryolari ---- */
     var okh = kpOutlook(ogk), fa = fcAcc(ogk.name, 21);

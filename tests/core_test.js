@@ -84,7 +84,8 @@ else {
   if (!f1.locked || !f1.issues.some(i => i.field === "rsi" && i.kind === "veri")) errs.push("uydurma RSI yakalanmadı");
   if (!/Düzeltme talebi/.test(f1.request || "")) errs.push("kilitte düzeltme talebi yok");
   fcS.rsi = orig.rsi; fcS.sma50 = orig.sma50 * 1.2; f1 = factCheck(fcS, rr, {nocache: true}); if (!f1.locked || !f1.issues.some(i => i.field === "sma50")) errs.push("uydurma SMA50 yakalanmadı");
-  fcS.sma50 = orig.sma50; fcS.change = orig.change + 6; f1 = factCheck(fcS, rr, {nocache: true}); if (!f1.locked) errs.push("uydurma günlük değişim yakalanmadı");
+  /* günlük değişim iki referans kapanışla (son bar / bir önceki bar) karşılaştırılır; +6 puan bazı hisselerde tesadüfen ikinci referansa denk gelebilir: iki farklı sahte değer denenir, ikisi de geçerse yanlış kilit eksik demektir */
+  fcS.sma50 = orig.sma50; fcS.change = orig.change + 6; f1 = factCheck(fcS, rr, {nocache: true}); const f1b = (fcS.change = orig.change + 13, factCheck(fcS, rr, {nocache: true})); if (!f1.locked && !f1b.locked) errs.push("uydurma günlük değişim yakalanmadı");
   fcS.change = orig.change;
   const rawRsi = fcRecalc(fcS).rsi[0], fakeR = Object.assign({}, rr, {l: Object.assign({}, rr.l, {kellogg: Object.assign({}, rr.l.kellogg, {t: "Hacim güçlü, RSI " + Math.round(rawRsi > 50 ? 5 : 95) + " ile aşırı."})})});
   f1 = factCheck(fcS, fakeR, {nocache: true}); if (!f1.locked || !f1.issues.some(i => i.kind === "metin")) errs.push("metindeki uydurma rakam yakalanmadı");
