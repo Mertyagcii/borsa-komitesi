@@ -203,9 +203,13 @@ const KAP_EVENTS = [
   {id: "bedelsiz", label: "Bedelsiz sermaye artırımı", re: /bedelsiz/, dir: 1},
   {id: "bedelli", label: "Bedelli sermaye artırımı", re: /bedelli|sermaye artırım|rüçhan/, dir: -1},
   {id: "temettu", label: "Temettü", re: /temettü|kâr payı|kar payı/, dir: 1},
-  {id: "geri_alim", label: "Pay geri alımı", re: /geri alım/, dir: 1},
+  {id: "geri_alim", label: "Pay geri alımı", re: /geri alım|geri alın/, dir: 1},   // KAP başlığı "Payların Geri Alınmasına İlişkin Bildirim" biçiminde gelir
   {id: "ihale", label: "İhale/sözleşme/sipariş", re: /ihale|sözleşme imza|anlaşma imza|yeni anlaşma|sipariş/, dir: 1},
-  {id: "bilanco", label: "Bilanço/finansal sonuç", re: /bilanço|finansal sonuç|finansal rapor|net dönem|dönem (kârı|karı|zararı)/, dir: 0}];
+  {id: "bilanco", label: "Bilanço/finansal sonuç", re: /bilanço|finansal sonuç|finansal rapor|net dönem|dönem (kârı|karı|zararı)/, dir: 0},
+  /* Yönü başlıktan okunamayan ama izlenmesi gereken bildirimler (dir 0: şüpheci denetçiye bayrak EKLEMEZ; yalnız sabah güncellemesinde ve olay listesinde görünür). Gerçek KAP akışında en sık görülenler: */
+  {id: "devre_kesici", label: "Devre kesici uygulaması (BISTECH: aşırı fiyat hareketi, geçici durdurma)", re: /devre kesici/, dir: 0},
+  {id: "pay_ihrac", label: "Pay ihracı/iptali", re: /pay ihrac/, dir: 0},
+  {id: "ozel_durum", label: "Özel durum açıklaması (içerik başlıktan okunamaz)", re: /özel durum açıklaması/, dir: 0}];
 function kapEvent(title) {
   const t = trLower(title);
   for (const e of KAP_EVENTS) if (e.re.test(t)) return {id: e.id, label: e.label, sev: !!e.sev, dir: e.dir};

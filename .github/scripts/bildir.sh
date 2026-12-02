@@ -32,5 +32,6 @@ gonder() { # dosya başlık
 }
 
 gonder alarms.txt "🚨 Yeni kritik alarm"
+gonder sabah.txt "🌅 Açılış öncesi güncelleme"
 gonder alerts.txt "📊 Günlük özet"
 exit 0
