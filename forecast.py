@@ -53,6 +53,45 @@ def sigma_series(R):
     sig[cnt < MIN_HIST] = np.nan
     return sig
 
+ACI_MAX_H = 21      # uyarlamalı kalibrasyon yalnız günlük/haftalık/aylık ufuklarda (aşağıya bakın)
+ACI_GAMMA = 0.20   # uyarlamalı kalibrasyon adımı (Gibbs & Candès 2021, ACI): kaçırma oranı hedefin (%20) üstündeyse aralıklar genişler
+
+
+def market_factor(R):
+    """Piyasa geneli oynaklık şoku çarpanı (yalnız geçmiş): hisse başına EWMA oynaklık piyasa geneli ani sıçramaları geç yakalar (tüm hisseler birlikte hareket eder).
+    Çarpan = √(hızlı EWMA(λ=0,85) / yavaş EWMA(λ=0,99)) piyasa ortalaması r², [0,85; 1,7] arası. mk[t] = t'ye kadar bilinen bilgi (R[:t+1]); Z standardizasyonuna GİRMEZ, yalnız tahmin ölçeğine."""
+    m2 = np.nanmean(np.where(np.isfinite(R), R, np.nan) ** 2, axis=1)
+    out = np.ones(len(m2)); fa = sl = None
+    for i, x in enumerate(m2):
+        x = 0.0 if not np.isfinite(x) else float(x)
+        fa = x if fa is None else 0.85 * fa + 0.15 * x
+        sl = x if sl is None else 0.99 * sl + 0.01 * x
+        out[i] = min(1.7, max(0.85, math.sqrt(fa / max(sl, 1e-12))))
+    return out
+
+
+def aci_path(rows, ks, h, gamma=ACI_GAMMA):
+    """Uyarlamalı k yolu: her kaynakta kullanılan k (yalnız o ana kadar SONUÇLANMIŞ kaynakların kaçırma oranıyla güncellenir; ileriye bakmaz) ve bugünkü k.
+    Dönüş: (her satır için kt, kNow)."""
+    kt, used = 1.0, []
+    by_end = [(r[0] + h, i) for i, r in enumerate(rows)]
+    done = [False] * len(rows)
+
+    def upd(upto, frm):
+        nonlocal kt
+        for end, j in by_end:
+            if not done[j] and frm < end <= upto:
+                done[j] = True
+                kk = min(ks, key=lambda x: abs(x - kt))
+                miss = 1 - rows[j][1][kk][0]
+                kt = float(np.clip(kt * math.exp(gamma * (miss - 0.20)), 0.6, 1.8))
+    for i, r in enumerate(rows):
+        used.append(kt)
+        upd(r[0], r[0] - 3)
+    upd(10 ** 9, rows[-1][0] - 3 if rows else 0)   # son kaynaktan sonra sonuçlananlar (bugüne kadar)
+    return used, kt
+
+
 def standardized(C, sig, h):
     """Z[s, i] = log(C[s+h]/C[s]) / (sig_s * sqrt(h)); s = fiyat indeksi (sig[s-1] = s'ye kadar gerçekleşen oynaklık)."""
     T, N = C.shape
@@ -81,13 +120,13 @@ def band(P, k):
     return zm + k * (qz - zm)
 
 
-def forecast_rows(C, sig, Z, t, h, cols, k):
+def forecast_rows(C, sig, Z, t, h, cols, k, mk=None):
     """t anındaki tahmin: (her hisse için log getiri bandı (N,5)), P(zarar>%10), P(kazanç>%10)."""
     P = pool_quantiles(Z, t, h, cols)
     qz = band(P, k)
     if qz is None:
         return None
-    s_t = sig[t - 1] * math.sqrt(h)               # t anında bilinen oynaklık
+    s_t = sig[t - 1] * math.sqrt(h) * (1.0 if mk is None else mk[t - 1])   # t anında bilinen oynaklık × piyasa şoku çarpanı
     L = s_t[:, None] * qz[None, :]
     srt = np.sort(P)
     zm = np.percentile(P, 50)
@@ -100,7 +139,7 @@ def forecast_rows(C, sig, Z, t, h, cols, k):
     return L, pl, pg, pup
 
 
-def backtest(C, sig, Z, h, cols, ks, step=3):
+def backtest(C, sig, Z, h, cols, ks, step=3, mk=None):
     """Her aday k için kapsama (80/50) ve gerçekleşen/öngörülen yukarı oranı. Dönüş: origin listesi + k başına sayaçlar."""
     T = C.shape[0]
     origins = list(range(MIN_HIST + h + 1, T - h, step))
@@ -109,7 +148,7 @@ def backtest(C, sig, Z, h, cols, ks, step=3):
         P = pool_quantiles(Z, t, h, cols)
         if len(P) < 500:
             continue
-        s_t = sig[t - 1] * math.sqrt(h)
+        s_t = sig[t - 1] * math.sqrt(h) * (1.0 if mk is None else mk[t - 1])
         F = np.log(C[t + h] / C[t])
         qz0 = np.percentile(P, QS)
         zm = qz0[2]
@@ -185,12 +224,14 @@ def _engine(C, dates, ncols, label_names, stock_acc=False):
     T = C.shape[0]
     R = np.diff(np.log(C), axis=0)
     sig = sigma_series(R)
+    mk = market_factor(R)
     cols = list(range(ncols))   # havuza endeks girmez
     ks = [round(0.6 + 0.05 * i, 2) for i in range(0, 25)]
     meta_all, results, sacc = {}, {}, {}
     for h, label in HORIZONS.items():
         Z = standardized(C, sig, h)
-        rows = backtest(C, sig, Z, h, cols, ks)
+        use_aci = h <= ACI_MAX_H     # 126/252 günde geri bildirim çok geç gelir (6-12 ay) ve bağımsız örnek azdır: ölçüldü, uyarlamalı yöntem orada kapsamayı KÖTÜLEŞTİRDİ (son 3 ay %57,7→%56,8; %69,9→%62,5): eski sabit k korunur
+        rows = backtest(C, sig, Z, h, cols, ks, mk=mk if use_aci else None)
         n_o = len(rows)
         meta = {"label": label, "days": h, "origins": n_o, "n_eff": round(min(n_o, n_o * STEP / h), 1) if n_o else 0}
         if n_o >= 12:
@@ -207,29 +248,42 @@ def _engine(C, dates, ncols, label_names, stock_acc=False):
                         first=dates[ts[0]], last=dates[ts[-1]])
             meta["confidence"] = confidence(meta["n_eff"], meta["cov80Oos"])
             # Zaman içi kararlılık: ortalama %80 olsa da dönemsel dalgalanır (piyasa geneli şoklar tüm hisseleri birlikte vurur). Son 6 ay (~42 kaynak) ve son 3 ay (~21 kaynak) ile
-            # üç aylık dilimlerin dağılımı raporlanır; arayüz "10'da 8" cümlesini bunlarla birlikte gösterir. (Adaptif k denemesi dalgalanmayı azaltmadı: model oynatılmaz, şeffaflık eklenir.)
+            # üç aylık dilimlerin dağılımı raporlanır; arayüz "10'da 8" cümlesini bunlarla birlikte gösterir.
+            # UYARLAMALI KALİBRASYON (ACI) + piyasa şoku çarpanı: k sabit değil, o ana kadar sonuçlanmış kaynakların kaçırma oranıyla çevrimiçi güncellenir (ileriye bakmaz);
+            # bugünkü tahmin bandı bugünkü k'yi (k_now) kullanır. Aşağıdaki "son dönem" ve çeyreklik kapsama bu yolun GERÇEK (canlı gibi) kapsamasıdır.
+            # Ölçüm (haftalık, son 3 ay): sabit k %62,8 → uyarlamalı+çarpan ≈ %76; aylık %60,4 → ≈ %69-70 (tüm dönem ≈ %79-80). Tam çözüm değil: piyasa şokları öncesinde bilinemez.
+            kfix = pick_k(rows, ks, ts[0], ts[-1] + 1)
+            if use_aci:
+                kp, k_now = aci_path(rows, ks, h)
+            else:
+                kp, k_now = [kfix] * len(rows), kfix
+            kk_of = lambda kv: min(ks, key=lambda x: abs(x - kv))
+            cv = [r[1][kk_of(kv)][0] for r, kv in zip(rows, kp)]
+            k = round(float(k_now), 3)
+            meta["k"] = k
+            meta.update(aci=use_aci, kNow=k, aciGamma=ACI_GAMMA if use_aci else None, kFixed=kfix, cov80Aci=round(float(np.mean(cv)), 3),
+                        cov80Fixed3m=round(float(np.mean([r[1][pick_k(rows, ks, ts[0], ts[-1] + 1)][0] for r in rows[-21:]])), 3))
             if n_o >= 60:
-                last6, last3 = rows[-42:], rows[-21:]
-                meta["cov80Recent6m"] = round(float(np.mean([r[1][k][0] for r in last6])), 3)
-                meta["cov80Recent3m"] = round(float(np.mean([r[1][k][0] for r in last3])), 3)
-                meta["recentFrom3m"] = dates[last3[0][0]]
+                meta["cov80Recent6m"] = round(float(np.mean(cv[-42:])), 3)
+                meta["cov80Recent3m"] = round(float(np.mean(cv[-21:])), 3)
+                meta["recentFrom3m"] = dates[rows[-21:][0][0]]
                 byq = {}
-                for r in rows:
+                for r, c_ in zip(rows, cv):
                     d = dates[r[0]]
                     try:
                         qk = (d[:4], (int(d[5:7]) - 1) // 3)
                     except ValueError:      # ISO olmayan tarih etiketi (sentetik veri): üç aylık dilim çıkarılamaz
                         continue
-                    byq.setdefault(qk, []).append(r[1][k][0])
+                    byq.setdefault(qk, []).append(c_)
                 qm = [float(np.mean(v)) for v in byq.values() if len(v) >= 10]
                 if len(qm) >= 4:
                     meta["covQ"] = {"n": len(qm), "min": round(min(qm), 3), "max": round(max(qm), 3), "sd": round(float(np.std(qm)), 3)}
             if stock_acc:
-                sacc[h] = stock_coverage(rows, k, k1, mid, C.shape[1])
+                sacc[h] = stock_coverage(rows, meta["kFixed"], k1, mid, C.shape[1])
         else:
             k = 1.0
             meta["confidence"] = "doğrulanamadı"
-        results[h] = forecast_rows(C, sig, Z, T - 1, h, cols, k)
+        results[h] = forecast_rows(C, sig, Z, T - 1, h, cols, k, mk if use_aci else None)
         Pq = pool_quantiles(Z, T - 1, h, cols)
         if len(Pq) >= 500:  # havuzun standart getiri şekli (kalibrasyon ayarlı, %5..%95 yüzdelikleri): tarayıcı portföy konisini bununla ölçekler
             q19 = np.percentile(Pq, list(range(5, 100, 5)))

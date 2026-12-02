@@ -35,6 +35,19 @@ for h in ("5", "21"):
     chk(f"h={h}: %80 aralık gerçekte yaklaşık %80 tutuyor (sentetik, kural doğruysa) -> {m['cov80Raw']}", 0.72 <= m["cov80Raw"] <= 0.88)
     chk(f"h={h}: %50 aralık yaklaşık %50 -> {m['cov50Raw']}", 0.40 <= m["cov50Raw"] <= 0.60)
     chk(f"h={h}: örneklem dışı kapsama da hedefe yakın -> {m['cov80Oos']}", 0.70 <= m["cov80Oos"] <= 0.90)
+# --- Uyarlamalı kalibrasyon (ACI) + piyasa şoku çarpanı ---
+chk("uyarlamalı kalibrasyon yalnız ≤21 günlük ufuklarda açık; 126/252'de eski sabit k", out["horizons"]["5"]["aci"] is True and out["horizons"]["21"]["aci"] is True and out["horizons"]["126"]["aci"] is False and out["horizons"]["252"]["aci"] is False)
+chk("uyarlamalı yolun tüm dönem kapsaması hedefe yakın (sentetik)", all(0.72 <= out["horizons"][h]["cov80Aci"] <= 0.88 for h in ("5", "21")))
+_Rm = np.random.default_rng(5).normal(0, 0.01, (400, 20)); _mk = F.market_factor(_Rm)
+chk("piyasa çarpanı [0,85; 1,7] aralığında ve sakin dünyada ≈ 1", _mk.min() >= 0.85 and _mk.max() <= 1.7 and 0.85 <= float(np.median(_mk)) <= 1.2)
+_R2 = _Rm.copy(); _R2[300:] *= 3.0; _mk2 = F.market_factor(_R2)
+chk("piyasa çarpanı geleceğe bakmaz (t sonrası şok t'yi değiştirmez) ve şok sonrası yükselir", np.allclose(_mk[:300], _mk2[:300]) and _mk2[310] > _mk[310] + 0.2)
+_ks = [round(0.6 + 0.05 * i, 2) for i in range(25)]
+_rows = lambda miss: [(t, {kk: (1 - miss, 0.5) for kk in _ks}, 0.5, 0.5, None, None, None, None) for t in range(0, 300, 3)]
+_u_hi, _k_hi = F.aci_path(_rows(0.40), _ks, 5); _u_lo, _k_lo = F.aci_path(_rows(0.05), _ks, 5)
+chk("kaçırma oranı hedefin üstündeyse k büyür, altındaysa küçülür; sınırlar [0,6; 1,8]", _k_hi > 1.0 > _k_lo and 0.6 <= _k_lo and _k_hi <= 1.8)
+_ra = _rows(0.20); _rb = list(_ra[:50]) + _rows(0.60)[50:]
+chk("ACI k yolu geleceğe bakmaz (sonraki satırlar değişse de önceki kullanılan k aynı)", F.aci_path(_ra, _ks, 5)[0][:50] == F.aci_path(_rb, _ks, 5)[0][:50])
 chk("uzun ufukta bağımsız pencere sayısı dürüstçe az raporlanır (252 gün < 3 bağımsız)", out["horizons"]["252"]["n_eff"] < 3 and out["horizons"]["252"]["confidence"] == "doğrulanamadı")
 chk("haftalık ufuk çok bağımsız pencere ile sınanır", out["horizons"]["5"]["n_eff"] > 50)
 
