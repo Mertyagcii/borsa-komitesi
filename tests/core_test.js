@@ -10,7 +10,7 @@ const out = vm.runInContext(`
 ${fs.readFileSync(path.join(__dirname, "..", "core.js"), "utf8")}
 let R = Object.assign({}, DEFAULTS); let HIST = __hist; let NEWS = __news; let current = [];
 RESEARCH = __research; MTFR = __mtfr; KUR2 = __k2; MACRO_R = __mr; STRESS = __stress; NOW = __NOW;
-const UNI = __data.stocks.map(enrich); rankUniverse(UNI); computeSectorStats(UNI); REGIME = computeRegime(UNI, HIST);
+const UNI = __data.stocks.map(enrich); UNI.forEach(s => { const a = avgTl(s); if (a > s.tl) s.tl = a; }); /* s.tl = bugünkü birikmiş hacim: seans başında küçüktür; testler saatten bağımsız olsun diye ortalama günlük hacme yükseltilir */ rankUniverse(UNI); computeSectorStats(UNI); REGIME = computeRegime(UNI, HIST);
 UNIVERSE = UNI;
 current = strengthList(UNI, 25, 5);
 const errs = [], stat = {n: UNI.length, committee: 0, meeting: 0, val: 0, mtf: 0, cheap: 0}, cnt = {};

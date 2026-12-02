@@ -6,6 +6,7 @@ setTimeout(async function () {
   var R = {}, ok = function (k, v) { R[k] = v; };
   try {
     await AUX_LATE; /* geç yüklenen yardımcı dosyalar (mtf_log, scan_log, ...) ilk çizimden sonra iner; testler hazır olmasını bekler */
+    UNIVERSE.forEach(function (s) { var a = avgTl(s); if (a > s.tl) s.tl = a; }); /* s.tl = bugünkü birikmiş hacim (seans başında küçük): testler saatten bağımsız olsun diye ortalama günlük hacme yükseltilir */
     var pool = UNIVERSE.filter(function (s) { return s.tl >= 50 && s.close > 0; }), s0 = pool[0], s1 = pool[1];
     /* ---- Özel filtreler ---- */
     show("zaman"); zNewFilter(0); var a = zFilters(); ok("filtre_olustu", a.length === 1 && a[0].conds.length === 2);
