@@ -93,6 +93,68 @@ def score(stocks, days, model, now_ts):
     return rows
 
 
+ONSET_QUIET = 5
+ONSET_H = 3
+ONSET_TOP = 100
+
+
+def onset_features(s, days, hist_stock, mkt_tav, mkt_ret, sc):
+    """tavan_onset.py ile AYNI tanımlar (canlıda data.json/history.json/tavan_state.json'dan). None = eksik veri."""
+    c, hi, lo, vol, av30, h52, atr = (s.get(k) for k in ("close", "hi", "lo", "volume", "av30", "h52", "atr"))
+    h1m, s20, s50 = s.get("h1m"), s.get("sma20"), s.get("sma50")
+    if not (c and c > 0 and vol is not None and av30 and av30 > 0 and h52 and h52 > 0 and atr and atr > 0 and s.get("change") is not None and h1m and h1m > 0 and s20 and s20 > 0 and s50 and s50 > 0):
+        return None
+    flags = [s["name"] in set(x["t"]) for x in days]
+    last = next((i for i, f in enumerate(reversed(flags)) if f), None)        # 0 = bugün tavan
+    since = min(sc, (last if last is not None else sc))
+    cl = (hist_stock or {}).get("closes") or []
+    big10 = sum(1 for a, b in zip(cl[-11:-1], cl[-10:]) if a and b / a - 1 >= 0.05) if len(cl) >= 11 else 0
+    p1m = s.get("p1m")
+    return {"quiet": not any(flags[-ONSET_QUIET:]), "atrp": math.log(max(atr / c * 100, 0.05)), "cnt20": sum(flags[-20:]), "cnt60": sum(flags[-60:]), "since": math.log1p(since), "big10": big10,
+            "ret1": max(-11.0, min(11.0, s["change"])), "ret5": max(-50.0, min(80.0, s.get("pw") if s.get("pw") is not None else 0.0)), "ret20": max(-70.0, min(150.0, p1m if p1m is not None else 0.0)),
+            "dist52": max(-0.9, min(0.0, c / h52 - 1)) * 100, "dist20": max(-0.5, min(0.0, c / h1m - 1)) * 100, "sma20": max(-0.4, min(0.6, c / s20 - 1)) * 100, "sma50": max(-0.5, min(1.0, c / s50 - 1)) * 100,
+            "lprice": -math.log(max(c, 0.5)), "ltl": -math.log(max(c * av30, 1e4)), "rv1": math.log1p(max(0.0, min(30.0, vol / av30))), "mkt_tav_l": math.log1p(mkt_tav), "mkt_ret": mkt_ret}
+
+
+def onset_score(stocks, days, hist, model, mkt_tav):
+    M = model["model"]; F, mu, sd, b, iso = M["feats"], M["mu"], M["sd"], M["b"], M["iso"]
+    chg = sorted(s["change"] for s in stocks if s.get("change") is not None)
+    mret = max(-11.0, min(11.0, chg[len(chg) // 2])) if chg else 0.0
+    hs = (hist or {}).get("stocks", {})
+    rows = []
+    for s in stocks:
+        f = onset_features(s, days, hs.get(s["name"]), mkt_tav, mret, M.get("sinceCap", 60))
+        if not f or not f["quiet"]:
+            continue
+        z = [(f[k] - mu[i]) / (sd[i] or 1) for i, k in enumerate(F)]
+        lin = b[0] + sum(bi * zi for bi, zi in zip(b[1:], z))
+        praw = 1 / (1 + math.exp(-max(-30, min(30, lin))))
+        contrib = sorted(((bi * zi, k) for bi, zi, k in zip(b[1:], z, F)), reverse=True)
+        rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(interp(iso, praw), 4), "praw": round(praw, 4),
+                     "cnt60": f["cnt60"], "since": int(round(math.expm1(f["since"]))), "rvol": round(s["volume"] / s["av30"], 2), "tl": round(s["av30"] * s["close"] / 1e6, 1),
+                     "atr": round(s["atr"] / s["close"] * 100, 1), "d52": round(f["dist52"], 1), "why": [k for c, k in contrib[:3] if c > 0.05]})
+    rows.sort(key=lambda r: (-r["p"], -r["praw"]))
+    return rows
+
+
+def onset_resolve(live, days, stocks):
+    """Kayıtlı bir günün ardından en az 3 işlem günü geçtiyse sonucu yaz: ilk tavan günü (0 = yok) ve 3. gün kapanış getirisi."""
+    cur = {s["name"]: s["close"] for s in stocks if s.get("close")}
+    for e in live["days"]:
+        if "res" in e:
+            continue
+        after = [x for x in days if x["d"] > e["d"]]
+        if len(after) < ONSET_H:
+            continue
+        w = after[:ONSET_H]
+        res = []
+        for n, p, px in e["p"]:
+            fd = next((i + 1 for i, x in enumerate(w) if n in set(x["t"])), 0)
+            r3 = round((cur[n] / px - 1) * 100, 2) if len(after) == ONSET_H and n in cur and px else None
+            res.append([n, p, fd, r3])
+        e["res"] = res; e["to"] = w[-1]["d"]
+
+
 def liquid_match(stocks, hist):
     """Kapanış sonrası mı? Likit hisselerin data.json fiyatı history.json'ın son kapanışıyla (%0,3 içinde) uyuşmalı; seans içinde uyuşmaz."""
     hs = (hist or {}).get("stocks", {})
@@ -114,7 +176,10 @@ def run(site, root=HERE, now=None, force=False):
     state = jload(root / "tavan_state.json")
     if not state:
         state = seed_state(jload(root / "mtf_log.json"))
-    if state.get("scored") == trade_date:
+    omodel = jload(root / "tavan_onset.json")
+    do_onset = bool(omodel and omodel.get("model"))
+    main_done = state.get("scored") == trade_date
+    if main_done and (not do_onset or state.get("onset") == trade_date):
         print("tavan_daily: bugün zaten işlendi (" + trade_date + ")"); return 0
     hit = sorted(s["name"] for s in stocks if is_tavan(s))
     if state.get("asof") != trade_date:   # tohum (mtf_log) bugünü zaten içerebilir: ikinci kez eklenmez
@@ -122,6 +187,8 @@ def run(site, root=HERE, now=None, force=False):
     else:
         hit = sorted(set(hit) | set(state["days"][-1]["t"])) if state["days"] and state["days"][-1]["d"] == trade_date else hit
     state["scored"] = trade_date
+    if do_onset:
+        state["onset"] = trade_date
     now_ts = (now or datetime.now(TR)).timestamp()
     rows = score(stocks, state["days"], model, now_ts)
     # canlı karne: önceki kaydın sonucu = bugün tavan kapattı mı?
@@ -139,9 +206,28 @@ def run(site, root=HERE, now=None, force=False):
     (root / "tavan_today.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (root / "tavan_state.json").write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (root / "tavan_live.json").write_text(json.dumps(live, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # tavan ÖNCESİ (henüz seri başlamamış): puanla, canlı karneyi güncelle
+    extra = ["tavan_onset.json"]
+    if do_onset:
+        orows = onset_score(stocks, state["days"], hist, omodel, len(hit))
+        olive = jload(root / "tavan_onset_live.json") or {"days": []}
+        onset_resolve(olive, state["days"], stocks)
+        evt = jload(root / "tavan_olay_today.json") or {}
+        evs = evt.get("ev", {}) if evt.get("asof") == trade_date else {}
+        for r in orows:
+            if r["n"] in evs:
+                r["ev"] = sorted({e["id"] for e in evs[r["n"]]})
+        if not any(e["d"] == trade_date for e in olive["days"]):
+            olive["days"].append({"d": trade_date, "p": [[r["n"], r["p"], r["px"]] for r in orows[:ONSET_TOP]], "ev": {r["n"]: r["ev"] for r in orows[:ONSET_TOP] if r.get("ev")}, "cov": evt.get("covered", 0) if evs or evt.get("asof") == trade_date else 0})
+        olive["days"] = olive["days"][-120:]
+        oout = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(orows), "rows": orows[:60], "stateDays": len(state["days"]), "modelDataTo": omodel.get("dataTo")}
+        (root / "tavan_onset_today.json").write_text(json.dumps(oout, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (root / "tavan_onset_live.json").write_text(json.dumps(olive, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        extra += ["tavan_onset_today.json", "tavan_onset_live.json"]
+        print("tavan_onset:", trade_date, "| evren", len(orows), "| ilk 5:", [(r["n"], r["p"]) for r in orows[:5]])
     sd = Path(site)
     if sd.resolve() != root.resolve():
-        for f in ("tavan_today.json", "tavan_live.json", "tavan_model.json"):
+        for f in ["tavan_today.json", "tavan_live.json", "tavan_model.json"] + extra:
             if (root / f).exists():
                 (sd / f).write_text((root / f).read_text(encoding="utf-8"), encoding="utf-8")
     print("tavan_daily:", trade_date, "| bugün tavan", len(hit), "| aday", len(rows), "| ilk 5:", [(r["n"], r["p"]) for r in rows[:5]])

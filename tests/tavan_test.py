@@ -108,7 +108,81 @@ with tempfile.TemporaryDirectory() as td:
     D.run(str(site), root=root)
     chk("seans içi veri (history ile uyuşmaz) hiçbir şeyi değiştirmez", (root / "tavan_today.json").read_text(encoding="utf-8") == t_before)
 
+# --- tavan ÖNCESİ (tavan_onset.py + tavan_daily onset_*): eğitim/canlı özellik eşdeğerliği, sızıntı, çözümleme, idempotentlik ---
+import tavan_onset as O
+
+dfo = synth(n=420, seed=5)
+dfo["volume"] = np.random.default_rng(6).uniform(1e5, 5e5, len(dfo))
+dfo.loc[dfo.index[330], "volume"] = 2e6
+fo = O.stock_frame("S", dfo)
+chk("onset: etiket = sonraki 3 günde tavan (99: 1. gün, 97: 3. gün, 96: yok)", fo.y.iloc[99] == 1 and fo.y.iloc[96] == 0 and fo.firstday.iloc[99] == 1 and fo.firstday.iloc[97] == 3)
+chk("onset: quiet = son 5 günde tavan yok", bool(fo.quiet.iloc[99]) and not bool(fo.quiet.iloc[103]) and bool(fo.quiet.iloc[108]))
+dfo2 = dfo.copy(); dfo2.iloc[300:, :4] *= 1.9
+fo2 = O.stock_frame("S", dfo2)
+chk("onset: özellikler geleceğe bakmaz", np.allclose(fo[O.FEATS[:-2]].iloc[280].to_numpy(dtype=float), fo2[O.FEATS[:-2]].iloc[280].to_numpy(dtype=float), equal_nan=True))
+# canlı özellik = eğitim özelliği (aynı tanım iki yerde): t=380 günü için data.json/history/state alanlarını df'ten türet
+t = 380
+c, h, l, v = (dfo[x].astype(float) for x in ("close", "high", "low", "volume"))
+pc_ = c.shift(); tr_ = pd.concat([h - l, (h - pc_).abs(), (l - pc_).abs()], axis=1).max(axis=1)
+tavflag = ((c / c.shift() - 1 >= 0.095) & (c >= h * 0.999)).astype(int).to_numpy()
+live_s = {"name": "S", "close": c.iloc[t], "hi": h.iloc[t], "lo": l.iloc[t], "volume": v.iloc[t], "av30": v.iloc[t - 29:t + 1].mean(), "h52": h.iloc[t - 249:t + 1].max(), "atr": tr_.iloc[t - 13:t + 1].mean(),
+          "change": (c.iloc[t] / c.iloc[t - 1] - 1) * 100, "pw": (c.iloc[t] / c.iloc[t - 5] - 1) * 100, "p1m": (c.iloc[t] / c.iloc[t - 20] - 1) * 100, "h1m": h.iloc[t - 19:t + 1].max(),
+          "sma20": c.iloc[t - 19:t + 1].mean(), "sma50": c.iloc[t - 49:t + 1].mean()}
+days_o = [{"d": str(i), "t": ["S"] if tavflag[i] else []} for i in range(t - 59, t + 1)]
+lf = D.onset_features(live_s, days_o, {"closes": c.iloc[t - 10:t + 1].tolist()}, 0, 0.0, 60)
+tf = fo.iloc[t]
+bad = [k for k in O.FEATS if k not in ("mkt_tav_l", "mkt_ret") and abs(lf[k] - float(tf[k])) > 1e-6 * max(1, abs(float(tf[k])))]
+chk("onset: canlı özellikler eğitim özellikleriyle birebir (" + ",".join(bad) + ")", not bad)
+# çözümleme
+live_o = {"days": [{"d": "d0", "p": [["A", 0.3, 10.0], ["B", 0.2, 20.0], ["C", 0.1, 5.0]]}]}
+sdays = [{"d": "d0", "t": []}, {"d": "d1", "t": []}, {"d": "d2", "t": ["B"]}]
+D.onset_resolve(live_o, sdays, [{"name": "A", "close": 11.0}])
+chk("onset: 3 gün dolmadan sonuçlanmaz", "res" not in live_o["days"][0])
+sdays.append({"d": "d3", "t": ["A", "B"]})
+D.onset_resolve(live_o, sdays, [{"name": "A", "close": 11.0}, {"name": "B", "close": 24.0}])
+r_o = {n: (fd, r3) for n, p, fd, r3 in live_o["days"][0]["res"]}
+chk("onset: ilk tavan günü ve 3g getiri (A: 3. gün tavan +10%, B: 2. gün tavan +20%, C: yok, kapanış verisi yok)", r_o["A"] == (3, 10.0) and r_o["B"] == (2, 20.0) and r_o["C"][0] == 0 and r_o["C"][1] is None)
+# günlük akış: onset modeli sonradan gelirse aynı gün yalnız onset çalışır; sonra idempotent
+ONS = {"dataTo": "x", "model": {"feats": O.FEATS, "mu": [0.0] * len(O.FEATS), "sd": [1.0] * len(O.FEATS), "b": [-3.0, 0.5] + [0.0] * (len(O.FEATS) - 1), "iso": [[0.0, 0.0], [1.0, 1.0]], "sinceCap": 60}}
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td); site = root / "site"; site.mkdir()
+    names = {f"S{i}": 10.0 + i for i in range(12)}
+    def write2(day, chg_by):
+        stocks = []
+        for n, px in names.items():
+            s = stock(n, px, chg_by.get(n, 0.5)); s.update({"h1m": px * 1.1, "sma20": px * 0.98, "sma50": px * 0.95, "p1m": 3.0})
+            if chg_by.get(n, 0.5) >= 9.5: s["hi"] = px
+            stocks.append(s)
+        (site / "data.json").write_text(json.dumps({"stocks": stocks}), encoding="utf-8")
+        (site / "history.json").write_text(json.dumps({"index": {"last": day, "closes": [1, 2]}, "stocks": {n: {"closes": [p] * 15, "last": day} for n, p in names.items()}}), encoding="utf-8")
+    (root / "tavan_model.json").write_text(json.dumps(MODEL), encoding="utf-8"); (root / "mtf_log.json").write_text(json.dumps({"days": []}), encoding="utf-8")
+    write2("2026-04-01", {"S3": 10.0})
+    D.run(str(site), root=root)
+    chk("onset modeli yokken onset dosyası üretilmez", not (root / "tavan_onset_today.json").exists())
+    (root / "tavan_onset.json").write_text(json.dumps(ONS), encoding="utf-8")
+    D.run(str(site), root=root)                               # aynı gün: ana bölüm yapılmış, onset eklenir
+    o1 = json.loads((root / "tavan_onset_today.json").read_text(encoding="utf-8"))
+    chk("onset: tavan olan hisse evrende yok (son 5 günde tavan), diğerleri puanlanır", o1["asof"] == "2026-04-01" and o1["n"] == 11 and all(r["n"] != "S3" for r in o1["rows"]))
+    chk("onset: ana tavan dosyası aynı gün çalışmada bozulmadı", json.loads((root / "tavan_today.json").read_text(encoding="utf-8"))["tavanToday"][0]["n"] == "S3")
+    mt = (root / "tavan_onset_today.json").stat().st_mtime_ns
+    D.run(str(site), root=root)
+    chk("onset: ikinci çalışma idempotent", (root / "tavan_onset_today.json").stat().st_mtime_ns == mt)
+    ol = json.loads((root / "tavan_onset_live.json").read_text(encoding="utf-8"))
+    chk("onset: canlı kayıt bir gün", len(ol["days"]) == 1 and len(ol["days"][0]["p"]) == 11)
+    # olay dosyası satırlara işlenir
+    (root / "tavan_olay_today.json").write_text(json.dumps({"asof": "2026-04-02", "covered": 150, "ev": {"S5": [{"id": "bedelsiz", "dir": 1, "kap": True, "t": "x"}]}}), encoding="utf-8")
+    write2("2026-04-02", {"S3": 10.0})
+    D.run(str(site), root=root)
+    o2 = json.loads((root / "tavan_onset_today.json").read_text(encoding="utf-8"))
+    chk("onset: KAP olayı satıra işlenir (S5 bedelsiz)", next(r for r in o2["rows"] if r["n"] == "S5").get("ev") == ["bedelsiz"])
+
 # --- depodaki gerçek model dosyası (varsa) şema ve makullük ---
+op = ROOT / "tavan_onset.json"
+if op.exists():
+    mo = json.loads(op.read_text(encoding="utf-8"))
+    chk("gerçek onset modeli: şema tutarlı", len(mo["model"]["b"]) == len(mo["model"]["feats"]) + 1 and mo["model"]["feats"] == O.FEATS and len(mo["model"]["iso"]) >= 10)
+    chk("gerçek onset modeli: örneklem dışı AUC > 0,65 ve tabandan iyi Brier", mo["wf"]["auc"] > 0.65 and mo["wf"]["brierSkill"] > 0)
+    chk("gerçek onset modeli: bantlarda kalibrasyon makul (fark < 6 puan)", all(abs(b["pred"] - b["real"]) < 0.06 for b in mo["bands"]))
 mp = ROOT / "tavan_model.json"
 if mp.exists():
     m = json.loads(mp.read_text(encoding="utf-8"))

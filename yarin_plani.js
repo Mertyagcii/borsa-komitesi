@@ -24,6 +24,12 @@ function coneProb(f) {
 }
 const sp = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + "%" + fmt(Math.abs(v), d);
 const probLine = (f, h) => { const c = coneProb(f); if (!c) return `    ↑↓ olasılık konisi yok (fiyat geçmişi kısa ya da tahmin evreninde değil): yukarı/aşağı olasılığı hesaplanamadı`; const up = Math.round(c.up * 100); return `    ↑ %${up} / ↓ %${100 - up} (${h}g, ortak yön oranı: hisseye özel değil) · ≥+%5: %${fmt(c.gt5 * 100)} · ≤−%5: %${fmt(c.lt5 * 100)} · %10+ kayıp: %${fmt(c.lt10 * 100)} · %80 aralık ${sp(c.lo)} … ${sp(c.hi)}`; };
+const EV_LAB = {bedelsiz: "bedelsiz haberi", ihale: "ihale/sözleşme haberi", ozel_durum: "özel durum açıklaması", devre_kesici: "devre kesici", pay_ihrac: "pay ihracı", temettu: "temettü", geri_alim: "geri alım", bilanco: "bilanço", dava: "dava/ceza", pay_satis: "pay satışı", bedelli: "bedelli artırım", tedbir: "tedbir/işlem yasağı"};
+const evText = ev => ev && ev.length ? ev.map(i => EV_LAB[i] || i).join(", ") : null;
+/* Yarınki tavan (tavan_model.json bandı): alınabilirlik ve senaryo. Alış emri açılıştan önce verilir; kilit açılışta tavanda başlarsa emir DOLMAZ. */
+const tavanScenario = (r, b) => !b ? null : `    senaryo: tavan kapatma ${pc(r.p)} (bu bantta gerçekleşen ${pc(b.ci[0])}–${pc(b.ci[1])}); açılışta tavan kilidi ${pc(b.lock)} (emir dolmaz); açılış boşluğu ort. ${sp(b.gap, 1)}, açılıştan kapanışa ort. ${sp(b.oc, 1)}; tavan KAPATAMAZSA ortalama ${sp(b.cc_miss, 1)}, taban ${pc(b.taban)}`;
+/* Tavan ÖNCESİ (3 işlem günü): tavan_onset.json bandından senaryo. 'tr' = ertesi açılıştan 3. gün kapanışına ortalama (kilitsizler, maliyet hariç). */
+const onsetScenario = (r, b) => !b ? null : `    senaryo: 3 işlem günü içinde tavan ${pc(r.p)} (bu bantta gerçekleşen ${pc(b.ci[0])}–${pc(b.ci[1])}); gelirse günü: 1.gün %${fmt(b.d1 * 100)} / 2.gün %${fmt(b.d2 * 100)} / 3.gün %${fmt(b.d3 * 100)}; gelirse açılıştan 3. gün kapanışa ort. ${sp(b.trHit, 1)}, gelmezse ${sp(b.trMiss, 1)} (en kötü %10 dilim ${sp(b.p10, 1)}); bu banttaki "aç-al, 3 gün tut" ortalaması ${sp(b.tr, 1)}, kazanan %${fmt(b.win * 100)}`;
 const cmText = c => c ? `komite ${c.l} (${c.s})${c.s <= -1 ? " ⚠ KARŞI" : ""}` : null;
 
 function nextTradingDay(date) { // resmi tatil takvimi tutulmaz: hafta sonunu atlar
@@ -44,6 +50,13 @@ function healthChecks(ctx) {
   if (tavanModel && tavanModel.dataTo) { const age = (Date.parse(now.date) - Date.parse(tavanModel.dataTo)) / 864e5; if (age > 21) out.push({id: "tavan_model_eski", text: `Tavan modelinin eğitim verisi ${fmt(age)} gün eski (${tavanModel.dataTo}); haftalık yenileme çalışmadı`}); }
   const days = (tavanLive && tavanLive.days || []).filter(d => d.res && d.res.length), all = days.flatMap(d => d.res);
   for (const [lo, hi] of [[0.1, 0.2], [0.2, 0.4], [0.4, 1.01]]) { const xs = all.filter(x => x[1] >= lo && x[1] < hi); if (xs.length >= 30) { const real = xs.reduce((a, x) => a + x[2], 0) / xs.length, pred = xs.reduce((a, x) => a + x[1], 0) / xs.length; if (Math.abs(real - pred) > 0.15) out.push({id: `tavan_kalibrasyon_${lo}`, text: `Tavan kalibrasyonu bozuk: %${fmt(lo * 100)}–${fmt(Math.min(hi, 1) * 100)} bandında tahmin ${pc(pred)}, gerçekleşen ${pc(real)} (${xs.length} gözlem)`}); } }
+  /* tavan ÖNCESİ model: tazelik ve canlı kalibrasyon (3 günlük pencere sonuçları) */
+  const {onsetToday, onsetModel, onsetLive} = ctx;
+  if (onsetModel && !onsetToday) out.push({id: "onset_gunluk_yok", text: "Tavan öncesi günlük tahmin üretilmedi (tavan_onset_today.json yok)"});
+  else if (onsetToday && lastTrade && onsetToday.asof < lastTrade) out.push({id: "onset_bayat", text: `Tavan öncesi tahmin bayat: ${onsetToday.asof} (son işlem günü ${lastTrade})`});
+  if (onsetModel && onsetModel.dataTo) { const age = (Date.parse(now.date) - Date.parse(onsetModel.dataTo)) / 864e5; if (age > 21) out.push({id: "onset_model_eski", text: `Tavan öncesi modelin eğitim verisi ${fmt(age)} gün eski (${onsetModel.dataTo})`}); }
+  const oall = ((onsetLive && onsetLive.days) || []).filter(d => d.res && d.res.length).flatMap(d => d.res);
+  for (const [lo, hi] of [[0.12, 0.22], [0.22, 1.01]]) { const xs = oall.filter(x => x[1] >= lo && x[1] < hi); if (xs.length >= 40) { const real = xs.filter(x => x[2] > 0).length / xs.length, pred = xs.reduce((a, x) => a + x[1], 0) / xs.length; if (Math.abs(real - pred) > 0.10) out.push({id: `onset_kalibrasyon_${lo}`, text: `Tavan öncesi kalibrasyon bozuk: %${fmt(lo * 100)}–${fmt(Math.min(hi, 1) * 100)} bandında tahmin ${pc(pred)}, gerçekleşen ${pc(real)} (${xs.length} gözlem)`}); } }
   return out;
 }
 function updateIssues(found) { // açık/kapanan sorun defteri
@@ -88,6 +101,13 @@ function main() {
   let tavanKarne = "";
   if (scored) { const hi = scored.res.filter(x => x[1] >= 0.2), hit = hi.filter(x => x[2]).length, all = scored.res.filter(x => x[2]).length; tavanKarne = `Önceki tahminimizin sonucu (${scored.next}): %20+ olasılıklı ${hi.length} adaydan ${hit}'i tavan kapattı${hi.length ? ` (ort. tahmin ${pc(hi.reduce((a, x) => a + x[1], 0) / hi.length)})` : ""}; kayıtlı ${scored.res.length} adaydan toplam ${all} tavan.`; }
 
+  const oToday = read("tavan_onset_today.json", null), oModel = read("tavan_onset.json", null), oLive = read("tavan_onset_live.json", {days: []});
+  const obandOf = p => ((oModel && oModel.bands) || []).find(b => p >= b.lo && p < b.hi) || null;
+  let onsetKarne = "";
+  { const rd = (oLive.days || []).filter(d => d.res && d.res.length), last = rd[rd.length - 1];
+    if (last) { const hi = last.res.filter(x => x[1] >= 0.12), hit = hi.filter(x => x[2] > 0).length; onsetKarne = `Tavan öncesi karne, son sonuçlanan pencere (${last.d} → ${last.to}): %12+ olasılıklı ${hi.length} adaydan ${hit}'i 3 günde tavan kapattı${hi.length ? ` (ort. tahmin ${pc(hi.reduce((a, x) => a + x[1], 0) / hi.length)})` : ""}.`; }
+    const all = rd.flatMap(d => d.res), n = all.filter(x => x[1] >= 0.12);
+    if (n.length >= 20) onsetKarne += ` Toplam ${rd.length} pencere: %12+ olasılıklı ${n.length} gözlemde gerçekleşen ${pc(n.filter(x => x[2] > 0).length / n.length)} (tahmin ${pc(n.reduce((a, x) => a + x[1], 0) / n.length)}).`; }
   const L = [];
   L.push(`📅 **YARININ PLANI: ${nxt.name} ${nxt.tr}** (bugünün kapanışına göre; tatil değilse)`);
   const rg = P.regime; L.push(`**Piyasa:** ${rg.label || "?"} rejimi${rg.last ? ` · BIST 100 ${fmt(rg.last)} (SMA50 ${fmt(rg.m50)}, SMA200 ${fmt(rg.m200)})` : ""}. ${rg.trend === "bear" ? "Ayı rejiminde skor avantajı piyasaya göredir; pozisyon küçük, stop hazır." : ""}`);
@@ -106,16 +126,23 @@ function main() {
   const gl = lsLine("Canlı 5g", P.liveSum.gunluk5); if (gl) L.push(`- ${gl}`);
   P.gunluk.forEach(s => { L.push(`- ${s.n}: ${fmt(s.px, 2)} · G${fmt(s.d)} / H${fmt(s.w)} · stop ${fmt(s.stop, 2)} · ${cmText(s.cm) || "komite görüşü yok"}`); L.push(probLine(coneOf(s.n, 1), 1)); });
   if (!P.gunluk.length) L.push("- Aday yok.");
-  L.push("", "**4) Tavan adayları** (bir sonraki seans; olasılık, kapanışa göre ölçülmüş; kâr kanıtı yok)");
+  L.push("", "**4) Yarın tavan kapatma ihtimali olanlar** (tavan serisi SÜRENLER; olasılık kapanışa göre ölçülmüş; emir açılıştan önce verilir, kilit açılışta tavanda başlarsa dolmaz)");
   const cands = tToday && tToday.rows ? tToday.rows.filter(r => r.p >= 0.10).slice(0, 5) : [];
   if (!tToday) L.push("- Günlük tavan tahmini üretilmedi.");
   else if (!cands.length) L.push("- %10 üstü olasılıklı aday yok.");
-  else cands.forEach(r => { const b = band(r.p); L.push(`- ${r.n}: **${pc(r.p)}** (geçmişte bu bantta ${b ? pc(b.ci[0]) + "–" + pc(b.ci[1]) : "–"})${r.streak ? ` · ${r.streak}. gün seri` : ""} · fiyat ${fmt(r.px, 2)}${b ? ` · açılış kilidi ${pc(b.lock)}, taban riski ${pc(b.taban)}` : ""}`); });
+  else { let pb = null; cands.forEach(r => { const b = band(r.p); L.push(`- ${r.n}: **${pc(r.p)}**${r.streak ? ` · ${r.streak}. gün seri` : ""} · fiyat ${fmt(r.px, 2)} · günlük işlem ≈ ${fmt(r.tl, 0)} mn TL${r.tl < 30 ? " ⚠ dar tahta" : ""}`); if (b && b !== pb) { L.push(tavanScenario(r, b).replace("    senaryo:", "    senaryo (bu olasılık bandındaki tüm hisseler için):")); pb = b; } }); }
   if (tavanKarne) L.push(`- ${tavanKarne}`);
-  L.push("- Tavanda alınamaz; açılıştan almak ortalamada avantaj bırakmıyor (bkz. Planlar → Tavan).");
+  L.push("- Tavan devamı olasılığı gerçek (en üst bantta %59), ama açılıştan alanın ortalama getirisi ≈ 0: kazanç açılış boşluğunda, kilit açılışta emir dolmuyor.");
+  L.push("", "**5) Tavan serisi HENÜZ BAŞLAMADI, başlayabilir** (son 5 günde tavan yok; önümüzdeki 3 işlem günü içinde tavan olasılığı)");
+  const oc = (oToday && oToday.rows || []).filter(r => r.p >= 0.12).slice(0, 6);
+  if (!oModel || !oToday) L.push("- Tavan öncesi tahmin üretilmedi (model ya da günlük dosya yok).");
+  else if (!oc.length) L.push("- %12 üstü olasılıklı aday yok.");
+  else { let pb = null; oc.forEach(r => { const b = obandOf(r.p), ev = evText(r.ev); L.push(`- ${r.n}: **${pc(r.p)}** (3g) · fiyat ${fmt(r.px, 2)} · oynaklık (ATR) %${fmt(r.atr, 0)} · son 60g ${r.cnt60} tavan, son tavan ${r.since >= 60 ? "60+" : r.since} gün önce · işlem ≈ ${fmt(r.tl, 0)} mn TL${r.tl < 30 ? " ⚠ dar tahta" : ""}${ev ? ` · tetik: ${ev}` : ""}`); if (b && b !== pb) { L.push(onsetScenario(r, b).replace("    senaryo:", "    senaryo (bu olasılık bandındaki tüm hisseler için):")); pb = b; } }); }
+  if (oModel) L.push(`- Dürüst okuma: model "hangi hisse tavana YATKIN" bilgisini ayırır (ileri doğrulamada ${oModel.top1pct ? "en üst %1'de isabet " + pc(oModel.top1pct.hit) + ", taban oran " + pc(oModel.baseRate) : "ayrım var"}); ancak tavanın NE ZAMAN geleceğini ve haber tetiğini fiyat verisi vermez. Ertesi açılıştan alıp 3 gün tutmanın geçmiş ortalaması ${oModel.trade ? sp(oModel.trade.all, 1) + " (günlük ilk 5: " + sp(oModel.trade.daily5, 1) + ")" : "≈ 0"}: kâr vaadi değildir, kayıp da büyük olabilir.`);
+  if (onsetKarne) L.push(`- ${onsetKarne}`);
 
   // sistem sağlığı ve açık sorunlar
-  const found = healthChecks({health: P.health, tavanToday: tToday, tavanModel: tModel, tavanLive: tLive, forecast, flive, lastTrade, liveSum: P.liveSum});
+  const found = healthChecks({health: P.health, tavanToday: tToday, tavanModel: tModel, tavanLive: tLive, forecast, flive, lastTrade, liveSum: P.liveSum, onsetToday: oToday, onsetModel: oModel, onsetLive: oLive});
   const closedNow = updateIssues(found);
   L.push("", "**🛠 Sistem sağlığı**");
   const open = Object.entries(state.issues);
@@ -124,13 +151,13 @@ function main() {
   closedNow.forEach(c => L.push(`- ✅ Kapandı: ${c.text} (${c.since} → ${c.closed})`));
   L.push("", `Ayrıntı ve senaryolar: https://mertyagcii.github.io/borsa-komitesi/#plan`);
   let text = L.join("\n");
-  if (text.length > 9000) text = text.slice(0, 8950) + "\n… (devamı sitede)";   // GitHub yorumu uzun olabilir; Telegram'da notify.js 3800'lük parçalara böler
+  if (text.length > 14000) text = text.slice(0, 13950) + "\n… (devamı sitede)";   // GitHub yorumu uzun olabilir; Telegram'da notify.js 3800'lük parçalara böler
   if (DRY) return console.log(text);
   const prev = fs.existsSync("alerts.txt") ? fs.readFileSync("alerts.txt", "utf8").trim() : "";
   fs.writeFileSync("alerts.txt", (prev ? prev + "\n\n" : `Borsa Komitesi ${now.date}\n\n`) + text);
   /* açılış öncesi güncelleme (sabah_guncelleme.js) bu plana göre yeni haberleri arar: plandaki ve eldeki hisseler, plan yazıldığı an */
-  state.plan = {for: nxt.iso, at: Math.floor(Date.now() / 1000), names: {zaman: [...new Set(buys.concat(sells).map(o => o.n))], pozisyon: (z.pos || []).map(x => x.n), haftalik: P.haftalik.map(s => s.n), gunluk: P.gunluk.map(s => s.n), tavan: cands.map(r => r.n)}};
+  state.plan = {for: nxt.iso, at: Math.floor(Date.now() / 1000), names: {zaman: [...new Set(buys.concat(sells).map(o => o.n))], pozisyon: (z.pos || []).map(x => x.n), haftalik: P.haftalik.map(s => s.n), gunluk: P.gunluk.map(s => s.n), tavan: cands.map(r => r.n).concat(oc.map(r => r.n))}};
   state.last = now.date; fs.writeFileSync("plan_state.json", JSON.stringify(state));
   console.log(`yarin_plani: ${now.date} → ${nxt.iso} planı eklendi (${text.length} karakter), açık sorun ${open.length}, kapanan ${closedNow.length}`);
 }
-if (require.main === module) main(); else module.exports = {coneProb, probLine};   // testler saf işlevleri içe aktarır
+if (require.main === module) main(); else module.exports = {coneProb, probLine, tavanScenario, onsetScenario, evText};   // testler saf işlevleri içe aktarır

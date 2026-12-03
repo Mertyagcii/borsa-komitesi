@@ -187,8 +187,8 @@ setTimeout(async function () {
     var planOk = true, planMsg = [];
     ["haftalik", "gunluk", "aylik", "yillik"].forEach(function (t) { planTab = t; show("plan"); var h = $("planView").innerHTML; var lst = planScan(t);
       if (h.indexOf("Kanıt düzeyi") < 0 || h.indexOf("NaN") >= 0 || h.indexOf("undefined") >= 0 || h.indexOf("Planlar") < 0) { planOk = false; planMsg.push(t + ":html"); }
-      if (lst.length && (h.indexOf("Senaryolar") < 0 || h.indexOf("Yükseliş") < 0 || h.indexOf("Düşüş") < 0)) { planOk = false; planMsg.push(t + ":senaryo"); } });
-    ok("plan_sekmeleri_acilir", planOk, planMsg.join(","));
+      if (lst.length && (h.indexOf("Senaryolar") < 0 || (h.indexOf("olasılık konisi yok") < 0 && (h.indexOf("Yükseliş") < 0 || h.indexOf("Düşüş") < 0)))) { planOk = false; planMsg.push(t + ":senaryo"); } });
+    ok("plan_sekmeleri_acilir" + (planOk ? "" : "_" + planMsg.join("+")), planOk);
     planTab = "haftalik"; show("plan"); var plh = $("planView").innerHTML, pll = planScan("haftalik");
     var noF = pll.filter(function (s) { return !(FORECAST && FORECAST.s && FORECAST.s[s.name] && FORECAST.s[s.name].f["5"]); });
     ok("plan_konisi_olmayan_hisse_aciklanir", noF.length === 0 || plh.indexOf("olasılık konisi yok") >= 0);
@@ -211,6 +211,19 @@ setTimeout(async function () {
     ok("tavan_canli_karne_skorlanir", tv1.indexOf("1 günlük canlı kayıt") >= 0 && tv1.indexOf("Gerçekleşen") >= 0);
     var tl1 = tavanLine(UNIVERSE.find(function (s) { return s.name === tn[0]; })), tl2 = tavanLine(UNIVERSE.find(function (s) { return s.name === tn[2]; }));
     ok("tavan_kokpit_satiri_yalniz_anlamli_olasilikta", tl1.indexOf("Tavan olasılığı") >= 0 && tl1.indexOf('data-plan="tavan"') >= 0 && tl1.indexOf("alınamaz") >= 0 && tl2 === "");
+    /* ---- Tavan öncesi bölümü ---- */
+    ok("onset_sekmesi_model_ve_dürüstlük", !!ONSM && tv0.indexOf("Tavan serisi henüz başlamadı") >= 0 && tv0.indexOf("ZAMANLAMA VE KÂR KANITI YOK") >= 0 && tv0.indexOf("Canlı kayıt yeni başladı") >= 0 && tv0.indexOf("NaN") < 0 && tv0.indexOf("undefined") < 0);
+    var O0 = ONST, OL0 = ONSL;
+    ONST = {asof: "2026-12-01", n: 500, rows: [{n: tn[0], d: "Test A", px: 10, chg: 1.5, p: 0.30, praw: 0.4, cnt60: 3, since: 9, rvol: 1.2, tl: 12, atr: 12, d52: -20, why: ["atrp", "ltl"], ev: ["bedelsiz"]}, {n: tn[1], d: "Test B", px: 20, chg: 0.2, p: 0.02, praw: 0.03, cnt60: 0, since: 60, rvol: 0.8, tl: 300, atr: 3, d52: -5, why: []}]};
+    ONSL = {days: [{d: "2026-11-25", p: [[tn[0], 0.3, 10], [tn[1], 0.1, 20]], ev: {}, res: [[tn[0], 0.3, 2, 12.0], [tn[1], 0.1, 0, -3.0]], to: "2026-11-28"}, {d: "2026-12-01", p: [[tn[0], 0.3, 10]], ev: {}}]};
+    show("plan"); var tv2 = $("planView").innerHTML;
+    ok("onset_adaylar_tablosu", tv2.indexOf("Tavan serisi başlayabilecek hisseler") >= 0 && tv2.indexOf(tn[0]) >= 0 && tv2.indexOf("%30") >= 0 && tv2.indexOf("Hangi gün?") >= 0 && tv2.indexOf("gelirse") >= 0 && tv2.indexOf("tetik: bedelsiz") >= 0 && tv2.indexOf("dar tahta") >= 0 && tv2.indexOf("NaN") < 0 && tv2.indexOf("undefined") < 0);
+    var onsPart = tv2.slice(tv2.indexOf("Tavan serisi başlayabilecek"), tv2.indexOf("Model doğru mu?"));
+    ok("onset_esik_alti_gizli", onsPart.indexOf("Test A") >= 0 && onsPart.indexOf("Test B") < 0);
+    ok("onset_canli_karne_ve_tetik_testi", tv2.indexOf("1 sonuçlanmış gün") >= 0 && tv2.indexOf("Tetik testi") >= 0);
+    var ol1 = onsetLine(UNIVERSE.find(function (s) { return s.name === tn[0]; })), ol2 = onsetLine(UNIVERSE.find(function (s) { return s.name === tn[1]; }));
+    ok("onset_kokpit_satiri_yalniz_anlamli_olasilikta", ol1.indexOf("3 işlem günü içinde tavan olasılığı") >= 0 && ol1.indexOf('data-plan="tavan"') >= 0 && ol1.indexOf("al önerisi değil") >= 0 && ol2 === "");
+    ONST = O0; ONSL = OL0;
     TAVT = T0; TAVL = L0; planTab = "haftalik";
     kpSym = null; show("kokpit"); ok("plan_kokpit_karti", $("kpBody").innerHTML.indexOf("Bu haftanın alış adayları") >= 0 && $("kpBody").innerHTML.indexOf('data-go="plan"') >= 0);
     show("tahmin"); var tkh = $("tahminView") ? $("tahminView").innerHTML : document.getElementById("v-tahmin").innerHTML;

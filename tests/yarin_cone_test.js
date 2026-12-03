@@ -1,5 +1,5 @@
 /* yarin_plani.js: olasılık konisinden eşik olasılıkları (coneProb) ve satır biçimi. run_tests.py çağırır. */
-const {coneProb, probLine} = require("../yarin_plani.js");
+const {coneProb, probLine, tavanScenario, onsetScenario, evText} = require("../yarin_plani.js");
 const errs = [];
 const f = [-5.7, -2.7, 0.3, 3.6, 7.5, 0.028, 0.053, 0.521];   // THYAO haftalık: q10,q25,q50,q75,q90 (%), P(>%10 kayıp), P(>%10 kazanç), P(yukarı)
 const c = coneProb(f);
@@ -11,6 +11,12 @@ if (c.lt10 !== 0.028 || c.gt10 !== 0.053) errs.push("%10 kuyruk olasılıkları 
 const wide = coneProb([-20, -9, 1, 12, 30, 0.2, 0.3, 0.55]);          // çok oynak hisse: kuyruklar ağır
 if (!(wide.gt5 > c.gt5 && wide.lt5 > c.lt5)) errs.push("daha oynak hissede ±%5 olasılıkları daha büyük olmalı");
 if (coneProb(null) !== null || coneProb([1, 2]) !== null) errs.push("eksik veride null dönmeli");
+const ob = {ci: [0.27, 0.40], d1: 0.4, d2: 0.35, d3: 0.25, trHit: 16.4, trMiss: -4.8, p10: -18.9, tr: 2.2, win: 0.48};
+const os = onsetScenario({p: 0.37}, ob), ts = tavanScenario({p: 0.6}, {ci: [0.55, 0.64], lock: 0.25, gap: 4.7, oc: 0.2, cc_miss: -2.6, taban: 0.11});
+if (!/3 işlem günü içinde tavan %37/.test(os) || !/1\.gün %40 \/ 2\.gün %35 \/ 3\.gün %25/.test(os) || !/gelirse açılıştan 3\. gün kapanışa ort\. \+%16,4/.test(os) || !/gelmezse −%4,8/.test(os) || !/ortalaması \+%2,2/.test(os) || /NaN|undefined/.test(os)) errs.push("tavan öncesi senaryo metni hatalı: " + os);
+if (!/tavan kapatma %60/.test(ts) || !/kilidi %25 \(emir dolmaz\)/.test(ts) || !/KAPATAMAZSA ortalama −%2,6/.test(ts) || /NaN|undefined/.test(ts)) errs.push("yarın-tavan senaryo metni hatalı: " + ts);
+if (onsetScenario({p: 0.1}, null) !== null || tavanScenario({p: 0.1}, null) !== null) errs.push("bant yoksa senaryo null olmalı");
+if (evText(["bedelsiz", "ihale"]) !== "bedelsiz haberi, ihale/sözleşme haberi" || evText([]) !== null) errs.push("olay etiketi hatalı");
 const line = probLine(f, 5), none = probLine(null, 5);
 if (!/↑ %52 \/ ↓ %48/.test(line) || !/ortak yön oranı/.test(line) || !/≥\+%5: %\d+/.test(line) || /NaN/.test(line)) errs.push("olasılık satırı biçimi hatalı: " + line);
 if (!/olasılık konisi yok/.test(none)) errs.push("konisi olmayan hissede açıklama yazılmalı");
