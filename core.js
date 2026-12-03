@@ -1647,6 +1647,35 @@ function yearList(uni, P) {
 }
 
 /* =====================================================================================
+   TARAMA CANLI KARNESİ (saf hesap; Tahmin Karnesi, Planlar sayfası ve yarin_plani.js kullanır).
+   scan_log.json: her kapanışta her taramanın adayları [ad, kapanış]; mtf_log.json: her kapanışta ~500 hissenin kapanışı ve ATR %'si (satır: [ad,g,h,a,kapanış,kurulum,tl,atr%,...]).
+   Üç ölçü, aynı adaylar için: (1) MUTLAK getiri (adayın kendi getirisi); (2) tüm hisselerin eşit ağırlıklı ortalamasına göre fazla getiri; (3) OYNAKLIĞI EŞLEŞEN kontrole göre fazla getiri
+   (aynı gün ATR % beşte birliğindeki hisselerin ortalaması). (2) tek başına yanıltır: düşen piyasada düşük oynaklıklı adaylar "piyasayı yener", yükselen piyasada aynı adaylar geride kalır
+   (canlı ölçüm: haftalık adaylar 5 günde mutlak −%3,2 iken genel ortalamaya göre +%2,4, oynaklık eşleşmeli kontrole göre yalnız +%0,6). Dürüst başarı ölçüsü (3)'tür. */
+function scanLive(S, M, ids, hs) {
+  S = S || []; M = M || [];
+  const idx = new Map(M.map((d, i) => [d.d, i])), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const mk = () => Object.fromEntries(ids.map(id => [id, Object.fromEntries(hs.map(h => [h, []]))])), out = mk(), outA = mk(), outM = mk();
+  for (const day of S) {
+    const j = idx.get(day.d); if (j == null) continue;
+    for (const h of hs) {
+      const k = j + h; if (k >= M.length) continue;
+      const B = new Map(M[k].r.map(x => [x[0], x[4]]));
+      const rows = M[j].r.filter(x => x[4] > 0 && B.get(x[0]) > 0).map(x => ({n: x[0], atr: x[7], r: B.get(x[0]) / x[4] - 1})).filter(x => Math.abs(x.r) < 0.6);
+      if (rows.length < 50) continue;
+      const all = mean(rows.map(x => x.r)), withAtr = rows.filter(x => x.atr != null), sorted = withAtr.map(x => x.atr).sort((a, b) => a - b);
+      const edges = [1, 2, 3, 4].map(i => sorted[Math.floor(sorted.length * i / 5)]), bucket = v => { let q = 0; while (q < 4 && v > edges[q]) q++; return q; };
+      const sums = [0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0]; withAtr.forEach(x => { const q = bucket(x.atr); sums[q] += x.r; cnt[q]++; });
+      const bm = sums.map((s, q) => cnt[q] >= 10 ? s / cnt[q] : all), by = new Map(rows.map(x => [x.n, x]));
+      for (const id of Object.keys(day.s || {})) { if (!out[id]) continue;
+        (day.s[id] || []).forEach(([nm, c0]) => { const x = by.get(nm); if (!x || !(c0 > 0)) return;
+          out[id][h].push((x.r - all) * 100); outA[id][h].push(x.r * 100); outM[id][h].push((x.r - (x.atr != null ? bm[bucket(x.atr)] : all)) * 100); }); }
+    }
+  }
+  return {days: S.length, out, outA, outM};
+}
+
+/* =====================================================================================
    YORUMCU NOTLARI KARNESİ: kullanıcının kendi girdiği yorumlar (X hesapları, TradingView fikirleri, aracı kurum/birim görüşleri, tanıdıklar...). Otomatik çekilmez:
    X'in ücretsiz API'si yok ve kişi/hesap sınıflaması (ör. "tahtacı") doğrulanamaz bir iddiadır. Bunun yerine her yorumun YÖNÜ (al/sat) ve tarihi kaydedilir,
    sonradan 5/10/20 iş günü içinde BIST 100'e göre fazla getiriyle ölçülür; yorumcu "ünlü" değil "isabetli mi" diye değerlendirilir (%95 Wilson aralığı, n < 30 yetersiz). */

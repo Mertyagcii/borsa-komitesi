@@ -230,6 +230,8 @@ const hcNames = new Set(out.hc.map(x => x.n)), strong = out.committee.filter(c =
 const alertLines = [];
 if (out.hc.length) alertLines.push(`YÜKSEK GÜVENİLİRLİKLİ SİNYAL (masa ≥3, veto yok, haftalık lider, stop riski düşük, rakamlar doğrulandı) → ${out.hc.map(x => `${x.n} (${x.d}${x.stop != null ? `, stop olasılığı %${x.stop}` : ""})`).join("; ")}`);
 if (strong.length) alertLines.push(`güçlü aday (ek teyit eksik) → ${strong.join(", ")}`);
-if (newLeaders.length) alertLines.push(`yeni lider kurulum (haftalık skor) → ${newLeaders.join(", ")}`);
+/* "yeni lider" yalnız haftalık skordur; komite/mühür karşı çıkıyorsa (örn. CIMSA: lider ama mühür UZAK DUR) bunu AYNI satırda göster, gizleme */
+const SEAL_LBL = ["KİLİTLİ", "RİSKLİ", "GÜÇLÜ AL", "AL", "UZAK DUR", "NÖTR"], sealOf = n => { const a = out.seals.find(x => x[0] === n); return a ? {l: SEAL_LBL[a[2]], s: a[3]} : null; };
+if (newLeaders.length) alertLines.push(`yeni lider kurulum (haftalık skor; komite/mühür görüşü parantezde) → ${newLeaders.map(n => { const s = sealOf(n); return s ? `${n} (mühür ${s.l}${s.s <= -1 || ["UZAK DUR", "RİSKLİ", "KİLİTLİ"].includes(s.l) ? ", komite KARŞI ⚠" : ""})` : n; }).join(", ")}`);
 if (alertLines.length) fs.writeFileSync("alerts.txt", `Borsa Komitesi ${date}: ` + alertLines.join(" | ") + " (yatırım tavsiyesi değildir)");
 console.log(`${date}: ${rec.length} kayıt, ${evaluated} sonuç değerlendirildi, ${newEv} yeni haber olayı, güçlü aday: ${strong.length}, yeni lider: ${newLeaders.length}, skor kaydı: ${out.mtf.length} hisse, rejim: ${out.regime && out.regime.label}${fundNote}${sealNote}${anNote}${matchedN ? ` | eşleşen kontrol: ${matchedN}` : ""}`);

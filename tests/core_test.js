@@ -261,6 +261,18 @@ if (buffett(bs0).v !== buffett(Object.assign({}, bs0)).v) errs.push("Buffett oyu
   if (!["mali", "nakit", "buyume", "karlilik"].every(k => none[k].p == null && none[k].lab == null)) errs.push("verisi olmayan hissede derece null olmalı");
   const yl0 = yearList(UNI); if (!yl0.every(o => o.grade >= 60 && o.upside >= 15 && o.upside <= 200 && !/GYO$/.test(o.s.name)) || !yl0.every((o, i, a) => i === 0 || a[i - 1].rank >= o.rank)) errs.push("yıllık liste koşulları/sıralaması hatalı");
   if (yearList(UNI, {minGrade: 101}).length !== 0) errs.push("yıllık liste: imkansız derece eşiğinde boş olmalı");
+  { /* tarama canlı karnesi: sentetik dünya (düşen piyasa): düşük oynaklıklı aday mutlak negatif ama "genel ortalamaya göre" pozitif; oynaklık eşleşmeli ölçü bunu düzeltir */
+    const mkDay = (d, f) => ({d, r: Array.from({length: 100}, (_, i) => ["S" + i, 0, 0, 0, +(100 * f(i)).toFixed(4), "n", 100, i < 50 ? 2 : 6, null, "x"])});
+    // t0: hepsi 100; t1: düşük oynaklıklı (atr 2, i<50) -%2, yüksek oynaklıklı (atr 6, i>=50) -%8  → genel ortalama -%5
+    const M0 = [mkDay("2026-01-01", () => 1), mkDay("2026-01-02", i => i < 50 ? 0.98 : 0.92)];
+    const S0 = [{d: "2026-01-01", s: {haftalik: [["S1", 100], ["S2", 100]], gunluk: [["S60", 100]]}}];
+    const L = scanLive(S0, M0, ["haftalik", "gunluk"], [1]);
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    if (!near(L.outA.haftalik[1][0], -2) || !near(L.out.haftalik[1][0], 3) || !near(L.outM.haftalik[1][0], 0)) errs.push("scanLive: düşük oynaklıklı aday: mutlak -2, genel fazla +3, eşleşmeli 0 olmalı: " + JSON.stringify([L.outA.haftalik[1], L.out.haftalik[1], L.outM.haftalik[1]]));
+    if (!near(L.outA.gunluk[1][0], -8) || !near(L.out.gunluk[1][0], -3) || !near(L.outM.gunluk[1][0], 0)) errs.push("scanLive: yüksek oynaklıklı aday: mutlak -8, genel fazla -3, eşleşmeli 0 olmalı");
+    if (scanLive([{d: "2026-01-01", s: {haftalik: [["S1", 100]]}}], M0.slice(0, 1), ["haftalik"], [1]).outA.haftalik[1].length !== 0) errs.push("scanLive: ufku dolmayan kayıt ölçülmemeli");
+    if (scanLive([], [], ["haftalik"], [1]).days !== 0) errs.push("scanLive: boş girdide kırılmamalı");
+  }
   if (gradeLab(0).lab !== "Zayıf" || gradeLab(19.9).lab !== "Zayıf" || gradeLab(20).lab !== "Adil" || gradeLab(80).lab !== "Mükemmel" || gradeLab(100).lab !== "Mükemmel" || gradeLab(null) !== null) errs.push("derece sınırları hatalı");
 }
 // --- Takas filtresi (AKD birikim/dağıtım) ---

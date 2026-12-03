@@ -20,7 +20,7 @@ TR = timezone(timedelta(hours=3))
 FEATS = ["streak", "ret1", "rvol", "pos", "dist52", "lprice", "ltl", "cnt20", "cnt60", "ret5", "atrp", "ipo"]
 LABEL = {"streak": "tavan serisi", "ret1": "bugünkü getiri", "rvol": "göreli hacim", "pos": "kapanış günün üstünde", "dist52": "52h zirveye yakınlık", "lprice": "düşük fiyat",
          "ltl": "düşük likidite (küçük hisse)", "cnt20": "son 20 günde tavan sayısı", "cnt60": "son 60 günde tavan sayısı", "ret5": "5 günlük getiri", "atrp": "yüksek oynaklık (ATR)", "ipo": "yeni halka arz"}
-BANDS = [(0, 0.02), (0.02, 0.05), (0.05, 0.10), (0.10, 0.20), (0.20, 0.40), (0.40, 1.01)]
+BANDS = [(0, 0.02), (0.02, 0.05), (0.05, 0.10), (0.10, 0.20), (0.20, 0.40), (0.40, 0.55), (0.55, 0.70), (0.70, 1.01)]   # üst bantlar ince: "%51" ile "%69" aynı banda düşüp aynı aralığı göstermesin
 
 
 def load():

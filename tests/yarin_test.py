@@ -30,7 +30,8 @@ with tempfile.TemporaryDirectory() as td:
     rc, out = run(cwd, "--force", "--dry")
     chk("kuru çalışma hatasız", rc == 0)
     chk("plan başlıkları var (yarın, zaman modeli, haftalık, günlük, tavan, sistem sağlığı)", all(k in out for k in ("YARININ PLANI", "Zaman Modeli, yarın açılışta", "Haftalık liste", "Günlük giriş zamanlaması", "Tavan adayları", "Sistem sağlığı")))
-    chk("metinde NaN/undefined yok ve uzunluk Telegram sınırının altında", "NaN" not in out and "undefined" not in out and len(out) < 4000)
+    chk("metinde NaN/undefined yok ve uzunluk makul (GitHub yorumu; Telegram parçalanır)", "NaN" not in out and "undefined" not in out and len(out) < 9100)
+    chk("yukarı/aşağı olasılıkları, komite görüşü ve dürüst canlı karne (mutlak + oynaklık eşleşmeli) var", "↑ %" in out and "komite" in out and "MUTLAK getirisi" in out and "oynaklığı eşleşen kontrole göre" in out)
     chk("yarın gün adı hafta sonuna denk gelmez", "Cumartesi" not in out.split("\n")[0] and "Pazar" not in out.split("\n")[0])
     chk("kuru çalışma dosya yazmaz", not (cwd / "alerts.txt").exists() and not (cwd / "plan_state.json").exists())
     # gerçek yazma: alerts.txt'e eklenir, durum dosyası oluşur

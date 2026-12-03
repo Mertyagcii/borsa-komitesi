@@ -12,6 +12,20 @@ const pc = (v, d = 0) => v == null ? "–" : "%" + fmt(v * 100, d);
 const state = read("plan_state.json", null) || {last: null, issues: {}, closed: []};
 const WD = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 
+/* Olasılık konisinden (forecast.json: f = [q10,q25,q50,q75,q90 (%), P(>%10 kayıp), P(>%10 kazanç), P(yukarı)]) eşik olasılıkları: parçalı doğrusal KDF (monoton), uçlarda kuyruk sabitlenir.
+   Olasılıklar TÜM hisselerde aynı yön oranından ve hissenin kendi oynaklığından gelir; hisseye özel yön iddiası değildir. */
+function coneProb(f) {
+  if (!f || f.length < 8) return null;
+  const pts = [[-10, f[5]], [f[0], 0.10], [f[1], 0.25], [f[2], 0.50], [f[3], 0.75], [f[4], 0.90], [10, 1 - f[6]]].sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < pts.length; i++) pts[i][1] = Math.max(pts[i][1], pts[i - 1][1]);   // monotonluk
+  const cdf = x => { if (x <= pts[0][0]) return pts[0][1]; if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+    for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return x1 === x0 ? y1 : y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return 1; };
+  return {up: f[7], down: 1 - f[7], gt5: 1 - cdf(5), lt5: cdf(-5), lt10: f[5], gt10: f[6], lo: f[0], hi: f[4], med: f[2]};
+}
+const sp = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + "%" + fmt(Math.abs(v), d);
+const probLine = (f, h) => { const c = coneProb(f); if (!c) return `    ↑↓ olasılık konisi yok (fiyat geçmişi kısa ya da tahmin evreninde değil): yukarı/aşağı olasılığı hesaplanamadı`; const up = Math.round(c.up * 100); return `    ↑ %${up} / ↓ %${100 - up} (${h}g, ortak yön oranı: hisseye özel değil) · ≥+%5: %${fmt(c.gt5 * 100)} · ≤−%5: %${fmt(c.lt5 * 100)} · %10+ kayıp: %${fmt(c.lt10 * 100)} · %80 aralık ${sp(c.lo)} … ${sp(c.hi)}`; };
+const cmText = c => c ? `komite ${c.l} (${c.s})${c.s <= -1 ? " ⚠ KARŞI" : ""}` : null;
+
 function nextTradingDay(date) { // resmi tatil takvimi tutulmaz: hafta sonunu atlar
   const d = new Date(date + "T12:00:00Z"); do { d.setUTCDate(d.getUTCDate() + 1); } while ([0, 6].includes(d.getUTCDay()));
   return {iso: d.toISOString().slice(0, 10), name: WD[d.getUTCDay()], tr: d.toISOString().slice(8, 10) + "." + d.toISOString().slice(5, 7) + "." + d.toISOString().slice(0, 4)};
@@ -19,7 +33,9 @@ function nextTradingDay(date) { // resmi tatil takvimi tutulmaz: hafta sonunu at
 
 /* ---- sistem sağlığı: her denetim {id, text} döndürür (sorun varsa) ---- */
 function healthChecks(ctx) {
-  const out = [], {health, tavanToday, tavanModel, tavanLive, forecast, flive, lastTrade} = ctx;
+  const out = [], {health, tavanToday, tavanModel, tavanLive, forecast, flive, lastTrade, liveSum} = ctx;
+  /* haftalık adaylar: mutlak getiri negatif ve "piyasayı yenme" oynaklık eşleşmeli ölçüde kayboluyorsa avantaj büyük ölçüde düşük oynaklıktandır (CIMSA vakası) */
+  const lh = liveSum && liveSum.haftalik10; if (lh && lh.n >= 60 && lh.abs < 0) out.push({id: "haftalik_mutlak_negatif", text: `Haftalık adaylar canlıda MUTLAK kaybettirdi (10 gün ort. ${fmt(lh.abs, 1)}%, yükselen %${fmt(lh.up)}); "piyasayı yendi" genel ortalamaya göre +${fmt(lh.gen, 1)}%, oynaklık eşleşmeli kontrole göre ${lh.mat > 0 ? "+" : ""}${fmt(lh.mat, 1)}% (isabet %${fmt(lh.matHit)}): avantajın büyük kısmı düşük oynaklıktan`});
   if (health && health.label !== "İYİ") out.push({id: "veri_sagligi", text: `Veri sağlığı ${health.label} (puan ${health.score})${(health.issues || []).length ? ": " + health.issues.slice(0, 2).join("; ") : ""}`});
   for (const h of ["5", "21"]) { const m = forecast && forecast.horizons && forecast.horizons[h]; if (m && m.cov80Recent3m != null && m.cov80Recent3m < 0.72) out.push({id: "aralik_son_donem_" + h, text: `${h} günlük aralık kapsaması son 3 ayda %${fmt(m.cov80Recent3m * 100)} (hedef %80; uyarlamalı kalibrasyon açık, izleniyor)`}); }
   const w = flive && flive.h && flive.h["5"]; if (w && w.origins >= 3 && w.c80 != null && w.c80 < 0.70) out.push({id: "canli_aralik_dar", text: `Canlı haftalık aralık karnesi %${fmt(w.c80 * 100)} (${w.origins} başlangıç; hedef %80). Not: eski yöntemle kaydedilenler; yeni kayıtlar uyarlamalı yöntemle`});
@@ -48,13 +64,21 @@ function main() {
     if (!port || port.lastDate !== now.date) return console.log("yarin_plani: portföy motoru bugünü işlemedi, atlandı");
   }
   const C = load(SITE); if (!C) return console.log("yarin_plani: veri yok, atlandı");
-  const P = C.run(`(() => {
-    const sc = id => runScan(id, scanDefaults(id), {}).list.slice(0, 5).map(s => { const p = scanPlan(s); return {n: s.name, px: s.close, w: s.mtf && s.mtf.w, d: s.mtf && s.mtf.d, stop: p.stop, target: p.target, stopPct: p.stopPct}; });
-    const rg = REGIME || {}, ix = rg.idx || {};
-    return {regime: {label: rg.label, trend: rg.trend, last: ix.last, m50: ix.m50, m200: ix.m200}, haftalik: sc("haftalik"), gunluk: sc("gunluk"), health: dataHealth(5)};
-  })()`);
   const z = port && port.p && port.p.zaman || {orders: [], pos: []}, nxt = nextTradingDay(now.date);
   const buys = (z.orders || []).filter(o => o.side === "buy"), sells = (z.orders || []).filter(o => o.side === "sell");
+  const slogDays = (read("scan_log.json", {days: []}) || {}).days || [], mlogDays = (read("mtf_log.json", {days: []}) || {}).days || [];
+  const P = C.run(`(() => {
+    const cmOf = s => { try { const r = committee(s); return {l: r.label, s: r.score}; } catch (e) { return null; } };
+    const sc = id => runScan(id, scanDefaults(id), {}).list.slice(0, 5).map(s => { const p = scanPlan(s); return {n: s.name, px: s.close, w: s.mtf && s.mtf.w, d: s.mtf && s.mtf.d, stop: p.stop, target: p.target, stopPct: p.stopPct, cm: cmOf(s)}; });
+    const rg = REGIME || {}, ix = rg.idx || {}, cm = {};
+    ${JSON.stringify(buys.map(o => o.n))}.forEach(n => { const s = UNIVERSE.find(x => x.name === n); if (s) cm[n] = cmOf(s); });
+    const live = scanLive(${JSON.stringify(slogDays)}, ${JSON.stringify(mlogDays)}, ["haftalik", "gunluk"], [5, 10]);
+    return {regime: {label: rg.label, trend: rg.trend, last: ix.last, m50: ix.m50, m200: ix.m200}, haftalik: sc("haftalik"), gunluk: sc("gunluk"), health: dataHealth(5), cm, live};
+  })()`);
+  const fc = read("forecast.json", null), coneOf = (n, h) => fc && fc.s && fc.s[n] && fc.s[n].f ? fc.s[n].f[String(h)] : null;
+  const mean = a => a && a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, hitPct = a => a && a.length ? a.filter(v => v > 0).length / a.length * 100 : null;
+  const liveSum = (id, h) => { const L = P.live; return {n: (L.outA[id][h] || []).length, abs: mean(L.outA[id][h]), up: hitPct(L.outA[id][h]), gen: mean(L.out[id][h]), mat: mean(L.outM[id][h]), matHit: hitPct(L.outM[id][h])}; };
+  P.liveSum = {haftalik5: liveSum("haftalik", 5), haftalik10: liveSum("haftalik", 10), gunluk5: liveSum("gunluk", 5)};
   const near = (z.pos || []).filter(x => x.stop && x.lastClose).map(x => ({n: x.n, d: (x.lastClose / x.stop - 1) * 100, stop: x.stop})).sort((a, b) => a.d - b.d).slice(0, 3);
   const tToday = read("tavan_today.json", null), tModel = read("tavan_model.json", null), tLive = read("tavan_live.json", {days: []}), forecast = read("forecast.json", null), flive = read("forecast_live.json", null);
   const lastTrade = (read("history.json", {}) || {}).index && read("history.json", {}).index.last;
@@ -68,13 +92,20 @@ function main() {
   L.push(`📅 **YARININ PLANI: ${nxt.name} ${nxt.tr}** (bugünün kapanışına göre; tatil değilse)`);
   const rg = P.regime; L.push(`**Piyasa:** ${rg.label || "?"} rejimi${rg.last ? ` · BIST 100 ${fmt(rg.last)} (SMA50 ${fmt(rg.m50)}, SMA200 ${fmt(rg.m200)})` : ""}. ${rg.trend === "bear" ? "Ayı rejiminde skor avantajı piyasaya göredir; pozisyon küçük, stop hazır." : ""}`);
   L.push("", "**1) Zaman Modeli, yarın açılışta**");
-  if (buys.length || sells.length) { buys.forEach(o => L.push(`- AL ${o.n}: tutar ≈ ${fmt(o.amount)} TL${o.stop ? `, stop ${fmt(o.stop, 2)}` : ""} (${(o.reason || "").slice(0, 90)})`)); sells.forEach(o => L.push(`- SAT ${o.n}: ${(o.reason || "").slice(0, 90)}`)); }
+  if (buys.length || sells.length) { buys.forEach(o => { L.push(`- AL ${o.n}: tutar ≈ ${fmt(o.amount)} TL${o.stop ? `, stop ${fmt(o.stop, 2)}` : ""} · ${cmText(P.cm[o.n]) || "komite görüşü yok"}`, `    neden: ${(o.reason || "").slice(0, 150)}`); const pl = probLine(coneOf(o.n, 5), 5); L.push(pl); }); sells.forEach(o => L.push(`- SAT ${o.n}: ${(o.reason || "").slice(0, 120)}`)); }
   else L.push("- Bekleyen emir yok.");
   if (near.length) L.push(`- Stopa en yakın pozisyonlar: ${near.map(x => `${x.n} (stopa %${fmt(x.d, 1)}, stop ${fmt(x.stop, 2)})`).join("; ")}`);
   L.push("", "**2) Haftalık liste** (ana liste; kanıt: sınırlı olumlu, stopsuz işlem yapma)");
-  L.push(...(P.haftalik.length ? P.haftalik.map(s => `- ${s.n}: ${fmt(s.px, 2)} · skor H${fmt(s.w)} · stop ${fmt(s.stop, 2)} (−%${fmt(s.stopPct, 1)}) · hedef ${fmt(s.target, 2)}`) : ["- Listeye giren hisse yok."]));
+  const lsLine = (name, x) => x.n ? `${name}: ${x.n} gözlem · adayların MUTLAK getirisi ${x.abs > 0 ? "+" : ""}%${fmt(x.abs, 1)} (yükselen %${fmt(x.up)}) · genel ortalamaya göre fazla ${x.gen > 0 ? "+" : ""}%${fmt(x.gen, 1)} · **oynaklığı eşleşen kontrole göre ${x.mat > 0 ? "+" : ""}%${fmt(x.mat, 1)}** (isabet %${fmt(x.matHit)})` : null;
+  const hl = lsLine("Canlı 5g", P.liveSum.haftalik5), hl10 = lsLine("Canlı 10g", P.liveSum.haftalik10);
+  if (hl) L.push(`- ${hl}`); if (hl10) L.push(`- ${hl10}`);
+  if (hl || hl10) L.push("- Okuma: \"piyasayı yendi\" tek başına yanıltır; düşen piyasada düşük oynaklıklı hisse daha az düştüğü için yener ama yine para kaybettirir. Dürüst ölçü kalın yazılan eşleşmeli satırdır.");
+  P.haftalik.forEach(s => { L.push(`- ${s.n}: ${fmt(s.px, 2)} · skor H${fmt(s.w)} · stop ${fmt(s.stop, 2)} (−%${fmt(s.stopPct, 1)}) · hedef ${fmt(s.target, 2)} · ${cmText(s.cm) || "komite görüşü yok"}`); L.push(probLine(coneOf(s.n, 5), 5)); });
+  if (!P.haftalik.length) L.push("- Listeye giren hisse yok.");
   L.push("", "**3) Günlük giriş zamanlaması** (zayıf kanıt; yalnız haftalık zemini sağlam hisselerde)");
-  L.push(...(P.gunluk.length ? P.gunluk.map(s => `- ${s.n}: ${fmt(s.px, 2)} · G${fmt(s.d)} / H${fmt(s.w)} · stop ${fmt(s.stop, 2)}`) : ["- Aday yok."]));
+  const gl = lsLine("Canlı 5g", P.liveSum.gunluk5); if (gl) L.push(`- ${gl}`);
+  P.gunluk.forEach(s => { L.push(`- ${s.n}: ${fmt(s.px, 2)} · G${fmt(s.d)} / H${fmt(s.w)} · stop ${fmt(s.stop, 2)} · ${cmText(s.cm) || "komite görüşü yok"}`); L.push(probLine(coneOf(s.n, 1), 1)); });
+  if (!P.gunluk.length) L.push("- Aday yok.");
   L.push("", "**4) Tavan adayları** (bir sonraki seans; olasılık, kapanışa göre ölçülmüş; kâr kanıtı yok)");
   const cands = tToday && tToday.rows ? tToday.rows.filter(r => r.p >= 0.10).slice(0, 5) : [];
   if (!tToday) L.push("- Günlük tavan tahmini üretilmedi.");
@@ -84,7 +115,7 @@ function main() {
   L.push("- Tavanda alınamaz; açılıştan almak ortalamada avantaj bırakmıyor (bkz. Planlar → Tavan).");
 
   // sistem sağlığı ve açık sorunlar
-  const found = healthChecks({health: P.health, tavanToday: tToday, tavanModel: tModel, tavanLive: tLive, forecast, flive, lastTrade});
+  const found = healthChecks({health: P.health, tavanToday: tToday, tavanModel: tModel, tavanLive: tLive, forecast, flive, lastTrade, liveSum: P.liveSum});
   const closedNow = updateIssues(found);
   L.push("", "**🛠 Sistem sağlığı**");
   const open = Object.entries(state.issues);
@@ -93,7 +124,7 @@ function main() {
   closedNow.forEach(c => L.push(`- ✅ Kapandı: ${c.text} (${c.since} → ${c.closed})`));
   L.push("", `Ayrıntı ve senaryolar: https://mertyagcii.github.io/borsa-komitesi/#plan`);
   let text = L.join("\n");
-  if (text.length > 3300) text = text.slice(0, 3250) + "\n… (devamı sitede)";
+  if (text.length > 9000) text = text.slice(0, 8950) + "\n… (devamı sitede)";   // GitHub yorumu uzun olabilir; Telegram'da notify.js 3800'lük parçalara böler
   if (DRY) return console.log(text);
   const prev = fs.existsSync("alerts.txt") ? fs.readFileSync("alerts.txt", "utf8").trim() : "";
   fs.writeFileSync("alerts.txt", (prev ? prev + "\n\n" : `Borsa Komitesi ${now.date}\n\n`) + text);
@@ -102,4 +133,4 @@ function main() {
   state.last = now.date; fs.writeFileSync("plan_state.json", JSON.stringify(state));
   console.log(`yarin_plani: ${now.date} → ${nxt.iso} planı eklendi (${text.length} karakter), açık sorun ${open.length}, kapanan ${closedNow.length}`);
 }
-main();
+if (require.main === module) main(); else module.exports = {coneProb, probLine};   // testler saf işlevleri içe aktarır
