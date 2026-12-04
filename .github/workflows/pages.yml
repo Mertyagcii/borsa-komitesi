@@ -64,7 +64,7 @@ jobs:
         run: node valuation_eval.js site || true
       - name: Tavan tetik kaydi (KAP/haber olay turleri; tavan_daily.py bunu okur)
         run: node tavan_olay.js site || true
-      - name: Tavan adaylari (kapanistan sonra gunde bir kez; model tavan_model.json, canli karne tavan_live.json; tavan oncesi: tavan_onset*.json)
+      - name: Tavan adaylari (kapanistan sonra gunde bir kez; model tavan_model.json, canli karne tavan_live.json, tavan oncesi tavan_onset dosyalari)
         run: python tavan_daily.py site || true
       - name: Komite karnesi kaydi ve uyarilar (gunde bir kez, kapanistan sonra)
         run: node signals.js
