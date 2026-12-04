@@ -90,8 +90,8 @@ setTimeout(async function () {
     var mtgOk = false; UNIVERSE.filter(function (s) { return s.ok && s.tl >= 20; }).slice(0, 120).forEach(function (s) { var mm = meeting(s, committee(s)); if (mm.lines.some(function (x) { return ["makro", "akilli", "vol", "psiko"].indexOf(x.who) >= 0; })) mtgOk = true; }); ok("kurul2_toplantida_konusur", mtgOk);
     ok("kurul2_alerts", Array.isArray(computeAlerts()));
     /* ---- Munazara, sektor kiyasi, hafiza (detay paneli) ---- */
-    var ps = UNIVERSE.filter(function (s) { return s.ok && s.tl >= 20 && peerView(s); })[0] || s0; openDetail(ps.name);
-    var dp = $("detail").innerHTML; ok("detay_munazara", dp.indexOf('class="dbt"') >= 0 && dp.indexOf("dbline") >= 0); ok("detay_sektor_kiyasi", dp.indexOf("peert") >= 0);
+    var ps = UNIVERSE.filter(function (s) { return s.ok && s.tl >= 20 && peerView(s); }).slice(0, 60).find(function (s) { try { var rr = committee(s); return !factCheck(s, rr).locked && debateHtml(s, rr).indexOf("dbline") >= 0; } catch (e) { return false; } }) || s0; openDetail(ps.name);   /* Hata Avcısı veriyi çelişkili bulursa rapor KİLİTLENİR ve münazara gösterilmez (canlı veriye bağlı): kilitsiz, satırı olan bir hisse seçilir */
+    var dp = $("detail").innerHTML; ok("detay_munazara",dp.indexOf('class="dbt"') >= 0 && dp.indexOf("dbline") >= 0); ok("detay_sektor_kiyasi", dp.indexOf("peert") >= 0);
     buildMemory([{ d: "2026-01-02", src: "komite", n: ps.name, e: ps.close * 0.9, sc: 1, v: [1, 1, 1, 1, 1] }]); openDetail(ps.name); ok("detay_hafiza_satiri", $("detail").innerHTML.indexOf("Hafıza") >= 0 || $("detail").innerHTML.indexOf("Hafiza") >= 0 || $("detail").innerHTML.indexOf("Fikrim") >= 0); buildMemory([]);
     closeDetail();
     /* ---- Kokpit ---- */

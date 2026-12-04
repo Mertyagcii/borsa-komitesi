@@ -21,7 +21,21 @@ snap = fetch_snapshot()
 # data_meta.json: birkaç bayt. Sayfa dakikada bir BUNA bakar; veri değişmediyse ~515 KB'lık data.json'u yeniden indirmez (açık sekme saatte ~30 MB çekiyordu).
 (SITE / "data_meta.json").write_text(json.dumps({"ts": snap.get("ts"), "generated": snap.get("generated")}, separators=(",", ":")), encoding="utf-8")
 
-news = {"ts": int(time.time()), "news": fetch_news(liquid_names(snap["stocks"]), time.time())}
+def watch_names(limit=40):
+    """Tavan modellerinin öne çıkardığı (çoğu likit evren dışındaki küçük) hisseler: haber/KAP tetik testi için onların başlıkları da çekilir."""
+    out = []
+    for f, key in (("tavan_onset_today.json", "rows"), ("tavan_today.json", "rows")):
+        try:
+            rows = json.loads((HERE / f).read_text(encoding="utf-8")).get(key, [])
+            out += [r["n"] for r in rows[:25] if r.get("p", 0) >= 0.10]
+        except Exception:
+            pass
+    return list(dict.fromkeys(out))[:limit]
+
+
+_names = liquid_names(snap["stocks"])
+_extra = [n for n in watch_names() if n not in set(_names)]
+news = {"ts": int(time.time()), "news": fetch_news(_names + _extra, time.time())}
 (SITE / "news.json").write_text(json.dumps(news, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 try:  # Tarayıcı sayfası için geniş tablo (tüm göstergeler); hata verirse site yine yayınlanır

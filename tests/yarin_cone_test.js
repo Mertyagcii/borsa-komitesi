@@ -1,5 +1,5 @@
 /* yarin_plani.js: olasılık konisinden eşik olasılıkları (coneProb) ve satır biçimi. run_tests.py çağırır. */
-const {coneProb, probLine, tavanScenario, onsetScenario, evText} = require("../yarin_plani.js");
+const {coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard} = require("../yarin_plani.js");
 const errs = [];
 const f = [-5.7, -2.7, 0.3, 3.6, 7.5, 0.028, 0.053, 0.521];   // THYAO haftalık: q10,q25,q50,q75,q90 (%), P(>%10 kayıp), P(>%10 kazanç), P(yukarı)
 const c = coneProb(f);
@@ -17,6 +17,17 @@ if (!/3 işlem günü içinde tavan %37/.test(os) || !/1\.gün %40 \/ 2\.gün %3
 if (!/tavan kapatma %60/.test(ts) || !/kilidi %25 \(emir dolmaz\)/.test(ts) || !/KAPATAMAZSA ortalama −%2,6/.test(ts) || /NaN|undefined/.test(ts)) errs.push("yarın-tavan senaryo metni hatalı: " + ts);
 if (onsetScenario({p: 0.1}, null) !== null || tavanScenario({p: 0.1}, null) !== null) errs.push("bant yoksa senaryo null olmalı");
 if (evText(["bedelsiz", "ihale"]) !== "bedelsiz haberi, ihale/sözleşme haberi" || evText([]) !== null) errs.push("olay etiketi hatalı");
+/* doğruluk karnesi: sabit hüküm kuralı */
+const mk = (n, ex, src = "komite") => Array.from({length: n}, (_, i) => ({d: "2026-11-" + String(1 + (i % 20)).padStart(2, "0"), src, n: "X" + i, r: {5: 1 + ex, 10: 1 + ex}, b: {5: 1, 10: 1}}));
+const s1 = scoreboard({picks: {picks: mk(40, -2)}, seal: null, flive: null, tLive: null, oLive: null, news: null});
+if (!s1.find(r => r.id === "komite5" && r.v === "tutmuyor")) errs.push("fazla getiri −2, n=40: 'tutmuyor' olmalı");
+const s2 = scoreboard({picks: {picks: mk(40, 2)}});
+if (!s2.find(r => r.id === "komite5" && r.v === "tutuyor")) errs.push("fazla getiri +2, yenme %100: 'tutuyor' olmalı");
+const s3 = scoreboard({picks: {picks: mk(10, 5)}});
+if (!s3.find(r => r.id === "komite5" && r.v === "yetersiz örnek")) errs.push("n=10: 'yetersiz örnek' olmalı");
+const s4 = scoreboard({picks: {picks: []}, tLive: {days: [{res: Array.from({length: 40}, (_, i) => ["A" + i, 0.3, i < 12 ? 1 : 0])}]}, oLive: {days: [{res: Array.from({length: 40}, (_, i) => ["B" + i, 0.3, i < 4 ? 1 : 0])}]}, flive: {h: {5: {origins: 3, c80: 0.6}}}});
+if (!s4.find(r => r.id === "tavan_devam" && r.v === "kalibre") || !s4.find(r => r.id === "tavan_onset" && r.v === "fazla iddialı") || !(s4.find(r => r.id === "aralik5").v || "").startsWith("yetersiz")) errs.push("kalibrasyon hükümleri hatalı: " + JSON.stringify(s4.map(r => [r.id, r.v])));
+if (scoreboard({}).length !== 0) errs.push("boş kaynakta satır olmamalı");
 const line = probLine(f, 5), none = probLine(null, 5);
 if (!/↑ %52 \/ ↓ %48/.test(line) || !/ortak yön oranı/.test(line) || !/≥\+%5: %\d+/.test(line) || /NaN/.test(line)) errs.push("olasılık satırı biçimi hatalı: " + line);
 if (!/olasılık konisi yok/.test(none)) errs.push("konisi olmayan hissede açıklama yazılmalı");

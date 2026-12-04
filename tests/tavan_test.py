@@ -162,6 +162,7 @@ with tempfile.TemporaryDirectory() as td:
     (root / "tavan_onset.json").write_text(json.dumps(ONS), encoding="utf-8")
     D.run(str(site), root=root)                               # aynı gün: ana bölüm yapılmış, onset eklenir
     o1 = json.loads((root / "tavan_onset_today.json").read_text(encoding="utf-8"))
+    chk("onset: sıra alanı 1..n ve ham olasılıkla azalan", [r["rk"] for r in o1["rows"]] == list(range(1, o1["n"] + 1)) and all(a["praw"] >= b["praw"] - 1e-9 for a, b in zip(o1["rows"], o1["rows"][1:])))
     chk("onset: tavan olan hisse evrende yok (son 5 günde tavan), diğerleri puanlanır", o1["asof"] == "2026-04-01" and o1["n"] == 11 and all(r["n"] != "S3" for r in o1["rows"]))
     chk("onset: ana tavan dosyası aynı gün çalışmada bozulmadı", json.loads((root / "tavan_today.json").read_text(encoding="utf-8"))["tavanToday"][0]["n"] == "S3")
     mt = (root / "tavan_onset_today.json").stat().st_mtime_ns

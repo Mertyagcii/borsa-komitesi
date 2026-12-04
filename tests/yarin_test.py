@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as td:
     cwd = Path(td)
     rc, out = run(cwd, "--force", "--dry")
     chk("kuru çalışma hatasız", rc == 0)
-    chk("plan başlıkları var (yarın, zaman modeli, haftalık, günlük, tavan, sistem sağlığı)", all(k in out for k in ("YARININ PLANI", "Zaman Modeli, yarın açılışta", "Haftalık liste", "Günlük giriş zamanlaması", "Yarın tavan kapatma ihtimali olanlar", "HENÜZ BAŞLAMADI", "Sistem sağlığı")))
+    chk("plan başlıkları var (yarın, zaman modeli, haftalık, günlük, tavan, sistem sağlığı)", all(k in out for k in ("YARININ PLANI", "Zaman Modeli, yarın açılışta", "Haftalık liste", "Günlük giriş zamanlaması", "Yarın tavan kapatma ihtimali olanlar", "HENÜZ BAŞLAMADI", "Doğruluk karnesi", "Sistem sağlığı")))
     chk("metinde NaN/undefined yok ve uzunluk makul (GitHub yorumu; Telegram parçalanır)", "NaN" not in out and "undefined" not in out and len(out) < 14100)
     chk("yukarı/aşağı olasılıkları, komite görüşü ve dürüst canlı karne (mutlak + oynaklık eşleşmeli) var", "↑ %" in out and "komite" in out and "MUTLAK getirisi" in out and "oynaklığı eşleşen kontrole göre" in out)
     chk("yarın gün adı hafta sonuna denk gelmez (Cuma günü Pazartesi çıkar: 'Pazar' alt dizgesi değil tam sözcük aranır)", not __import__("re").search(r"Cumartesi|Pazar\b", out.split("\n")[0]))

@@ -134,6 +134,8 @@ def onset_score(stocks, days, hist, model, mkt_tav):
                      "cnt60": f["cnt60"], "since": int(round(math.expm1(f["since"]))), "rvol": round(s["volume"] / s["av30"], 2), "tl": round(s["av30"] * s["close"] / 1e6, 1),
                      "atr": round(s["atr"] / s["close"] * 100, 1), "d52": round(f["dist52"], 1), "why": [k for c, k in contrib[:3] if c > 0.05]})
     rows.sort(key=lambda r: (-r["p"], -r["praw"]))
+    for i, r in enumerate(rows):   # kalibre olasılık üst basamakta düzleşir (aynı %37): sıra, ham olasılıkla ayrım verir
+        r["rk"] = i + 1
     return rows
 
 
