@@ -11,7 +11,7 @@ import argparse
 import json
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -211,7 +211,17 @@ def is_stale(path=None) -> bool:
     trading_day = now.weekday() < 5
     # kapanıştan sonra, endeksin son çubuğu bugünden eskiyse (bugünün kapanışı henüz yok) yenile; 3 saatte bir en fazla
     new_bar = after_close and trading_day and idx_last is not None and idx_last < now.date().isoformat() and age_h > 3
-    return age_h > 72 or (age_h > 23 and after_close and trading_day) or new_bar
+    # telafi: zincir kopup bir kapanış kaçırıldıysa (örn. 3 Aralık: akşam çalışması yoktu) ertesi sabah da son TAMAMLANMIŞ iş gününün çubuğu eksikse yenile
+    d, last_done = now.date(), None
+    if after_close and trading_day:
+        last_done = d
+    else:
+        d = d - timedelta(days=1)
+        while d.weekday() >= 5:
+            d -= timedelta(days=1)
+        last_done = d
+    catch_up = idx_last is not None and idx_last < last_done.isoformat() and age_h > 3
+    return age_h > 72 or (age_h > 23 and after_close and trading_day) or new_bar or catch_up
 
 
 def main() -> None:
