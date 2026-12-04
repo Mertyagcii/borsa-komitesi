@@ -66,6 +66,8 @@ jobs:
         run: node tavan_olay.js site || true
       - name: Tavan adaylari (kapanistan sonra gunde bir kez; model tavan_model.json, canli karne tavan_live.json, tavan oncesi tavan_onset dosyalari)
         run: python tavan_daily.py site || true
+      - name: Beklenti ve risk motoru (5 gunluk olasiliklar, gunde bir kez; canli karne yon_live.json)
+        run: python yon_daily.py site || true
       - name: Komite karnesi kaydi ve uyarilar (gunde bir kez, kapanistan sonra)
         run: node signals.js
       - name: Gun ici 15 dakikalik cubuklar (yalnizca islenecek yeni islem gunu varsa)
@@ -88,7 +90,7 @@ jobs:
         run: node sabah_guncelleme.js site || true
       - name: picks/snapshots/portfolios degistiyse kaydet
         run: |
-          FILES=""; for f in plan_state.json valuation_eval.json tavan_state.json tavan_today.json tavan_live.json tavan_model.json tavan_onset.json tavan_onset_today.json tavan_onset_live.json tavan_olay_log.json tavan_olay_today.json picks.json snapshots.json portfolios.json research.json research_history.json mtf_research.json mtf_composite.json mtf_walkforward.json mtf_log.json seal_log.json seal_card.json seal_hist.json analyst_log.json analyst_card.json analyst_now.json calendar_log.json calendar_research.json daytrade_research.json overnight_research.json limit_research.json ipo_research.json scan_log.json kurul2_research.json macro_research.json viop.json viop_research.json stress.json newsmood.json newsmood_log.json geo.json news_log.json alarm_log.json alarm_state.json Arsiv fundamentals; do [ -e "$f" ] && FILES="$FILES $f"; done
+          FILES=""; for f in plan_state.json valuation_eval.json tavan_state.json tavan_today.json tavan_live.json tavan_model.json tavan_onset.json tavan_onset_today.json tavan_onset_live.json tavan_olay_log.json tavan_olay_today.json yon_model.json yon_today.json yon_live.json picks.json snapshots.json portfolios.json research.json research_history.json mtf_research.json mtf_composite.json mtf_walkforward.json mtf_log.json seal_log.json seal_card.json seal_hist.json analyst_log.json analyst_card.json analyst_now.json calendar_log.json calendar_research.json daytrade_research.json overnight_research.json limit_research.json ipo_research.json scan_log.json kurul2_research.json macro_research.json viop.json viop_research.json stress.json newsmood.json newsmood_log.json geo.json news_log.json alarm_log.json alarm_state.json Arsiv fundamentals; do [ -e "$f" ] && FILES="$FILES $f"; done
           if [ -n "$(git status --porcelain $FILES)" ]; then
             git config user.name "tradingofis-bot"
             git config user.email "bot@users.noreply.github.com"

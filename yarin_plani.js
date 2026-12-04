@@ -71,19 +71,25 @@ const daysOpen = since => Math.round((Date.parse(now.date) - Date.parse(since)) 
 /* ---- Doğruluk karnesi: tüm tahmin ailelerinin CANLI (kayıttan sonra gerçekleşen) sonucu tek tabloda. Hüküm kuralı sabittir (örnek < 30: yetersiz; fazla getiri > +0,3 puan ve piyasayı yenme >= %52: tutuyor;
    < −0,3 puan: tutmuyor; arası: ayırt etmiyor). Dönem rejimi ve örnek büyüklüğü her satırda yazılır: kısa ve tek rejimli örnekten kalıcı sonuç çıkarılmaz. ---- */
 function scoreboard(src) {
-  const {picks, seal, flive, tLive, oLive, news} = src, rows = [], sg = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d);
-  const verdict = (n, ex, win) => n < 30 ? "yetersiz örnek" : ex > 0.3 && win >= 52 ? "tutuyor" : ex < -0.3 ? "tutmuyor" : "ayırt etmiyor";
+  const {picks, seal, flive, tLive, oLive, news, yLive} = src, rows = [], sg = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d);
+  const verdict = (n, ex, win, abs) => n < 30 ? "yetersiz örnek" : ex > 0.3 && win >= 52 ? (abs != null && abs < 0 ? "göreli üstün ama MUTLAK ZARARDA" : "tutuyor") : ex < -0.3 ? "tutmuyor" : "ayırt etmiyor";
   const excess = (list, h) => { const xs = list.filter(p => p.r && p.b && p.r[h] != null && p.b[h] != null); if (!xs.length) return null; const ex = xs.reduce((a, p) => a + p.r[h] - p.b[h], 0) / xs.length, win = xs.filter(p => p.r[h] > p.b[h]).length / xs.length * 100, mk = xs.reduce((a, p) => a + p.b[h], 0) / xs.length, abs = xs.reduce((a, p) => a + p.r[h], 0) / xs.length; return {n: xs.length, days: new Set(xs.map(p => p.d)).size, ex, win, mk, abs}; };
   const all = (picks && picks.picks) || [];
   for (const [src2, label] of [["komite", "Komite alış önerileri"], ["simons", "Simons önerileri"], ["buffett", "Buffett önerileri"], ["livermore", "Livermore önerileri"]]) {
     const l = all.filter(p => p.src === src2);
-    for (const h of ["5", "10"]) { const e = excess(l, h); if (e && (src2 === "komite" || h === "10")) rows.push({id: `${src2}${h}`, text: `${label} (${h}g)`, line: `${e.n} gözlem/${e.days} gün · mutlak ${sg(e.abs)}% · piyasa ${sg(e.mk)}% · fazla ${sg(e.ex)} puan · piyasayı yenme %${fmt(e.win)}`, v: verdict(e.n, e.ex, e.win), ex: e.ex, n: e.n}); }
+    for (const h of ["5", "10"]) { const e = excess(l, h); if (e && (src2 === "komite" || h === "10")) rows.push({id: `${src2}${h}`, text: `${label} (${h}g)`, line: `${e.n} gözlem/${e.days} gün · mutlak ${sg(e.abs)}% · piyasa ${sg(e.mk)}% · fazla ${sg(e.ex)} puan · piyasayı yenme %${fmt(e.win)}`, v: verdict(e.n, e.ex, e.win, e.abs), ex: e.ex, n: e.n}); }
   }
   const sr = seal && seal.h && seal.h["5"] && seal.h["5"].rows && seal.h["5"].rows["UZAK DUR"];
   if (sr && sr.n) rows.push({id: "uzak_dur", text: "\"UZAK DUR\" etiketi (5g, kaçınma sinyali)", line: `${sr.n} gözlem (bağımsız ≈ ${sr.nEff}) · piyasaya göre ortalama ${sg(sr.mean)} puan · gerçekten piyasanın altında kalma %${fmt(sr.rate * 100)}${sr.ci ? ` (%95: ${fmt(sr.ci[0] * 100)}–${fmt(sr.ci[1] * 100)})` : ""}`, v: sr.verdict === "pozitif kanıt" ? "tutuyor (kanıt var)" : sr.verdict, ex: -sr.mean, n: sr.n});
   if (news && news.events) for (const h of ["5", "10"]) { const xs = news.events.filter(e => e.r && e.b && e.r[h] != null && e.b[h] != null); if (xs.length >= 30) { const ex = xs.reduce((a, e) => a + e.r[h] - e.b[h], 0) / xs.length, win = xs.filter(e => e.r[h] > e.b[h]).length / xs.length * 100; rows.push({id: `haber${h}`, text: `Haber/KAP olayları (${h}g, ~150 likit hisse)`, line: `${xs.length} olay · piyasaya göre fazla ${sg(ex)} puan · yenme %${fmt(win)}`, v: verdict(xs.length, ex, win), ex, n: xs.length}); } }
   const f5 = flive && flive.h && flive.h["5"]; if (f5 && f5.c80 != null) rows.push({id: "aralik5", text: "5 günlük %80 fiyat aralığı", line: `${f5.origins} başlangıç · kapsama %${fmt(f5.c80 * 100)} (hedef %80)`, v: f5.origins < 8 ? "yetersiz örnek (şimdilik dar eğilimi)" : Math.abs(f5.c80 - 0.8) <= 0.07 ? "kalibre" : f5.c80 < 0.8 ? "aralık dar" : "aralık geniş", ex: f5.c80 - 0.8, n: f5.origins});
   const cal = (live, hitOf, lo, label, id) => { const xs = ((live && live.days) || []).filter(d => d.res && d.res.length).flatMap(d => d.res).filter(x => x[1] >= lo); if (!xs.length) return; const real = xs.filter(hitOf).length / xs.length, pred = xs.reduce((a, x) => a + x[1], 0) / xs.length; rows.push({id, text: label, line: `${xs.length} gözlem · tahmin %${fmt(pred * 100)} · gerçekleşen %${fmt(real * 100)}`, v: xs.length < 30 ? "yetersiz örnek" : Math.abs(real - pred) <= 0.07 ? "kalibre" : real < pred ? "fazla iddialı" : "fazla çekingen", ex: real - pred, n: xs.length}); };
+  /* yön/risk motoru (yon_live.json: [ad, pA, pD, pF, 5g getiri %]; e.mk = evren ortalaması): iddia kalibrasyonu ve piyasayı yenme olasılığı en yüksek 5'in canlı sonucu */
+  { const rd = ((yLive && yLive.days) || []).filter(d => d.res && d.res.length), flat = rd.flatMap(d => d.res.filter(x => x[4] != null).map(x => ({a: x[1], d: x[2], f: x[3], r: x[4], mk: d.mk, day: d.d})));
+    const claim = (key, pick, lo, label, id) => { const xs = flat.filter(x => x[key] >= lo); if (!xs.length) return; const real = xs.filter(pick).length / xs.length, pred = xs.reduce((a, x) => a + x[key], 0) / xs.length; rows.push({id, text: label, line: `${xs.length} gözlem/${new Set(xs.map(x => x.day)).size} gün · tahmin %${fmt(pred * 100)} · gerçekleşen %${fmt(real * 100)} (hedef %80)`, v: xs.length < 100 ? "yetersiz örnek" : real >= 0.8 && Math.abs(real - pred) <= 0.07 ? "tutuyor (hedef üstü, kalibre)" : Math.abs(real - pred) <= 0.07 ? "kalibre ama hedef altı" : real < pred ? "fazla iddialı" : "fazla çekingen", ex: real - pred, n: xs.length}); };
+    claim("d", x => x.r > -5, 0.85, "Risk iddiası: 5g'de %5'ten fazla düşmez (p ≥ %85)", "yon_d"); claim("f", x => Math.abs(x.r) <= 8, 0.80, "Aralık iddiası: 5g sonunda ±%8 içinde (p ≥ %80)", "yon_f");
+    const top = rd.map(d => d.res.filter(x => x[4] != null).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => ({r: x[4], mk: d.mk}))).flat();
+    if (top.length) { const ab = top.reduce((a, x) => a + x.r, 0) / top.length, ex = top.reduce((a, x) => a + x.r - x.mk, 0) / top.length, win = top.filter(x => x.r > x.mk).length / top.length * 100; rows.push({id: "yon_a", text: "Piyasayı yenme olasılığı en yüksek 5 hisse (günlük, 5g)", line: `${top.length} gözlem · mutlak ${sg(ab)}% · piyasaya göre fazla ${sg(ex)} puan · yenme %${fmt(win)}`, v: verdict(top.length, ex, win, ab), ex, n: top.length}); } }
   cal(tLive, x => x[2] > 0, 0.2, "Tavan devamı (yarın, olasılık ≥ %20)", "tavan_devam");
   cal(oLive, x => x[2] > 0, 0.12, "Tavan öncesi (3 gün, olasılık ≥ %12)", "tavan_onset");
   return rows;
@@ -162,8 +168,19 @@ function main() {
   if (oModel) L.push(`- Dürüst okuma: model "hangi hisse tavana YATKIN" bilgisini ayırır (ileri doğrulamada ${oModel.top1pct ? "en üst %1'de isabet " + pc(oModel.top1pct.hit) + ", taban oran " + pc(oModel.baseRate) : "ayrım var"}); ancak tavanın NE ZAMAN geleceğini ve haber tetiğini fiyat verisi vermez. Ertesi açılıştan alıp 3 gün tutmanın geçmiş ortalaması ${oModel.trade ? sp(oModel.trade.all, 1) + " (günlük ilk 5: " + sp(oModel.trade.daily5, 1) + ")" : "≈ 0"}: kâr vaadi değildir, kayıp da büyük olabilir.`);
   if (onsetKarne) L.push(`- ${onsetKarne}`);
 
+  const yMod = read("yon_model.json", null), yTod = read("yon_today.json", null), yLive = read("yon_live.json", {days: []});
+  L.push("", "**6) Yüksek olasılıklı ifadeler** (yön DEĞİL: 5 işlem günü sonunda kayıp ve aralık; ileri doğrulamalı, kalibre)");
+  if (!yMod || !yTod) L.push("- Beklenti/risk motoru henüz üretilmedi (model ya da günlük dosya yok).");
+  else {
+    const cl = (t, thr) => ((yMod.claims || {})[t] || []).find(c => c.thr === thr), d85 = cl("D", 0.85), f80 = cl("F", 0.80);
+    L.push(`- Geçmiş isabet (örneklem dışı): "5g'de %5'ten fazla düşmez" p ≥ %85 iddialarında ${d85 ? pc(d85.real, 1) + " (" + fmt(d85.n) + " iddia)" : "–"}; "5g sonunda ±%8 içinde" p ≥ %80 iddialarında ${f80 ? pc(f80.real, 1) + " (" + fmt(f80.n) + " iddia)" : "–"}. Tek hissenin yönü ise şans düzeyindedir (AUC 0,50): bu yüzden yön iddiası yapmıyoruz.`);
+    const safe = yTod.rows.slice().sort((a, b) => b.pD - a.pD || b.pF - a.pF).filter(r => r.tl >= 30).slice(0, 6);
+    safe.forEach(r => L.push(`- ${r.n}: 5g sonunda ±%8 içinde **${pc(r.pF)}** · %5'ten fazla düşmeme **${pc(r.pD)}** · piyasayı yenme ${pc(r.pA)} · oynaklık (ATR) %${fmt(r.atr, 1)} · fiyat ${fmt(r.px, 2)}`));
+    const best = yTod.rows.slice(0, 5);
+    L.push(`- Piyasayı yenme olasılığı en yüksek 5 (göreli beklenti): ${best.map(r => `${r.n} ${pc(r.pA)}`).join(", ")}.${yMod.top5 ? ` İleri doğrulamada bu tür günlük ilk 5: ortalama ${sp(yMod.top5.abs, 1)} (maliyet sonrası), piyasayı yenme %${fmt(yMod.top5.beat * 100)}; ikinci yarıda ${yMod.top5half && yMod.top5half[1] ? sp(yMod.top5half[1].abs, 1) : "–"}.` : ""} Mutlak getiri garantisi yok: düşen piyasada zararda kalabilir.`);
+  }
   // doğruluk karnesi: tüm tahmin ailelerinin canlı sonucu (+ günlük iz, plan_state.sb)
-  const sb = scoreboard({picks, seal: read("seal_card.json", null), flive, tLive, oLive, news: read("news_log.json", null)});
+  const sb = scoreboard({picks, seal: read("seal_card.json", null), flive, tLive, oLive, news: read("news_log.json", null), yLive});
   L.push("", "**📊 Doğruluk karnesi (canlı sonuçlar; kayıt tarihinden sonra gerçekleşenler)**");
   if (!sb.length) L.push("- Sonuçlanmış canlı kayıt yok.");
   sb.forEach(r => L.push(`- ${r.v === "tutuyor" || r.v === "tutuyor (kanıt var)" || r.v === "kalibre" ? "✅" : r.v === "yetersiz örnek" ? "⏳" : "⚠"} ${r.text}: ${r.line} → **${r.v}**`));

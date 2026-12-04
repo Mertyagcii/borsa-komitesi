@@ -89,6 +89,8 @@ def static_checks():
     check("portföy geriye testi: sahte avantaj üretmez, gerçek avantajı bulur, korelasyon ve rejim (sentetik)", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
     r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "tavan_test.py")], capture_output=True, text=True, encoding="utf-8")
     check("tavan modeli: gelecek sızıntısı yok, kalibrasyon, günlük durum, idempotentlik ve canlı karne skorlaması (sentetik)", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
+    r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "yon_test.py")], capture_output=True, text=True, encoding="utf-8")
+    check("yön/risk motoru: sızıntı yok, eğitim-canlı özellik ve sıra eşdeğerliği, çözümleme, idempotentlik, iddia isabeti (sentetik + gerçek model)", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
     r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "yarin_test.py")], capture_output=True, text=True, encoding="utf-8")
     check("yarının planı: metin, açık/kapanan sorun defteri, idempotentlik ve kapanış kapıları", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
     r = subprocess.run(["node", str(ROOT / "tests" / "sabah_test.js")], capture_output=True, text=True, encoding="utf-8")

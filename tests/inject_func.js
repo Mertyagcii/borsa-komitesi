@@ -224,6 +224,17 @@ setTimeout(async function () {
     var ol1 = onsetLine(UNIVERSE.find(function (s) { return s.name === tn[0]; })), ol2 = onsetLine(UNIVERSE.find(function (s) { return s.name === tn[1]; }));
     ok("onset_kokpit_satiri_yalniz_anlamli_olasilikta", ol1.indexOf("3 işlem günü içinde tavan olasılığı") >= 0 && ol1.indexOf('data-plan="tavan"') >= 0 && ol1.indexOf("al önerisi değil") >= 0 && ol2 === "");
     ONST = O0; ONSL = OL0;
+    /* ---- Güvenli İfadeler sekmesi (yon_model) ---- */
+    var Y0 = YONT, YL0 = YONL; YONT = null; YONL = null; planTab = "guvenli"; show("plan"); var yv0 = $("planView").innerHTML;
+    ok("guvenli_sekmesi_model_ve_dürüstlük", !!YONM && yv0.indexOf("Neden yön iddiası yok") >= 0 && yv0.indexOf("Model doğru mu?") >= 0 && yv0.indexOf("Günlük tahmin henüz üretilmedi") >= 0 && yv0.indexOf("Canlı kayıt yeni başladı") >= 0 && yv0.indexOf("NaN") < 0 && yv0.indexOf("undefined") < 0);
+    YONT = {asof: "2026-12-01", n: 3, rows: [{n: tn[0], d: "Test A", px: 10, chg: 0.5, pA: 0.61, pD: 0.93, pF: 0.95, atr: 2.5, tl: 80}, {n: tn[1], d: "Test B", px: 20, chg: -1, pA: 0.40, pD: 0.80, pF: 0.85, atr: 3, tl: 80}, {n: tn[2], d: "Test C", px: 5, chg: 0.1, pA: 0.30, pD: 0.99, pF: 0.99, atr: 1, tl: 10}]};
+    YONL = {days: [{d: "2026-11-20", p: [[tn[0], 0.6, 0.9, 0.9, 10], [tn[1], 0.4, 0.8, 0.8, 20]], res: [[tn[0], 0.6, 0.9, 0.9, 2.0], [tn[1], 0.4, 0.8, 0.8, -9.0]], mk: 0.5, to: "2026-11-27"}]};
+    show("plan"); var yv1 = $("planView").innerHTML;
+    ok("guvenli_tablolar_ve_filtre", yv1.indexOf("Yüksek olasılıklı ifadeler") >= 0 && yv1.indexOf(tn[0]) >= 0 && yv1.indexOf("Kaçınma listesi") >= 0 && yv1.indexOf("±%8 içinde") >= 0 && yv1.indexOf("NaN") < 0 && yv1.indexOf("undefined") < 0);
+    var yparts = yv1.slice(yv1.indexOf("Yüksek olasılıklı ifadeler <span"), yv1.indexOf("Piyasayı yenme olasılığı en yüksek 15"));
+    ok("guvenli_dar_tahta_elenir", yparts.indexOf("Test A") >= 0 && yparts.indexOf("Test C") < 0);   /* günlük işlem < 30 mn TL olan hisse "güvenli" listesine girmez */
+    ok("guvenli_canli_karne", yv1.indexOf("1 sonuçlanmış gün") >= 0 && yv1.indexOf("Piyasayı yenme olasılığı en yüksek 5 (günlük)") >= 0);
+    YONT = Y0; YONL = YL0; planTab = "haftalik";
     TAVT = T0; TAVL = L0; planTab = "haftalik";
     kpSym = null; show("kokpit"); ok("plan_kokpit_karti", $("kpBody").innerHTML.indexOf("Bu haftanın alış adayları") >= 0 && $("kpBody").innerHTML.indexOf('data-go="plan"') >= 0);
     show("tahmin"); var tkh = $("tahminView") ? $("tahminView").innerHTML : document.getElementById("v-tahmin").innerHTML;
