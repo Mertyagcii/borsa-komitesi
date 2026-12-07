@@ -224,6 +224,9 @@ setTimeout(async function () {
     var ol1 = onsetLine(UNIVERSE.find(function (s) { return s.name === tn[0]; })), ol2 = onsetLine(UNIVERSE.find(function (s) { return s.name === tn[1]; }));
     ok("onset_kokpit_satiri_yalniz_anlamli_olasilikta", ol1.indexOf("3 işlem günü içinde tavan olasılığı") >= 0 && ol1.indexOf('data-plan="tavan"') >= 0 && ol1.indexOf("al önerisi değil") >= 0 && ol2 === "");
     ONST = O0; ONSL = OL0;
+    var rd1 = retOfD([100, 101, 102, 110], ["2026-10-01", "2026-10-20", "2026-10-30", "2026-11-02"], 30), rd2 = retOfD([100, 101, 102, 110], ["2026-10-01", "2026-10-20", "2026-10-30", "2026-11-02"], 7);
+    ok("portfoy_takvim_getirisi_eksik_kayit_gunleri", Math.abs(rd1 - 10) < 1e-9 && Math.abs(rd2 - (110 / 101 - 1) * 100) < 1e-9 && retOfD([100], ["2026-10-01"], 30) === null && retOfD([1, 2], ["2026-10-01"], 30) === null);   /* kayıt eksikse 21 KAYIT = 21 işlem günü değildir: takvim günü kullanılır */
+    ok("rejim_evren_sayisi_etikette", !!REGIME && REGIME.n > 100 && $("view") !== undefined);
     /* ---- Güvenli İfadeler sekmesi (yon_model) ---- */
     var Y0 = YONT, YL0 = YONL; YONT = null; YONL = null; planTab = "guvenli"; show("plan"); var yv0 = $("planView").innerHTML;
     ok("guvenli_sekmesi_model_ve_dürüstlük", !!YONM && yv0.indexOf("Neden yön iddiası yok") >= 0 && yv0.indexOf("Model doğru mu?") >= 0 && yv0.indexOf("Günlük tahmin henüz üretilmedi") >= 0 && yv0.indexOf("Canlı kayıt yeni başladı") >= 0 && yv0.indexOf("NaN") < 0 && yv0.indexOf("undefined") < 0);

@@ -1908,7 +1908,7 @@ function kpMarketHtml() {
   const crit = (() => { try { return marketAlarms({watch: [...FAVS]}).filter(a => a.sev >= 3).length; } catch (e) { return 0; } })();
   const cal = (() => { try { const c = calendarContext(); return c ? `<span class="kb" title="${esc(c.text)}">📅 ${esc(c.short)}</span>` : ""; } catch (e) { return ""; } })();
   const rkp = (() => { try { const r = regimeKeeper(); return r && (r.ok.length + r.flip.length) ? `<span class="kb ${r.flip.length ? "warn" : ""}" title="${esc(r.text)}">🧭 Rejim bekçisi: ${r.ok.length}/${r.ok.length + r.flip.length} kanıtlı sinyal bu rejimde olumlu</span>` : ""; } catch (e) { return ""; } })();
-  const rg = g ? `<span class="kb ${g.trend === "bull" ? "up" : g.trend === "bear" ? "down" : "warn"}">BIST: ${esc(g.label)} rejimi · hisselerin %${fmt(g.a50, 0)}'i SMA50 üstünde</span>` : "";
+  const rg = g ? `<span class="kb ${g.trend === "bull" ? "up" : g.trend === "bear" ? "down" : "warn"}">BIST: ${esc(g.label)} rejimi · hisselerin %${fmt(g.a50, 0)}'i SMA50 üstünde (${g.n || '?'} hisse, likit olmayanlar dahil)</span>` : "";
   return `${rg}${cm ? `<span class="kb ${cm.idx >= 70 || cm.idx <= 30 ? "warn" : ""}">Duygu: ${esc(cm.label)} (${fmt(cm.idx, 0)}/100)</span>` : ""}${sh ? `<span class="kb ${sh.count >= 3 ? "down" : sh.count >= 2 ? "warn" : "up"}">Makro risk: ${esc(sh.level)} (${sh.count}/7)</span>` : ""}<span class="kb ${crit ? "down" : "up"}" ${crit ? "data-go=\"uyari\" style=\"cursor:pointer\" title=\"Uyarı Merkezi\"" : ""}>${crit ? "🚨 " + crit + " kritik alarm" : "Kritik alarm yok"}</span>${DH ? `<span class="kb ${DH.label === "İYİ" ? "up" : DH.label === "KÖTÜ" ? "down" : "warn"}">Veri: ${esc(DH.label)} · ${esc(DATA && DATA.generated || "")}</span>` : ""}${cal}${rkp}`;
 }
 function kpAcc(id, title, sub, body) { return `<details class="kpacc" data-kpa="${id}" ${kpOpen.has(id) ? "open" : ""}><summary><span class="kpt">${title}</span><span class="kps">${sub}</span></summary><div class="kpbody">${body}</div></details>`; }
@@ -1942,7 +1942,7 @@ function kpDecision(s, r) {
     ? `<div class="kpbig">%${fmt(k.f * 100, 1)}</div><div class="kps">kasadan pozisyon · stop çalışırsa ≈ %${fmt(k.f * k.S, 2)} risk${k.pUser != null ? " · girdiğiniz %" + fmt(k.pUser * 100, 0) + " olasılıkla" : ""}</div>`
     : `<div class="kpbig mute">Pozisyon yok</div><div class="kps">Kelly ≤ 0: istatistiksel kenar yok (olasılık %${fmt(k.pWin * 100, 0)}, gereken ≈ %${fmt(100 / (1 + k.b), 0)})</div>`;
   const lv = k ? `<div class="kpbig">${fmt(k.stop0)} <span class="mute">/</span> ${fmt(k.target)}</div><div class="kps">stop −%${fmt(k.S, 1)} (2×ATR) · hedef +%${fmt(k.T, 1)} (2R) · +1R sonrası ${fmt(k.k, 1)}×ATR izleyen stop</div>` : '<div class="kpbig mute">–</div>';
-  return `<div class="kphead"><div><div class="kpname">${esc(s.name)} <span class="kb">${esc(trSector(s.sector))}</span> ${c ? cheapBadge(s) : ""}</div><div class="kps">${esc(s.description || "")}</div><div class="kpprice">${fmt(s.close)} TL <span class="${chg > 0 ? "up" : chg < 0 ? "down" : ""}">${chg > 0 ? "+" : ""}${fmt(chg)}%</span> <span class="kps">· hacim ~${fmt(avgTl(s), 0)} mn TL/gün · RS ${fmt(s.rs, 0)}</span></div><div class="kps" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="kp-ib" data-cardpng="1" title="Paylaşılabilir kart (PNG)">📤 Kartı paylaş</button><button class="kp-ib" data-dfadd="al" title="Tahmin defterime ekle: 10 iş günü, BIST 100'ü yener">📝 Tahminim ▲ AL</button><button class="kp-ib" data-dfadd="sat" title="Tahmin defterime ekle: 10 iş günü, BIST 100'ün gerisinde kalır">▼ SAT</button></div></div>
+  return `<div class="kphead"><div><div class="kpname">${esc(s.name)} <span class="kb">${esc(trSector(s.sector))}</span> ${c ? cheapBadge(s) : ""}</div><div class="kps">${esc(s.description || "")}</div><div class="kpprice">${fmt(s.close)} TL <span class="${chg > 0 ? "up" : chg < 0 ? "down" : ""}">${chg > 0 ? "+" : ""}${fmt(chg)}%</span> <span class="kps">· <span title="TradingView 30 günlük ortalama hacim × güncel fiyat (hisse adedi bazlı; TL cirosunun 20 günlük ortalamasından %5-15 farklı olabilir)">hacim ~${fmt(avgTl(s), 0)} mn TL/gün (30g ort. hacim × fiyat)</span> · RS ${fmt(s.rs, 0)}</span></div><div class="kps" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="kp-ib" data-cardpng="1" title="Paylaşılabilir kart (PNG)">📤 Kartı paylaş</button><button class="kp-ib" data-dfadd="al" title="Tahmin defterime ekle: 10 iş günü, BIST 100'ü yener">📝 Tahminim ▲ AL</button><button class="kp-ib" data-dfadd="sat" title="Tahmin defterime ekle: 10 iş günü, BIST 100'ün gerisinde kalır">▼ SAT</button></div></div>
     <div class="kpsealbox"><span class="kpseal ${sl.cls}">${esc(sl.label)}</span><div class="kps" style="max-width:300px;text-align:right">${sl.why.slice(0, 2).map(esc).join(" · ")}</div>${kpEv(sl)}${kpConf(sl, s)}</div></div>
     <div class="kpgrid"><div class="kpcard"><div class="kpl">Ağırlıklı karar skoru</div><div class="kpbig"><span class="up">%${d.al}</span> Boğa · <span class="down">%${d.sat}</span> Ayı</div><div class="dbt"><i class="a" style="width:${d.al}%"></i><i class="t" style="width:${d.tut}%"></i><i class="s" style="width:${d.sat}%"></i></div><div class="kps">%${d.tut} nötr · ${esc(d.label)}</div></div>
     <div class="kpcard"><div class="kpl">Kelly kriteri · kasa önerisi</div>${kelly}</div>
@@ -3874,23 +3874,25 @@ function fundHtml() {
       <div style="flex:1;min-width:240px"><b>Sektör dağılımı</b> <span class="sub">(yatırılan tutar)</span>${sec.length ? sec.map(([s, v]) => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12.5px"><span style="width:120px">${esc(s)}</span><span class="secbar" style="flex:1"><i style="width:${v / tot * 100}%"></i></span>%${fmt(v / tot * 100, 0)}</div>`).join("") : "<p class='note'>Açık pozisyon yok.</p>"}</div>
     </div>`;
 }
+/* Takvime göre getiri: kayıtlı gün eksikse (örn. 36/40 gün) "21 kayıt" 21 işlem günü OLMAZ; bu yüzden hafta/ay son kayıttan 7/30 TAKVİM günü önceki kayda göre hesaplanır (yoksa ilk kayda göre). */
+const retOfD = (arr, dts, cal) => { if (arr.length < 2 || !dts || dts.length !== arr.length) return null; const t = Date.parse(dts[dts.length - 1]) - cal * 864e5; let i = 0; for (let j = arr.length - 1; j >= 0; j--) if (Date.parse(dts[j]) <= t) { i = j; break; } return (arr[arr.length - 1] / arr[i] - 1) * 100; };
 const retOf = (arr, n) => arr.length < 2 ? null : (arr[arr.length - 1] / arr[Math.max(0, arr.length - 1 - n)] - 1) * 100;
 function maxDd(arr) { let pk = -Infinity, dd = 0; arr.forEach(v => { pk = Math.max(pk, v); dd = Math.min(dd, v / pk - 1); }); return dd * 100; }
 function perfRows() {
   const rows = Object.keys(PORT.p).map(k => {
-    const p = PORT.p[k], v = p.nav.map(x => x.v), last = p.nav[p.nav.length - 1], inv = last ? (last.v - last.c) / last.v * 100 : 0;
-    return {k, name: LNAMES[k], nav: last ? last.v : ENGINE_CAP, d1: retOf(v, 1), w1: retOf(v, 5), m1: retOf(v, 21), all: retOf(v, 9999), dd: v.length > 1 ? maxDd(v) : null, pos: p.pos.length, inv};
+    const p = PORT.p[k], v = p.nav.map(x => x.v), dts = p.nav.map(x => x.d), last = p.nav[p.nav.length - 1], inv = last ? (last.v - last.c) / last.v * 100 : 0;
+    return {k, name: LNAMES[k], nav: last ? last.v : ENGINE_CAP, d1: retOf(v, 1), w1: retOfD(v, dts, 7), m1: retOfD(v, dts, 30), all: retOf(v, 9999), dd: v.length > 1 ? maxDd(v) : null, pos: p.pos.length, inv};
   });
-  const b = PORT.bench; const xu = b.map(x => x.xu).filter(x => x != null), ew = b.map(x => x.ew);
-  const br = (name, arr, key) => ({k: key, name, nav: null, d1: retOf(arr, 1), w1: retOf(arr, 5), m1: retOf(arr, 21), all: retOf(arr, 9999), dd: arr.length > 1 ? maxDd(arr) : null, pos: null, inv: null, bench: true});
-  rows.push(br("BIST 100 (endeks)", xu, "xu"), br("Likit 150 hisse (eşit ağırlık)", ew, "ew"));
+  const b = PORT.bench; const bx = b.filter(x => x.xu != null), xu = bx.map(x => x.xu), xud = bx.map(x => x.d), ew = b.map(x => x.ew), ewd = b.map(x => x.d);
+  const br = (name, arr, key, dts) => ({k: key, name, nav: null, d1: retOf(arr, 1), w1: retOfD(arr, dts, 7), m1: retOfD(arr, dts, 30), all: retOf(arr, 9999), dd: arr.length > 1 ? maxDd(arr) : null, pos: null, inv: null, bench: true});
+  rows.push(br("BIST 100 (endeks)", xu, "xu", xud), br("Likit 150 hisse (eşit ağırlık)", ew, "ew", ewd));
   return rows;
 }
 const ENGINE_CAP = 1000000;
 const pcell = v => v == null ? "<span class='mute'>–</span>" : `<span class="${sign(v)}">${v > 0 ? "+" : ""}${fmt(v, 2)}%</span>`;
 function perfTable() {
   const rows = perfRows().sort((a, b) => (b.all ?? -1e9) - (a.all ?? -1e9));
-  return `<div class="tw"><table class="karne"><thead><tr><th style="text-align:left">Portföy</th><th>Değer (TL)</th><th>Bugün</th><th>Hafta (5g)</th><th>Ay (21g)</th><th>Başlangıçtan</th><th>Maks. düşüş</th><th>Pozisyon</th><th>Yatırımda</th></tr></thead><tbody>
+  return `<div class="tw"><table class="karne"><thead><tr><th style="text-align:left">Portföy</th><th>Değer (TL)</th><th title="Son kayıt günü getirisi">Son kayıt</th><th title="Son kayıttan 7 takvim günü önceki kayda göre (kayıt eksik günler olduğundan işlem günü sayılmaz)">Hafta (7 takvim günü)</th><th title="Son kayıttan 30 takvim günü önceki kayda göre">Ay (30 takvim günü)</th><th>Başlangıçtan</th><th>Maks. düşüş</th><th>Pozisyon</th><th>Yatırımda</th></tr></thead><tbody>
     ${rows.map(r => `<tr class="${r.bench ? "mute" : ""}" ${r.bench ? "" : `data-pk="${r.k}" style="cursor:pointer"`}><td style="text-align:left">${r.bench ? "" : `<span class="av av-${r.k === "komite" ? "masa" : r.k}" style="display:inline-grid;width:18px;height:18px;font-size:10px;margin-right:6px">${r.k === "komite" ? "M" : (WHO[r.k] || ["", "?"])[1]}</span>`}${r.name}</td>
       <td>${r.nav == null ? "–" : fmt(r.nav, 0)}</td><td>${pcell(r.d1)}</td><td>${pcell(r.w1)}</td><td>${pcell(r.m1)}</td><td>${pcell(r.all)}</td><td>${r.dd == null ? "–" : fmt(r.dd, 1) + "%"}</td><td>${r.pos == null ? "–" : r.pos}</td><td>${r.inv == null ? "–" : "%" + fmt(r.inv, 0)}</td></tr>`).join("")}</tbody></table></div>`;
 }
@@ -4107,7 +4109,7 @@ function renderRegime() {
   el.innerHTML = `<div class="card-h"><span class="badge">${ico("trend")}</span><h2>Piyasa Rejimi</h2></div>
     <div class="kpi ${cls}">${g.label}</div>
     <div class="kpi-sub">${g.idx ? `${g.idx.name}: ${fmt(g.idx.last, 0)} · SMA50 ${fmt(g.idx.m50, 0)} · SMA200 ${fmt(g.idx.m200, 0)} · 1 ay %${fmt(g.idx.ch1m, 1)}` : "Endeks verisi yok: hisse genişliğine göre tahmin"}</div>
-    <div class="kpi-sub">SMA50 üstündeki hisseler: %${fmt(g.a50, 0)}${g.a200 != null ? ` · SMA200 üstündekiler: %${fmt(g.a200, 0)}` : ""}</div>
+    <div class="kpi-sub">SMA50 üstündeki hisseler (${g.n || "?"} hisse, likit olmayanlar dahil): %${fmt(g.a50, 0)}${g.a200 != null ? ` · SMA200 üstündekiler: %${fmt(g.a200, 0)}` : ""}</div>
     <p class="note" style="margin-top:10px">${g.trend === "bear" ? "Ayı rejiminde Livermore uzun pozisyon açmaz ve Şeytanın Avukatı ek risk bayrağı kaldırır. Alt banda yakın hisselerin ucuz görünmesi tuzak olabilir." : g.trend === "bull" ? "Boğa rejimi: trend takipçileri (Livermore, Kellogg) için uygun zemin." : "Geçiş rejimi: yön net değil; küçük pozisyon ve teyit beklemek mantıklı."}</p>`;
 }
 function renderCalendar() {
@@ -4718,7 +4720,7 @@ let STATUS_BASE = "", DH = null;
 function paintHealth() {
   if (!UNIVERSE.length) return;
   const age = DATA && DATA.ts ? (Date.now() - DATA.ts * 1000) / 60000 : null; DH = dataHealth(age);
-  const st = $("status"); if (st && STATUS_BASE) st.innerHTML = `${esc(STATUS_BASE)} · <span class="${DH.label === "İYİ" ? "up" : DH.label === "KÖTÜ" ? "down" : ""}" title="${esc(DH.issues.join("; ") || "Sorun yok")}">Veri sağlığı: <b>${DH.label}</b></span>`;
+  const st = $("status"); if (st && STATUS_BASE) st.innerHTML = `${esc(STATUS_BASE)} · <span class="${DH.label === "İYİ" ? "up" : DH.label === "KÖTÜ" ? "down" : ""}" title="${esc(DH.issues.join("; ") || "Sorun yok")}">Veri sağlığı: <b>${DH.label}</b></span>${DH.label !== "İYİ" ? ` <span class="mute">· neden: ${esc((DH.issues[0] || "ayrıntı yok").slice(0, 110))}</span>` : ""}${age != null && age > 36 * 60 ? ` <span class="down">· ⚠ veri ${fmt(age / 1440, 1)} gündür yenilenmedi (son başarılı güncelleme: ${esc(DATA.generated || "?")}); yayın hattı durmuş olabilir</span>` : ""}`;
   const b = $("banner"); if (!b) return;
   if (DH.label === "KÖTÜ") banner("⚠ Veri sağlığı KÖTÜ: " + DH.issues.join("; ") + ". Skorlar güvenilmez olabilir; birkaç dakika sonra yeniden deneyin.");
   else if (b.textContent.startsWith("⚠ Veri sağlığı")) banner("");
