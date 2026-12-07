@@ -122,7 +122,20 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
         run: |
           WAIT=$(python zincir.py)
           echo "sonraki calisma icin bekleme: ${WAIT} sn (0 = zincir bu saatte durur)"
+          # DEVRE KESICI: bu calisma basarisizsa ve son 5 tamamlanan calismanin hepsi basarisizsa zinciri DURDUR ve haber ver
+          # (kurulum hatasi 2,5 gunde 120 bos kosu uretmisti). Basarili calisma ve push ile baslayan calisma zinciri her zaman yeniden baslatir.
+          if [ "$JOB_STATUS" != "success" ] && [ "$GITHUB_EVENT_NAME" != "push" ]; then
+            FAILS=$(gh run list --workflow pages.yml --repo "$GITHUB_REPOSITORY" --limit 8 --json status,conclusion --jq '[.[] | select(.status=="completed")][0:5] | map(select(.conclusion=="failure")) | length' 2>/dev/null || echo 0)
+            echo "son 5 tamamlanan calismada basarisiz: ${FAILS}"
+            if [ "${FAILS:-0}" -ge 5 ]; then
+              echo "ZINCIR DURDURULDU: art arda basarisiz"
+              printf 'Veri hatti %s kez ust uste basarisiz; zincir DURDURULDU (bos kosu uretmemek icin).\nSon calisma: %s/%s/actions/runs/%s\nDuzeltme push edilince zincir kendiliginden yeniden baslar.\n' "$FAILS" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > alarms.txt
+              bash .github/scripts/bildir.sh || true
+              WAIT=0
+            fi
+          fi
           if [ "$WAIT" -gt 0 ]; then gh workflow run zincir.yml --repo "$GITHUB_REPOSITORY" --ref main -f bekle="$WAIT"; fi
