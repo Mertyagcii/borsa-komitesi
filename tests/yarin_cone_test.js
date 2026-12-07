@@ -1,5 +1,5 @@
 /* yarin_plani.js: olasılık konisinden eşik olasılıkları (coneProb) ve satır biçimi. run_tests.py çağırır. */
-const {coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard} = require("../yarin_plani.js");
+const {coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief} = require("../yarin_plani.js");
 const errs = [];
 const f = [-5.7, -2.7, 0.3, 3.6, 7.5, 0.028, 0.053, 0.521];   // THYAO haftalık: q10,q25,q50,q75,q90 (%), P(>%10 kayıp), P(>%10 kazanç), P(yukarı)
 const c = coneProb(f);
@@ -33,6 +33,14 @@ const yl = {days: [{d: "d", mk: 0, res: Array.from({length: 120}, (_, i) => ["Z"
 const s6 = scoreboard({picks: {picks: []}, yLive: yl});
 if (!(s6.find(r => r.id === "yon_d") || {}).v || !/tutuyor|kalibre/.test(s6.find(r => r.id === "yon_d").v) || !s6.find(r => r.id === "yon_f") || !s6.find(r => r.id === "yon_a")) errs.push("yön motoru karne satırları hatalı: " + JSON.stringify(s6.map(r => [r.id, r.v])));
 if (scoreboard({}).length !== 0) errs.push("boş kaynakta satır olmamalı");
+/* kısa e-posta: iddia + ölçülmüş gerçeklik; gruplama (tutan / tutmayan / bekleyen) */
+const sbx = [{id: "uzak_dur", v: "tutuyor (kanıt var)", real: 0.6, ex: 1.4, n: 900}, {id: "komite10", v: "tutmuyor", ex: -1.9, n: 575}, {id: "tavan_devam", v: "fazla iddialı", real: 0.26, pred: 0.38, ex: -0.12, n: 53}, {id: "aralik5", v: "yetersiz örnek (şimdilik dar eğilimi)", real: 0.68, ex: -0.12, n: 4}];
+const br = sbBrief(sbx);
+if (br.good.length !== 1 || !/Uzak dur.*isabet %60/.test(br.good[0]) || br.bad.length !== 2 || !/gerçek %26 \/ iddia %38/.test(br.bad.join(";")) || br.wait.length !== 1 || !/kapsama %68 \/ hedef %80/.test(br.wait[0])) errs.push("sbBrief gruplaması hatalı: " + JSON.stringify(br));
+const sh = composeShort({nxt: {name: "Salı", tr: "08.12.2026"}, rg: {label: "Ayı", trend: "bear", last: 10888}, buys: [{n: "AAA", amount: 40000, stop: 5.5}], sells: [], near: [{n: "BBB", d: 3.2}], cm: {AAA: {s: -1}}, yMod: {claims: {D: [{thr: 0.85, real: 0.874}], F: [{thr: 0.8, real: 0.862}]}}, yTod: {}, safe: [{n: "CCC", pF: 0.94, pD: 0.92, pA: 0.5}],
+  cands: [{n: "DDD", p: 0.6}], lock: 0.25, oc: [{n: "EEE", p: 0.37, tl: 20}], ob: {trHit: 11, trMiss: -5, tr: 0.2}, tavanLive: {n: 53, real: 0.26, pred: 0.38}, onsetLive: null, sb: sbx, open: [{text: "x".repeat(200)}], closedNow: [], listLine: "FFF, GGG"});
+if (!/AL AAA ≈ 40\.000 TL \(stop 5,50\) ⚠ komite karşı/.test(sh) || !/CCC: ±%8 içinde %94 · %5'ten fazla düşmez %92/.test(sh) || !/zayıf, model fazla iddialı/.test(sh) || !/canlı gerçekleşen %26 \(iddia %38, n=53\)/.test(sh) || !/EEE %37⚠/.test(sh) || !/yön iddiası YOK/.test(sh) || !/canlı sonuç henüz yok/.test(sh) || sh.length > 2500 || /NaN|undefined/.test(sh)) errs.push("kısa e-posta bileşimi hatalı: " + sh);
+if (/x{100}/.test(sh)) errs.push("uzun sorun metni kırpılmalı");
 const line = probLine(f, 5), none = probLine(null, 5);
 if (!/↑ %52 \/ ↓ %48/.test(line) || !/ortak yön oranı/.test(line) || !/≥\+%5: %\d+/.test(line) || /NaN/.test(line)) errs.push("olasılık satırı biçimi hatalı: " + line);
 if (!/olasılık konisi yok/.test(none)) errs.push("konisi olmayan hissede açıklama yazılmalı");

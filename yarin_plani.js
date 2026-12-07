@@ -70,6 +70,40 @@ const daysOpen = since => Math.round((Date.parse(now.date) - Date.parse(since)) 
 
 /* ---- Doğruluk karnesi: tüm tahmin ailelerinin CANLI (kayıttan sonra gerçekleşen) sonucu tek tabloda. Hüküm kuralı sabittir (örnek < 30: yetersiz; fazla getiri > +0,3 puan ve piyasayı yenme >= %52: tutuyor;
    < −0,3 puan: tutmuyor; arası: ayırt etmiyor). Dönem rejimi ve örnek büyüklüğü her satırda yazılır: kısa ve tek rejimli örnekten kalıcı sonuç çıkarılmaz. ---- */
+/* ---- Kısa e-posta: her iddia YANINDA ölçülmüş gerçeklik payıyla; kanıtsız iddia (yön) yalnız "kanıt yok" notuyla. Ayrıntı sitede (Planlar). ---- */
+const SB_LAB = {komite5: "Komite 5g", komite10: "Komite 10g", simons10: "Simons 10g", buffett10: "Buffett 10g", livermore10: "Livermore 10g", uzak_dur: "\"Uzak dur\" etiketi", haber5: "Haber olayları 5g", haber10: "Haber olayları 10g", aralik5: "5g fiyat aralığı", tavan_devam: "Tavan devamı", tavan_onset: "Tavan öncesi", yon_d: "Risk iddiası (≥%85)", yon_f: "Aralık iddiası (≥%80)", yon_a: "Piyasayı yenme olasılığı en yüksek 5"};
+function sbBrief(sb) {
+  const good = [], bad = [], wait = [], gv = v => v === "tutuyor" || v === "tutuyor (kanıt var)" || v === "kalibre" || v === "tutuyor (hedef üstü, kalibre)";
+  for (const r of sb) {
+    const lab = SB_LAB[r.id] || r.text, m = r.real != null && r.pred != null ? `gerçek %${fmt(r.real * 100)} / iddia %${fmt(r.pred * 100)}` : r.id === "aralik5" ? `kapsama %${fmt(r.real * 100)} / hedef %80` : r.id === "uzak_dur" ? `isabet %${fmt(r.real * 100)}` : `${r.ex > 0 ? "+" : "−"}${fmt(Math.abs(r.ex), 1)} puan`;
+    (r.v === "yetersiz örnek" || /^yetersiz/.test(r.v) ? wait : gv(r.v) ? good : bad).push(`${lab} (${m}, n=${r.n})`);
+  }
+  return {good, bad, wait};
+}
+function composeShort(c) {
+  const S = [], pc0 = v => v == null ? "–" : "%" + fmt(v * 100);
+  S.push(`📅 **Yarının planı: ${c.nxt.name} ${c.nxt.tr}** · piyasa: ${c.rg.label || "?"}${c.rg.last ? ` (BIST 100 ${fmt(c.rg.last)})` : ""}${c.rg.trend === "bear" ? " · pozisyon küçük, stop hazır" : ""}`);
+  const ord = c.buys.map(o => `AL ${o.n} ≈ ${fmt(o.amount)} TL${o.stop ? ` (stop ${fmt(o.stop, 2)})` : ""}${c.cm && c.cm[o.n] && c.cm[o.n].s <= -1 ? " ⚠ komite karşı" : ""}`).concat(c.sells.map(o => `SAT ${o.n}`));
+  S.push(`**Açılış emirleri:** ${ord.length ? ord.join(" · ") : "yok"}${c.near.length ? ` · stopa yakın: ${c.near.map(x => `${x.n} %${fmt(x.d, 1)}`).join(", ")}` : ""}`);
+  if (c.yMod && c.yTod) {
+    const d85 = ((c.yMod.claims || {}).D || []).find(x => x.thr === 0.85), f80 = ((c.yMod.claims || {}).F || []).find(x => x.thr === 0.80);
+    S.push(`**Kanıtlı ifadeler** (5 işlem günü; yön değil, kayıp/aralık) · geçmiş isabet: düşmez %${fmt(d85 ? d85.real * 100 : null)}, ±%8 içinde %${fmt(f80 ? f80.real * 100 : null)}`);
+    c.safe.forEach(r => S.push(`- ${r.n}: ±%8 içinde ${pc0(r.pF)} · %5'ten fazla düşmez ${pc0(r.pD)} (piyasayı yenme ${pc0(r.pA)})`));
+  }
+  const tl = c.tavanLive, ol = c.onsetLive;
+  S.push(`**Tavan** (kanıt: ${tl && tl.real != null && tl.n >= 30 && tl.real < tl.pred - 0.07 ? "zayıf, model fazla iddialı" : "sınırlı"})`);
+  if (c.cands.length) S.push(`- Yarın tavan kapatma (seri sürenler): ${c.cands.map(r => `${r.n} ${pc0(r.p)}`).join(", ")} · açılışta kilit riski ${c.lock != null ? pc0(c.lock) : "–"} (emir dolmaz)${tl && tl.n ? ` · canlı gerçekleşen ${pc0(tl.real)} (iddia ${pc0(tl.pred)}, n=${tl.n})` : ""}`);
+  if (c.oc.length) S.push(`- 3 günde başlayabilir (seri yok): ${c.oc.map(r => `${r.n} ${pc0(r.p)}${r.tl < 30 ? "⚠" : ""}`).join(", ")} · gelirse ort. ${c.ob ? sp(c.ob.trHit, 0) : "–"}, gelmezse ${c.ob ? sp(c.ob.trMiss, 0) : "–"}; aç-al-3g-tut ort. ${c.ob ? sp(c.ob.tr, 1) : "–"} (kumar profili)${ol && ol.n ? ` · canlı gerçekleşen ${pc0(ol.real)} (iddia ${pc0(ol.pred)}, n=${ol.n})` : " · canlı sonuç henüz yok"}`);
+  if (c.listLine) S.push(`**Haftalık/günlük liste** (yön iddiası YOK): ${c.listLine}`);
+  const b = sbBrief(c.sb);
+  S.push("**📊 Canlı karne** (iddia → ölçülen gerçeklik)");
+  if (b.good.length) S.push(`✅ Tutan: ${b.good.join("; ")}`);
+  if (b.bad.length) S.push(`⚠ Tutmayan/zayıf: ${b.bad.join("; ")}`);
+  if (b.wait.length) S.push(`⏳ Sonuç bekleyen: ${b.wait.join("; ")}`);
+  S.push(c.open.length ? `**🛠 Sistem:** ${c.open.length} açık sorun · ${c.open.slice(0, 2).map(s => { const x = s.text.length > 85 ? s.text.slice(0, 85).replace(/\s+\S*$/, "") + "…" : s.text; return x; }).join(" | ")}${c.closedNow.length ? ` · ✅ ${c.closedNow.length} kapandı` : ""}` : `**🛠 Sistem:** açık sorun yok${c.closedNow.length ? ` · ✅ ${c.closedNow.length} kapandı` : ""}`);
+  S.push("Ayrıntı: https://mertyagcii.github.io/borsa-komitesi/#plan (Tavan, Güvenli İfadeler, Tahmin Karnesi)");
+  return S.join("\n");
+}
 function scoreboard(src) {
   const {picks, seal, flive, tLive, oLive, news, yLive} = src, rows = [], sg = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d);
   const verdict = (n, ex, win, abs) => n < 30 ? "yetersiz örnek" : ex > 0.3 && win >= 52 ? (abs != null && abs < 0 ? "göreli üstün ama MUTLAK ZARARDA" : "tutuyor") : ex < -0.3 ? "tutmuyor" : "ayırt etmiyor";
@@ -80,13 +114,13 @@ function scoreboard(src) {
     for (const h of ["5", "10"]) { const e = excess(l, h); if (e && (src2 === "komite" || h === "10")) rows.push({id: `${src2}${h}`, text: `${label} (${h}g)`, line: `${e.n} gözlem/${e.days} gün · mutlak ${sg(e.abs)}% · piyasa ${sg(e.mk)}% · fazla ${sg(e.ex)} puan · piyasayı yenme %${fmt(e.win)}`, v: verdict(e.n, e.ex, e.win, e.abs), ex: e.ex, n: e.n}); }
   }
   const sr = seal && seal.h && seal.h["5"] && seal.h["5"].rows && seal.h["5"].rows["UZAK DUR"];
-  if (sr && sr.n) rows.push({id: "uzak_dur", text: "\"UZAK DUR\" etiketi (5g, kaçınma sinyali)", line: `${sr.n} gözlem (bağımsız ≈ ${sr.nEff}) · piyasaya göre ortalama ${sg(sr.mean)} puan · gerçekten piyasanın altında kalma %${fmt(sr.rate * 100)}${sr.ci ? ` (%95: ${fmt(sr.ci[0] * 100)}–${fmt(sr.ci[1] * 100)})` : ""}`, v: sr.verdict === "pozitif kanıt" ? "tutuyor (kanıt var)" : sr.verdict, ex: -sr.mean, n: sr.n});
+  if (sr && sr.n) rows.push({id: "uzak_dur", text: "\"UZAK DUR\" etiketi (5g, kaçınma sinyali)", line: `${sr.n} gözlem (bağımsız ≈ ${sr.nEff}) · piyasaya göre ortalama ${sg(sr.mean)} puan · gerçekten piyasanın altında kalma %${fmt(sr.rate * 100)}${sr.ci ? ` (%95: ${fmt(sr.ci[0] * 100)}–${fmt(sr.ci[1] * 100)})` : ""}`, v: sr.verdict === "pozitif kanıt" ? "tutuyor (kanıt var)" : sr.verdict, ex: -sr.mean, n: sr.n, real: sr.rate});
   if (news && news.events) for (const h of ["5", "10"]) { const xs = news.events.filter(e => e.r && e.b && e.r[h] != null && e.b[h] != null); if (xs.length >= 30) { const ex = xs.reduce((a, e) => a + e.r[h] - e.b[h], 0) / xs.length, win = xs.filter(e => e.r[h] > e.b[h]).length / xs.length * 100; rows.push({id: `haber${h}`, text: `Haber/KAP olayları (${h}g, ~150 likit hisse)`, line: `${xs.length} olay · piyasaya göre fazla ${sg(ex)} puan · yenme %${fmt(win)}`, v: verdict(xs.length, ex, win), ex, n: xs.length}); } }
-  const f5 = flive && flive.h && flive.h["5"]; if (f5 && f5.c80 != null) rows.push({id: "aralik5", text: "5 günlük %80 fiyat aralığı", line: `${f5.origins} başlangıç · kapsama %${fmt(f5.c80 * 100)} (hedef %80)`, v: f5.origins < 8 ? "yetersiz örnek (şimdilik dar eğilimi)" : Math.abs(f5.c80 - 0.8) <= 0.07 ? "kalibre" : f5.c80 < 0.8 ? "aralık dar" : "aralık geniş", ex: f5.c80 - 0.8, n: f5.origins});
-  const cal = (live, hitOf, lo, label, id) => { const xs = ((live && live.days) || []).filter(d => d.res && d.res.length).flatMap(d => d.res).filter(x => x[1] >= lo); if (!xs.length) return; const real = xs.filter(hitOf).length / xs.length, pred = xs.reduce((a, x) => a + x[1], 0) / xs.length; rows.push({id, text: label, line: `${xs.length} gözlem · tahmin %${fmt(pred * 100)} · gerçekleşen %${fmt(real * 100)}`, v: xs.length < 30 ? "yetersiz örnek" : Math.abs(real - pred) <= 0.07 ? "kalibre" : real < pred ? "fazla iddialı" : "fazla çekingen", ex: real - pred, n: xs.length}); };
+  const f5 = flive && flive.h && flive.h["5"]; if (f5 && f5.c80 != null) rows.push({id: "aralik5", text: "5 günlük %80 fiyat aralığı", line: `${f5.origins} başlangıç · kapsama %${fmt(f5.c80 * 100)} (hedef %80)`, v: f5.origins < 8 ? "yetersiz örnek (şimdilik dar eğilimi)" : Math.abs(f5.c80 - 0.8) <= 0.07 ? "kalibre" : f5.c80 < 0.8 ? "aralık dar" : "aralık geniş", ex: f5.c80 - 0.8, n: f5.origins, real: f5.c80, pred: 0.8});
+  const cal = (live, hitOf, lo, label, id) => { const xs = ((live && live.days) || []).filter(d => d.res && d.res.length).flatMap(d => d.res).filter(x => x[1] >= lo); if (!xs.length) return; const real = xs.filter(hitOf).length / xs.length, pred = xs.reduce((a, x) => a + x[1], 0) / xs.length; rows.push({id, text: label, line: `${xs.length} gözlem · tahmin %${fmt(pred * 100)} · gerçekleşen %${fmt(real * 100)}`, v: xs.length < 30 ? "yetersiz örnek" : Math.abs(real - pred) <= 0.07 ? "kalibre" : real < pred ? "fazla iddialı" : "fazla çekingen", ex: real - pred, n: xs.length, real, pred}); };
   /* yön/risk motoru (yon_live.json: [ad, pA, pD, pF, 5g getiri %]; e.mk = evren ortalaması): iddia kalibrasyonu ve piyasayı yenme olasılığı en yüksek 5'in canlı sonucu */
   { const rd = ((yLive && yLive.days) || []).filter(d => d.res && d.res.length), flat = rd.flatMap(d => d.res.filter(x => x[4] != null).map(x => ({a: x[1], d: x[2], f: x[3], r: x[4], mk: d.mk, day: d.d})));
-    const claim = (key, pick, lo, label, id) => { const xs = flat.filter(x => x[key] >= lo); if (!xs.length) return; const real = xs.filter(pick).length / xs.length, pred = xs.reduce((a, x) => a + x[key], 0) / xs.length; rows.push({id, text: label, line: `${xs.length} gözlem/${new Set(xs.map(x => x.day)).size} gün · tahmin %${fmt(pred * 100)} · gerçekleşen %${fmt(real * 100)} (hedef %80)`, v: xs.length < 100 ? "yetersiz örnek" : real >= 0.8 && Math.abs(real - pred) <= 0.07 ? "tutuyor (hedef üstü, kalibre)" : Math.abs(real - pred) <= 0.07 ? "kalibre ama hedef altı" : real < pred ? "fazla iddialı" : "fazla çekingen", ex: real - pred, n: xs.length}); };
+    const claim = (key, pick, lo, label, id) => { const xs = flat.filter(x => x[key] >= lo); if (!xs.length) return; const real = xs.filter(pick).length / xs.length, pred = xs.reduce((a, x) => a + x[key], 0) / xs.length; rows.push({id, text: label, line: `${xs.length} gözlem/${new Set(xs.map(x => x.day)).size} gün · tahmin %${fmt(pred * 100)} · gerçekleşen %${fmt(real * 100)} (hedef %80)`, v: xs.length < 100 ? "yetersiz örnek" : real >= 0.8 && Math.abs(real - pred) <= 0.07 ? "tutuyor (hedef üstü, kalibre)" : Math.abs(real - pred) <= 0.07 ? "kalibre ama hedef altı" : real < pred ? "fazla iddialı" : "fazla çekingen", ex: real - pred, n: xs.length, real, pred}); };
     claim("d", x => x.r > -5, 0.85, "Risk iddiası: 5g'de %5'ten fazla düşmez (p ≥ %85)", "yon_d"); claim("f", x => Math.abs(x.r) <= 8, 0.80, "Aralık iddiası: 5g sonunda ±%8 içinde (p ≥ %80)", "yon_f");
     const top = rd.map(d => d.res.filter(x => x[4] != null).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => ({r: x[4], mk: d.mk}))).flat();
     if (top.length) { const ab = top.reduce((a, x) => a + x.r, 0) / top.length, ex = top.reduce((a, x) => a + x.r - x.mk, 0) / top.length, win = top.filter(x => x.r > x.mk).length / top.length * 100; rows.push({id: "yon_a", text: "Piyasayı yenme olasılığı en yüksek 5 hisse (günlük, 5g)", line: `${top.length} gözlem · mutlak ${sg(ab)}% · piyasaya göre fazla ${sg(ex)} puan · yenme %${fmt(win)}`, v: verdict(top.length, ex, win, ab), ex, n: top.length}); } }
@@ -196,7 +230,12 @@ function main() {
   else open.forEach(([id, s]) => L.push(`- ⚠ ${s.text} · ${daysOpen(s.since)}. gündür açık`));
   closedNow.forEach(c => L.push(`- ✅ Kapandı: ${c.text} (${c.since} → ${c.closed})`));
   L.push("", `Ayrıntı ve senaryolar: https://mertyagcii.github.io/borsa-komitesi/#plan`);
-  let text = L.join("\n");
+  const calAgg = (live, hit, lo) => { const xs = ((live && live.days) || []).filter(d => d.res && d.res.length).flatMap(d => d.res).filter(x => x[1] >= lo); return xs.length ? {n: xs.length, real: xs.filter(hit).length / xs.length, pred: xs.reduce((a, x) => a + x[1], 0) / xs.length} : null; };
+  const lsT = P.liveSum.haftalik10, safeRows = yTod && yTod.rows ? yTod.rows.slice().sort((a, b) => b.pD - a.pD || b.pF - a.pF).filter(r => r.tl >= 30).slice(0, 4) : [];
+  const shortText = composeShort({nxt, rg: P.regime, buys, sells, near, cm: P.cm, yMod, yTod, safe: safeRows, cands: cands.slice(0, 3), lock: cands[0] && band(cands[0].p) ? band(cands[0].p).lock : null, oc: oc.slice(0, 3), ob: oc[0] ? obandOf(oc[0].p) : null,
+    tavanLive: calAgg(tLive, x => x[2] > 0, 0.2), onsetLive: calAgg(oLive, x => x[2] > 0, 0.12), sb, open: open.map(([id, s]) => ({id, text: s.text})), closedNow,
+    listLine: [...P.haftalik.slice(0, 3).map(s => s.n), ...P.gunluk.slice(0, 2).map(s => s.n)].filter((v, i, a) => a.indexOf(v) === i).join(", ") + (lsT && lsT.n ? ` · canlı 10g: mutlak ${sp(lsT.abs, 1)}, oynaklıkla eşleşmiş kontrole göre ${sp(lsT.mat, 1)}` : "")});
+  let text = args.includes("--long") ? L.join("\n") : shortText;
   if (text.length > 14000) text = text.slice(0, 13950) + "\n… (devamı sitede)";   // GitHub yorumu uzun olabilir; Telegram'da notify.js 3800'lük parçalara böler
   if (DRY) return console.log(text);
   const prev = fs.existsSync("alerts.txt") ? fs.readFileSync("alerts.txt", "utf8").trim() : "";
@@ -206,4 +245,4 @@ function main() {
   state.last = now.date; fs.writeFileSync("plan_state.json", JSON.stringify(state));
   console.log(`yarin_plani: ${now.date} → ${nxt.iso} planı eklendi (${text.length} karakter), açık sorun ${open.length}, kapanan ${closedNow.length}`);
 }
-if (require.main === module) main(); else module.exports = {coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard};   // testler saf işlevleri içe aktarır
+if (require.main === module) main(); else module.exports = {coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief};   // testler saf işlevleri içe aktarır
