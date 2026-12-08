@@ -75,7 +75,24 @@ def interp(pts, x):
     return pts[-1][1]
 
 
-def score(stocks, days, model, now_ts):
+CAL_MIN_N = 30      # canlıda çözülmüş en az bu kadar tahmin olmadan düzeltme yok
+CAL_PRIOR = 8.0     # "beklenen tavan sayısı" cinsinden önsel ağırlık: az veride faktör 1'e yakın kalır
+CAL_RANGE = (0.4, 1.2)
+
+
+def live_factor(live):
+    """Canlı kalibrasyon düzeltmesi: gerçekleşen tavan / model beklentisi (çözülmüş canlı kayıtlar). Model olasılığı (pm) bu faktörle çarpılır.
+    Öğrenme döngüsü: model sürekli iddialıysa (Ders Defteri'nin bulduğu) gösterilen olasılık otomatik küçülür; veri azken 1'e yakın kalır."""
+    n = hits = 0; sp = 0.0
+    for e in (live or {}).get("days", []):
+        for t in e.get("res", []):
+            n += 1; hits += t[2]; sp += t[1]
+    if n < CAL_MIN_N:
+        return 1.0, n
+    f = (hits + CAL_PRIOR) / (sp + CAL_PRIOR)
+    return round(min(max(f, CAL_RANGE[0]), CAL_RANGE[1]), 3), n
+
+def score(stocks, days, model, now_ts, cal=1.0):
     M = model["model"]; F, mu, sd, b, iso = M["feats"], M["mu"], M["sd"], M["b"], M["iso"]
     rows = []
     lo, hi, min_tl = M.get("lo"), M.get("hi"), M.get("minTl", 0)
@@ -91,7 +108,7 @@ def score(stocks, days, model, now_ts):
         lin = b[0] + sum(bi * zi for bi, zi in zip(b[1:], z))
         praw = 1 / (1 + math.exp(-max(-30, min(30, lin))))
         contrib = sorted(((bi * zi, k) for bi, zi, k in zip(b[1:], z, F)), reverse=True)
-        rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(interp(iso, praw), 4), "praw": round(praw, 4), "streak": f["streak"],
+        rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(interp(iso, praw) * cal, 4), "pm": round(interp(iso, praw), 4), "praw": round(praw, 4), "streak": f["streak"],
                      "rvol": round(s["volume"] / s["av30"], 2), "tl": round(s["av30"] * s["close"] / 1e6, 1), "atr": round(s["atr"] / s["close"] * 100, 1), "ipo": bool(f["ipo"]), "tavan": is_tavan(s),
                      "why": [k for c, k in contrib[:3] if c > 0.05]})
     rows.sort(key=lambda r: (-r["p"], -r["praw"]))   # kalibre değer basamaklı olabilir: eşitlikte ham olasılık sıralar
@@ -203,7 +220,6 @@ def run(site, root=HERE, now=None, force=False):
     if do_onset:
         state["onset"] = trade_date
     now_ts = (now or datetime.now(TR)).timestamp()
-    rows = score(stocks, state["days"], model, now_ts)
     # canlı karne: önceki kaydın sonucu = bugün tavan kapattı mı?
     live = jload(root / "tavan_live.json") or {"days": []}
     hitset, present = set(hit), {s["name"] for s in stocks}
@@ -211,12 +227,14 @@ def run(site, root=HERE, now=None, force=False):
         if "res" not in e and e["d"] < trade_date:
             cur_px = {s["name"]: s["close"] for s in stocks if s.get("close")}
             e["res"] = [[t[0], t[1], 1 if t[0] in hitset else 0] + ([round((cur_px[t[0]] / t[5] - 1) * 100, 2) if t[0] in cur_px and t[5] else None] + list(t[2:5]) if len(t) >= 6 else []) for t in e["p"] if t[0] in present]; e["next"] = trade_date; e["ctx2"] = {"mt": len(hitset)}   # [ad, p, tavan, ertesi gün getirisi %, seri, ATR%, işlem mn TL]
+    cal, cal_n = live_factor(live)
+    rows = score(stocks, state["days"], model, now_ts, cal)
     if not any(e["d"] == trade_date for e in live["days"]):
-        live["days"].append({"d": trade_date, "p": [[r["n"], r["p"], r["streak"], r["atr"], r["tl"], r["px"]] for r in rows[:TOP_LIVE]], "ctx": {"mt": len(hit)}})
+        live["days"].append({"d": trade_date, "p": [[r["n"], r["pm"], r["streak"], r["atr"], r["tl"], r["px"]] for r in rows[:TOP_LIVE]], "ctx": {"mt": len(hit)}})
     live["days"] = live["days"][-120:]
     prev = {t[0]: t[1] for e in live["days"][-2:-1] for t in e["p"]}
     out = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(rows), "tavanToday": [{"n": n, "pPrev": prev.get(n)} for n in hit],
-           "rows": rows[:100], "stateDays": len(state["days"]), "seed": state.get("seed"), "modelDataTo": model.get("dataTo")}
+           "rows": rows[:100], "stateDays": len(state["days"]), "seed": state.get("seed"), "modelDataTo": model.get("dataTo"), "cal": cal, "calN": cal_n}
     (root / "tavan_today.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (root / "tavan_state.json").write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (root / "tavan_live.json").write_text(json.dumps(live, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

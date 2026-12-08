@@ -205,4 +205,12 @@ if mp.exists():
     chk("gerçek model: örneklem dışı AUC > 0,7 ve tabandan iyi Brier", m["wf"]["auc"] > 0.7 and m["wf"]["brierSkillCal"] > 0)
     chk("gerçek model: bantlarda kalibrasyon makul (tahmin-gerçek farkı < 8 puan)", all(abs(b["pred"] - b["real"]) < 0.08 for b in m["bands"]))
 
+# --- canlı kalibrasyon düzeltmesi (öğrenme döngüsü) ---
+few = {"days": [{"res": [["A", 0.3, 0]] * 10}]}
+chk("canlı düzeltme: <30 çözülmüş kayıtta faktör 1 (veri azken dokunma)", D.live_factor(few)[0] == 1.0)
+over = {"days": [{"res": [["A", 0.4, 0]] * 90 + [["B", 0.4, 1]] * 10}]}       # beklenen 40, gerçek 10 -> iddialı model (kayıt biçimi: [ad, p, tavan])
+chk("canlı düzeltme: sürekli iddialı model küçültülür (faktör < 1, alt sınır 0,4)", 0.4 <= D.live_factor(over)[0] < 0.6)
+under = {"days": [{"res": [["A", 0.1, 1]] * 60 + [["B", 0.1, 0]] * 40}]}      # beklenen 10, gerçek 60 -> çekingen
+chk("canlı düzeltme: üst sınır 1,2 (aşırı büyütme yok)", D.live_factor(under)[0] == 1.2)
+
 sys.exit(0 if ok else 1)
