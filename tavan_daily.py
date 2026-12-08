@@ -92,7 +92,7 @@ def score(stocks, days, model, now_ts):
         praw = 1 / (1 + math.exp(-max(-30, min(30, lin))))
         contrib = sorted(((bi * zi, k) for bi, zi, k in zip(b[1:], z, F)), reverse=True)
         rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(interp(iso, praw), 4), "praw": round(praw, 4), "streak": f["streak"],
-                     "rvol": round(s["volume"] / s["av30"], 2), "tl": round(s["av30"] * s["close"] / 1e6, 1), "ipo": bool(f["ipo"]), "tavan": is_tavan(s),
+                     "rvol": round(s["volume"] / s["av30"], 2), "tl": round(s["av30"] * s["close"] / 1e6, 1), "atr": round(s["atr"] / s["close"] * 100, 1), "ipo": bool(f["ipo"]), "tavan": is_tavan(s),
                      "why": [k for c, k in contrib[:3] if c > 0.05]})
     rows.sort(key=lambda r: (-r["p"], -r["praw"]))   # kalibre değer basamaklı olabilir: eşitlikte ham olasılık sıralar
     return rows
@@ -160,10 +160,11 @@ def onset_resolve(live, days, stocks):
             continue
         w = after[:ONSET_H]
         res = []
-        for n, p, px in e["p"]:
+        for t in e["p"]:                       # [ad, p, px] (eski) ya da [ad, p, px, atr, tl, cnt60, since] (neden analizi için özellikli)
+            n, p, px = t[0], t[1], t[2]
             fd = next((i + 1 for i, x in enumerate(w) if n in set(x["t"])), 0)
             r3 = round((cur[n] / px - 1) * 100, 2) if len(after) == ONSET_H and n in cur and px else None
-            res.append([n, p, fd, r3])
+            res.append([n, p, fd, r3] + list(t[3:]))
         e["res"] = res; e["to"] = w[-1]["d"]
 
 
@@ -208,11 +209,12 @@ def run(site, root=HERE, now=None, force=False):
     hitset, present = set(hit), {s["name"] for s in stocks}
     for e in live["days"]:
         if "res" not in e and e["d"] < trade_date:
-            e["res"] = [[n, p, 1 if n in hitset else 0] for n, p in e["p"] if n in present]; e["next"] = trade_date
+            cur_px = {s["name"]: s["close"] for s in stocks if s.get("close")}
+            e["res"] = [[t[0], t[1], 1 if t[0] in hitset else 0] + ([round((cur_px[t[0]] / t[5] - 1) * 100, 2) if t[0] in cur_px and t[5] else None] + list(t[2:5]) if len(t) >= 6 else []) for t in e["p"] if t[0] in present]; e["next"] = trade_date; e["ctx2"] = {"mt": len(hitset)}   # [ad, p, tavan, ertesi gün getirisi %, seri, ATR%, işlem mn TL]
     if not any(e["d"] == trade_date for e in live["days"]):
-        live["days"].append({"d": trade_date, "p": [[r["n"], r["p"]] for r in rows[:TOP_LIVE]]})
+        live["days"].append({"d": trade_date, "p": [[r["n"], r["p"], r["streak"], r["atr"], r["tl"], r["px"]] for r in rows[:TOP_LIVE]], "ctx": {"mt": len(hit)}})
     live["days"] = live["days"][-120:]
-    prev = {n: p for e in live["days"][-2:-1] for n, p in e["p"]}
+    prev = {t[0]: t[1] for e in live["days"][-2:-1] for t in e["p"]}
     out = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(rows), "tavanToday": [{"n": n, "pPrev": prev.get(n)} for n in hit],
            "rows": rows[:100], "stateDays": len(state["days"]), "seed": state.get("seed"), "modelDataTo": model.get("dataTo")}
     (root / "tavan_today.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -230,7 +232,7 @@ def run(site, root=HERE, now=None, force=False):
             if r["n"] in evs:
                 r["ev"] = sorted({e["id"] for e in evs[r["n"]]})
         if not any(e["d"] == trade_date for e in olive["days"]):
-            olive["days"].append({"d": trade_date, "p": [[r["n"], r["p"], r["px"]] for r in orows[:ONSET_TOP]], "ev": {r["n"]: r["ev"] for r in orows[:ONSET_TOP] if r.get("ev")}, "cov": evt.get("covered", 0) if evs or evt.get("asof") == trade_date else 0})
+            olive["days"].append({"d": trade_date, "ctx": {"mt": len(hit)}, "p": [[r["n"], r["p"], r["px"], r["atr"], r["tl"], r["cnt60"], r["since"]] for r in orows[:ONSET_TOP]], "ev": {r["n"]: r["ev"] for r in orows[:ONSET_TOP] if r.get("ev")}, "cov": evt.get("covered", 0) if evs or evt.get("asof") == trade_date else 0})
         olive["days"] = olive["days"][-120:]
         oout = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(orows), "rows": orows[:60], "stateDays": len(state["days"]), "modelDataTo": omodel.get("dataTo")}
         (root / "tavan_onset_today.json").write_text(json.dumps(oout, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -41,6 +41,11 @@ const sh = composeShort({nxt: {name: "Salı", tr: "08.12.2026"}, rg: {label: "Ay
   cands: [{n: "DDD", p: 0.6}], lock: 0.25, oc: [{n: "EEE", p: 0.37, tl: 20}], ob: {trHit: 11, trMiss: -5, tr: 0.2}, tavanLive: {n: 53, real: 0.26, pred: 0.38}, onsetLive: null, sb: sbx, open: [{text: "x".repeat(200)}], closedNow: [], listLine: "FFF, GGG"});
 if (!/AL AAA ≈ 40\.000 TL \(stop 5,50\) ⚠ komite karşı/.test(sh) || !/CCC: ±%8 içinde %94 · %5'ten fazla düşmez %92/.test(sh) || !/zayıf, model fazla iddialı/.test(sh) || !/canlı gerçekleşen %26 \(iddia %38, n=53\)/.test(sh) || !/EEE %37⚠/.test(sh) || !/yön iddiası YOK/.test(sh) || !/canlı sonuç henüz yok/.test(sh) || sh.length > 2500 || /NaN|undefined/.test(sh)) errs.push("kısa e-posta bileşimi hatalı: " + sh);
 if (/x{100}/.test(sh)) errs.push("uzun sorun metni kırpılmalı");
+const shd = composeShort({nxt: {name: "Salı", tr: "08.12.2026"}, rg: {label: "Ayı", trend: "bear", last: 1}, buys: [], sells: [], near: [], yMod: null, yTod: null, safe: [], cands: [], oc: [], sb: [], open: [], closedNow: [], listLine: "",
+  ders: {tersler: [{label: "Tavan devamı (yarın)", gun: "2026-12-07", yanilanSayi: 3, yanilan: [{n: "AAA", p: 0.67, ret: -3.2}, {n: "BBB", p: 0.5, ret: null}]}], ozet: [{text: "Tavan devamı (yarın): oynaklık = ATR>%15 diliminde iddia %60, gerçekleşen %8", gun: 3}]}});
+if (!/Ters giden senaryolar/.test(shd) || !/3 güvenli iddia tutmadı: AAA %67 → −%3, BBB %50/.test(shd) || !/3 gündür/.test(shd) || /NaN|undefined/.test(shd)) errs.push("ters giden senaryolar bölümü hatalı: " + shd);
+const shn = composeShort({nxt: {name: "Salı", tr: "08.12.2026"}, rg: {label: "Ayı", trend: "bear", last: 1}, buys: [], sells: [], near: [], yMod: null, yTod: null, safe: [], cands: [], oc: [], sb: [], open: [], closedNow: [], listLine: "", ders: {tersler: [], ozet: []}});
+if (!/Anlamlı sapma yok/.test(shn)) errs.push("ders boşken 'anlamlı sapma yok' yazmalı");
 const line = probLine(f, 5), none = probLine(null, 5);
 if (!/↑ %52 \/ ↓ %48/.test(line) || !/ortak yön oranı/.test(line) || !/≥\+%5: %\d+/.test(line) || /NaN/.test(line)) errs.push("olasılık satırı biçimi hatalı: " + line);
 if (!/olasılık konisi yok/.test(none)) errs.push("konisi olmayan hissede açıklama yazılmalı");

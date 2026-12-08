@@ -227,6 +227,14 @@ setTimeout(async function () {
     var rd1 = retOfD([100, 101, 102, 110], ["2026-10-01", "2026-10-20", "2026-10-30", "2026-11-02"], 30), rd2 = retOfD([100, 101, 102, 110], ["2026-10-01", "2026-10-20", "2026-10-30", "2026-11-02"], 7);
     ok("portfoy_takvim_getirisi_eksik_kayit_gunleri", Math.abs(rd1 - 10) < 1e-9 && Math.abs(rd2 - (110 / 101 - 1) * 100) < 1e-9 && retOfD([100], ["2026-10-01"], 30) === null && retOfD([1, 2], ["2026-10-01"], 30) === null);   /* kayıt eksikse 21 KAYIT = 21 işlem günü değildir: takvim günü kullanılır */
     ok("rejim_evren_sayisi_etikette", !!REGIME && REGIME.n > 100 && $("view") !== undefined);
+    /* ---- Ders Defteri sekmesi ---- */
+    var D0 = DERS; DERS = null; planTab = "ders"; show("plan"); var dv0 = $("planView").innerHTML;
+    ok("ders_sekmesi_bos_durum", dv0.indexOf("Ders defteri henüz üretilmedi") >= 0 && dv0.indexOf("NaN") < 0 && dv0.indexOf("undefined") < 0);
+    DERS = {asof: "2026-12-08", families: {tavan_devam: {label: "Tavan devamı (yarın)", genel: {s: "tümü", n: 50, pred: 0.4, real: 0.14, z: -3.9}, dilimler: [{s: "ATR>%15", kind: "oynaklık (ATR%)", n: 25, pred: 0.6, real: 0.08, z: -5.3}], bulgular: []}, komite5: {label: "Komite alış önerileri (5g, piyasaya göre)", genel: {s: "tümü", n: 40, ex: -2.1, abs: -3, yen: 0.25, t: -2.5}, dilimler: [{s: "ATR<%3", kind: "oynaklık (ATR%)", n: 30, ex: -3.0, abs: -4.0, yen: 0.2, t: -3.1}], bulgular: []}},
+      tersler: [{fam: "tavan_devam", label: "Tavan devamı (yarın)", gun: "2026-12-07", sonuc: "2026-12-08", n: 60, yanilanSayi: 2, yanilan: [{n: tn[0], p: 0.67, ret: -3.5}, {n: tn[1], p: 0.5, ret: null}]}], ozet: [{fam: "tavan_devam", text: "Tavan devamı (yarın): oynaklık (ATR%) = ATR>%15 diliminde iddia %60, gerçekleşen %8 (n=25, z=-5.3) → fazla iddialı", z: -5.3, n: 25, kind: "oynaklık (ATR%)", s: "ATR>%15", ilk: "2026-12-06", gun: 3}], gecmis: []};
+    show("plan"); var dv1 = $("planView").innerHTML;
+    ok("ders_sekmesi_icerik", dv1.indexOf("Genel kalibrasyon") >= 0 && dv1.indexOf("3 gündür görülüyor") >= 0 && dv1.indexOf("fazla iddialı") >= 0 && dv1.indexOf(tn[0]) >= 0 && dv1.indexOf("-3.5") < 0 && dv1.indexOf("Dilim dökümü") >= 0 && dv1.indexOf("NaN") < 0 && dv1.indexOf("undefined") < 0);
+    DERS = D0; planTab = "haftalik";
     /* ---- Güvenli İfadeler sekmesi (yon_model) ---- */
     var Y0 = YONT, YL0 = YONL; YONT = null; YONL = null; planTab = "guvenli"; show("plan"); var yv0 = $("planView").innerHTML;
     ok("guvenli_sekmesi_model_ve_dürüstlük", !!YONM && yv0.indexOf("Neden yön iddiası yok") >= 0 && yv0.indexOf("Model doğru mu?") >= 0 && yv0.indexOf("Günlük tahmin henüz üretilmedi") >= 0 && yv0.indexOf("Canlı kayıt yeni başladı") >= 0 && yv0.indexOf("NaN") < 0 && yv0.indexOf("undefined") < 0);

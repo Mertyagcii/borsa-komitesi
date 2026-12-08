@@ -101,7 +101,16 @@ function composeShort(c) {
   if (b.bad.length) S.push(`⚠ Tutmayan/zayıf: ${b.bad.join("; ")}`);
   if (b.wait.length) S.push(`⏳ Sonuç bekleyen: ${b.wait.join("; ")}`);
   S.push(c.open.length ? `**🛠 Sistem:** ${c.open.length} açık sorun · ${c.open.slice(0, 2).map(s => { const x = s.text.length > 85 ? s.text.slice(0, 85).replace(/\s+\S*$/, "") + "…" : s.text; return x; }).join(" | ")}${c.closedNow.length ? ` · ✅ ${c.closedNow.length} kapandı` : ""}` : `**🛠 Sistem:** açık sorun yok${c.closedNow.length ? ` · ✅ ${c.closedNow.length} kapandı` : ""}`);
-  S.push("Ayrıntı: https://mertyagcii.github.io/borsa-komitesi/#plan (Tavan, Güvenli İfadeler, Tahmin Karnesi)");
+  /* ters giden senaryolar: ders.py (ders_defteri.json) otomatik neden analizi */
+  const dd = c.ders;
+  if (dd) {
+    const ln = [];
+    for (const t of (dd.tersler || []).slice(0, 2)) ln.push(`- ${t.label} (${t.gun} tahmini): ${t.yanilanSayi} güvenli iddia tutmadı: ${t.yanilan.slice(0, 4).map(y => `${y.n} %${fmt(y.p * 100)}${y.ret != null ? " → " + sp(y.ret, 0) : ""}`).join(", ")}`);
+    for (const o of (dd.ozet || []).slice(0, 3)) ln.push(`- ${o.text}${o.gun > 1 ? ` · ${o.gun} gündür` : ""}`);
+    S.push("**🔎 Ters giden senaryolar ve olası nedeni** (otomatik sapma analizi: iddia ↔ gerçek, dilim bazında)");
+    S.push(ln.length ? ln.join("\n") : "- Anlamlı sapma yok ya da henüz yeterli sonuçlanmış örnek yok (n ≥ 20 dilim aranır).");
+  }
+  S.push("Ayrıntı: https://mertyagcii.github.io/borsa-komitesi/#plan (Tavan, Güvenli İfadeler, Ders Defteri, Tahmin Karnesi)");
   return S.join("\n");
 }
 function scoreboard(src) {
@@ -233,7 +242,7 @@ function main() {
   const calAgg = (live, hit, lo) => { const xs = ((live && live.days) || []).filter(d => d.res && d.res.length).flatMap(d => d.res).filter(x => x[1] >= lo); return xs.length ? {n: xs.length, real: xs.filter(hit).length / xs.length, pred: xs.reduce((a, x) => a + x[1], 0) / xs.length} : null; };
   const lsT = P.liveSum.haftalik10, safeRows = yTod && yTod.rows ? yTod.rows.slice().sort((a, b) => b.pD - a.pD || b.pF - a.pF).filter(r => r.tl >= 30).slice(0, 4) : [];
   const shortText = composeShort({nxt, rg: P.regime, buys, sells, near, cm: P.cm, yMod, yTod, safe: safeRows, cands: cands.slice(0, 3), lock: cands[0] && band(cands[0].p) ? band(cands[0].p).lock : null, oc: oc.slice(0, 3), ob: oc[0] ? obandOf(oc[0].p) : null,
-    tavanLive: calAgg(tLive, x => x[2] > 0, 0.2), onsetLive: calAgg(oLive, x => x[2] > 0, 0.12), sb, open: open.map(([id, s]) => ({id, text: s.text})), closedNow,
+    tavanLive: calAgg(tLive, x => x[2] > 0, 0.2), onsetLive: calAgg(oLive, x => x[2] > 0, 0.12), sb, open: open.map(([id, s]) => ({id, text: s.text})), closedNow, ders: read("ders_defteri.json", null),
     listLine: [...P.haftalik.slice(0, 3).map(s => s.n), ...P.gunluk.slice(0, 2).map(s => s.n)].filter((v, i, a) => a.indexOf(v) === i).join(", ") + (lsT && lsT.n ? ` · canlı 10g: mutlak ${sp(lsT.abs, 1)}, oynaklıkla eşleşmiş kontrole göre ${sp(lsT.mat, 1)}` : "")});
   let text = args.includes("--long") ? L.join("\n") : shortText;
   if (text.length > 14000) text = text.slice(0, 13950) + "\n… (devamı sitede)";   // GitHub yorumu uzun olabilir; Telegram'da notify.js 3800'lük parçalara böler

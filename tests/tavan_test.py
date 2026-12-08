@@ -95,9 +95,10 @@ with tempfile.TemporaryDirectory() as td:
     names2 = {n: v for n, v in names.items()}
     write("2026-03-03", names2, {n: (10.0 if n == "S3" else 0.5) for n in names})
     D.run(str(site), root=root)
-    lv = json.loads((root / "tavan_live.json").read_text(encoding="utf-8"))
+    lv = json.loads((root / "tavan_live.json").read_text(encoding="utf-8")); lv0 = lv
     d0 = lv["days"][0]
-    res = {n: h for n, p, h in d0["res"]}
+    res = {r[0]: r[2] for r in d0["res"]}
+    chk("neden analizi için özellikli kayıt: sonraki-gün kaydı [ad,p,seri,ATR%,işlem,fiyat] + bağlam; sonuç [ad,p,tavan,getiri,seri,ATR,işlem]", len(lv0["days"][0]["p"][0]) == 6 and "ctx" in lv0["days"][0] and len(lv0["days"][0]["res"][0]) == 7 and lv0["days"][0]["res"][0][3] is not None and "mt" in lv0["days"][0]["ctx2"])
     chk("canlı karne: dünkü tahmin bugünkü gerçekle skorlandı (S3 tavan=1, diğerleri 0)", d0["next"] == "2026-03-03" and res["S3"] == 1 and res["S4"] == 0 and len(lv["days"]) == 2)
     t2 = json.loads((root / "tavan_today.json").read_text(encoding="utf-8"))
     chk("ikinci gün seri 2 ve dünkü olasılık raporlanır", t2["rows"][0]["n"] == "S3" and t2["rows"][0]["streak"] == 2 and t2["tavanToday"][0]["pPrev"] is not None)
@@ -140,7 +141,7 @@ D.onset_resolve(live_o, sdays, [{"name": "A", "close": 11.0}])
 chk("onset: 3 gün dolmadan sonuçlanmaz", "res" not in live_o["days"][0])
 sdays.append({"d": "d3", "t": ["A", "B"]})
 D.onset_resolve(live_o, sdays, [{"name": "A", "close": 11.0}, {"name": "B", "close": 24.0}])
-r_o = {n: (fd, r3) for n, p, fd, r3 in live_o["days"][0]["res"]}
+r_o = {r[0]: (r[2], r[3]) for r in live_o["days"][0]["res"]}
 chk("onset: ilk tavan günü ve 3g getiri (A: 3. gün tavan +10%, B: 2. gün tavan +20%, C: yok, kapanış verisi yok)", r_o["A"] == (3, 10.0) and r_o["B"] == (2, 20.0) and r_o["C"][0] == 0 and r_o["C"][1] is None)
 # günlük akış: onset modeli sonradan gelirse aynı gün yalnız onset çalışır; sonra idempotent
 ONS = {"dataTo": "x", "model": {"feats": O.FEATS, "mu": [0.0] * len(O.FEATS), "sd": [1.0] * len(O.FEATS), "b": [-3.0, 0.5] + [0.0] * (len(O.FEATS) - 1), "iso": [[0.0, 0.0], [1.0, 1.0]], "sinceCap": 60}}

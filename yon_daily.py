@@ -68,7 +68,7 @@ def resolve(live, stocks):
         if after < H:
             continue
         exact = after == H
-        res = [[n, a, d, f, round((cur[n] / px - 1) * 100, 2) if exact and n in cur and px else None] for n, a, d, f, px in e["p"]]
+        res = [[t[0], t[1], t[2], t[3], round((cur[t[0]] / t[4] - 1) * 100, 2) if exact and t[0] in cur and t[4] else None] + list(t[5:]) for t in e["p"]]   # eski: [ad,pA,pD,pF,px]; yeni: + [ATR%, işlem mn TL, sıra pA] (neden analizi için)
         rs = [r[4] for r in res if r[4] is not None]
         e["res"] = res; e["mk"] = round(sum(rs) / len(rs), 3) if rs else None; e["to"] = ds[ds.index(e["d"]) + H]
 
@@ -87,7 +87,7 @@ def run(site, root=HERE, now=None, force=False):
     if not rows:
         print("yon_daily: yeterli likit hisse yok, atlandı"); return 0
     resolve(live, stocks)
-    live["days"].append({"d": day, "p": [[r["n"], r["pA"], r["pD"], r["pF"], r["px"]] for r in rows]})
+    live["days"].append({"d": day, "p": [[r["n"], r["pA"], r["pD"], r["pF"], r["px"], r["atr"], r["tl"]] for r in rows]})
     live["days"] = live["days"][-KEEP:]
     rows.sort(key=lambda r: -r["pA"])
     out = {"asof": day, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(rows), "rows": rows, "modelDataTo": model.get("dataTo")}

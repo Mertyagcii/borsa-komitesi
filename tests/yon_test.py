@@ -87,9 +87,9 @@ chk("yon: canlı puanlama (sıra ve piyasa özellikleri dahil) eğitim hattıyla
 live_o = {"days": [{"d": f"d{i}", "p": [["A", 0.6, 0.9, 0.9, 10.0], ["B", 0.4, 0.8, 0.8, 20.0]]} for i in range(7)]}
 D.resolve(live_o, [{"name": "A", "close": 11.0}, {"name": "B", "close": 19.0}])
 chk("yon: 5 kayıt günü dolmayan günler sonuçlanmaz, dolan sonuçlanır (d0, d1; d2.. değil)", "res" in live_o["days"][0] and "res" in live_o["days"][1] and "res" not in live_o["days"][2])
-r0 = {n: v for n, a, dd, ff, v in live_o["days"][1]["res"]}
+r0 = {r[0]: r[4] for r in live_o["days"][1]["res"]}
 chk("yon: 5. gün getirisi ve evren ortalaması (d1 → tam 5 gün: A +10%, B −5%)", r0["A"] == 10.0 and r0["B"] == -5.0 and live_o["days"][1]["mk"] == 2.5)
-chk("yon: 5'ten fazla gün geçtiyse getiri None (yanlış ufuk uydurulmaz)", all(v is None for *_, v in live_o["days"][0]["res"]))
+chk("yon: 5'ten fazla gün geçtiyse getiri None (yanlış ufuk uydurulmaz)", all(r[4] is None for r in live_o["days"][0]["res"]))
 
 # günlük akış: seans içi kapı + idempotentlik
 with tempfile.TemporaryDirectory() as td:

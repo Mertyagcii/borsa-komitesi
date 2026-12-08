@@ -1611,8 +1611,8 @@ document.addEventListener("change", e => {
 document.addEventListener("click", e => { if (view === "kalite" && e.target.closest("[data-qdreset]")) { qdP = {minQual: 55, p1m: -8, dd52: -25}; store.set("qdP", qdP); renderQualityDip(); } });
 
 /* ---------- Planlar & Listeler: günlük / haftalık / aylık / yıllık alış adayları + her hisse için ufka göre beklenti ve senaryolar ---------- */
-const PLAN_TABS = [["haftalik", "Haftalık", 5], ["gunluk", "Günlük", 1], ["aylik", "Aylık", 21], ["yillik", "Yıllık", 252], ["tavan", "🚀 Tavan", 1], ["guvenli", "🎯 Güvenli İfadeler", 5]];
-let planTab = store.get("planTab", "haftalik"), VALEVAL = null, TAVT = null, TAVM = null, TAVL = null, ONSM = null, ONST = null, ONSL = null, YONM = null, YONT = null, YONL = null;
+const PLAN_TABS = [["haftalik", "Haftalık", 5], ["gunluk", "Günlük", 1], ["aylik", "Aylık", 21], ["yillik", "Yıllık", 252], ["tavan", "🚀 Tavan", 1], ["guvenli", "🎯 Güvenli İfadeler", 5], ["ders", "🧭 Ders Defteri", 5]];
+let planTab = store.get("planTab", "haftalik"), VALEVAL = null, TAVT = null, TAVM = null, TAVL = null, ONSM = null, ONST = null, ONSL = null, YONM = null, YONT = null, YONL = null, DERS = null;
 const ONS_EV = {bedelsiz: "bedelsiz", ihale: "ihale/sözleşme", ozel_durum: "özel durum açıklaması", devre_kesici: "devre kesici", pay_ihrac: "pay ihracı", temettu: "temettü", geri_alim: "geri alım", bilanco: "bilanço", dava: "dava/ceza", pay_satis: "pay satışı", bedelli: "bedelli artırım", tedbir: "tedbir/işlem yasağı"};
 const onsBand = p => { const B = (ONSM && ONSM.bands) || []; return B.find(b => p >= b.lo && p < b.hi) || B[B.length - 1] || null; };
 /* ---- Tavan adayları (tavan_model.py haftalık eğitim, tavan_daily.py günlük puanlama; kural: kapanışta bilinenlerle "bir sonraki seansta tavan" olasılığı) ---- */
@@ -1723,6 +1723,21 @@ function planYonHtml() {
     <h3 style="margin:14px 0 4px">Piyasayı yenme olasılığına göre onluk dilimler <span class="mute" style="font-weight:400">(5g, ertesi açılıştan alım, maliyet %0,5 düşülmüş)</span></h3><div class="tw" style="max-height:none"><table><thead><tr><th style="text-align:left">Dilim</th><th>Gözlem</th><th>Piyasayı yendi</th><th>Piyasaya göre</th><th>Mutlak (maliyet sonrası)</th></tr></thead><tbody>${dec}</tbody></table></div>${live}
     <p class="note"><b>Sınırlar:</b> yalnız likit hisseler (günlük ≥ 20 mn TL); tek rejim ağırlıklı veri; olasılıklar rejim değişirse bozulur (canlı karne bunu izler); haber/KAP ve emir verisi yok. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</p>`;
 }
+/* ---- Ders defteri (ders.py): canlı sonuçlanan tahminlerde iddia ↔ gerçek sapması, dilim bazında; en güvenle yanılanlar; tekrar eden bulgular ---- */
+function planDersHtml() {
+  if (!DERS) return `<p class="mute">Ders defteri henüz üretilmedi (ders_defteri.json): ilk sonuçlanan canlı tahminlerden sonra oluşur.</p>`;
+  const F = DERS.families || {}, ids = Object.keys(F), pc1 = v => v == null ? "–" : "%" + fmt(v * 100, 0);
+  const gen = ids.filter(k => k !== "komite5").map(k => { const g = F[k].genel; return `<tr><td style="text-align:left">${esc(F[k].label)}</td><td>${g.n}</td><td>${pc1(g.pred)}</td><td><b class="${g.z <= -2 ? "down" : g.z >= 2 ? "up" : ""}">${pc1(g.real)}</b></td><td class="${Math.abs(g.z) >= 2 ? (g.z < 0 ? "down" : "up") : "mute"}">${g.z > 0 ? "+" : ""}${fmt(g.z, 1)}</td><td>${Math.abs(g.z) < 2 ? "tutarlı" : g.z < 0 ? "fazla iddialı" : "fazla çekingen"}</td></tr>`; }).join("");
+  const flags = (DERS.ozet || []).map(o => `<li>${esc(o.text)} <span class="mute">· ${o.gun} gündür görülüyor (ilk: ${esc(o.ilk)})</span></li>`).join("");
+  const ters = (DERS.tersler || []).map(t => `<tr><td style="text-align:left">${esc(t.label)}</td><td>${esc(t.gun)}</td><td>${t.yanilanSayi}</td><td style="text-align:left;white-space:normal;font-size:12.5px">${t.yanilan.map(y => `<span class="pill" data-x="${esc(y.n)}">${esc(y.n)} ${pc1(y.p)}${y.ret != null ? " → " + (y.ret > 0 ? "+" : "") + fmt(y.ret, 1) + "%" : ""}</span>`).join(" ")}</td></tr>`).join("");
+  const slices = ids.map(k => { const f = F[k]; if (k === "komite5") return `<h4 style="margin:12px 0 4px">${esc(f.label)}</h4><div class="tw" style="max-height:none"><table><thead><tr><th style="text-align:left">Dilim</th><th>Gözlem</th><th>Piyasaya göre</th><th>Mutlak</th><th>Yenme</th><th>t</th></tr></thead><tbody>${(f.dilimler || []).map(s => `<tr><td style="text-align:left">${esc(s.kind)}: ${esc(s.s)}</td><td>${s.n}</td><td class="${s.ex > 0 ? "up" : "down"}">${s.ex > 0 ? "+" : ""}${fmt(s.ex, 2)}</td><td class="${s.abs > 0 ? "up" : "down"}">${fmt(s.abs, 2)}%</td><td>${pc1(s.yen)}</td><td class="${Math.abs(s.t) >= 2 ? "warn" : "mute"}">${fmt(s.t, 1)}</td></tr>`).join("")}</tbody></table></div>`;
+    return `<h4 style="margin:12px 0 4px">${esc(f.label)}</h4><div class="tw" style="max-height:none"><table><thead><tr><th style="text-align:left">Dilim</th><th>Gözlem</th><th>İddia</th><th>Gerçek</th><th>z</th></tr></thead><tbody>${(f.dilimler || []).map(s => `<tr><td style="text-align:left">${esc(s.kind)}: ${esc(s.s)}</td><td>${s.n}</td><td>${pc1(s.pred)}</td><td><b>${pc1(s.real)}</b></td><td class="${Math.abs(s.z) >= 2 && s.n >= 20 ? (s.z < 0 ? "down" : "up") : "mute"}">${s.z > 0 ? "+" : ""}${fmt(s.z, 1)}</td></tr>`).join("")}</tbody></table></div>`; }).join("");
+  return `<div class="card" style="background:var(--panel2);margin:8px 0"><b>Bu sayfa neyi yapar?</b><p class="note" style="margin:6px 0 0">Tahmin ters gittiğinde "neden?" sorusunu her kapanıştan sonra otomatik sorar: sonuçlanan canlı tahminlerde iddia edilen olasılığı gerçekleşenle karşılaştırır, sonra hisseleri <b>özelliğe göre gruplayıp</b> (olasılık bandı, tavan serisi, oynaklık, işlem hacmi, o günkü piyasa tavan sayısı) sapmanın <b>nerede yoğunlaştığını</b> ölçer. Bir dilimde n ≥ 20 ve |z| ≥ 2 ise bulgu yazılır; aynı bulgu günlerce tekrarlıyorsa düzeltme adayıdır (örn. eğitim aralığı dışındaki oynak/illikit hisselerde olasılığın şişmesi bu yolla bulundu ve kırpma + evren sınırı ile düzeltildi). Bu bir <b>neden-sonuç kanıtı değil</b>, sapmanın konumunun ölçümüdür; eğitim kodunu kendiliğinden değiştirmez.</p></div>
+    <h3 style="margin:14px 0 4px">Genel kalibrasyon <span class="mute" style="font-weight:400">(${esc(DERS.asof)})</span></h3><div class="tw" style="max-height:none"><table><thead><tr><th style="text-align:left">Tahmin ailesi</th><th>Gözlem</th><th>İddia</th><th>Gerçek</th><th>z</th><th>Durum</th></tr></thead><tbody>${gen || '<tr><td colspan="6" class="mute">Sonuçlanmış canlı tahmin yok</td></tr>'}</tbody></table></div>
+    <h3 style="margin:14px 0 4px">Öne çıkan bulgular (tekrar sayısına göre)</h3>${flags ? `<ul class="note">${flags}</ul>` : '<p class="note">Anlamlı sapma yok ya da henüz yeterli örnek yok.</p>'}
+    <h3 style="margin:14px 0 4px">Son sonuçlanan günün en güvenle yanılan tahminleri</h3>${ters ? `<div class="tw" style="max-height:none"><table><thead><tr><th style="text-align:left">Aile</th><th>Tahmin günü</th><th>Yanlış</th><th style="text-align:left">Hisse, iddia → ne oldu</th></tr></thead><tbody>${ters}</tbody></table></div>` : '<p class="note">Yok.</p>'}
+    <h3 style="margin:14px 0 4px">Dilim dökümü</h3>${slices}`;
+}
 const planMemo = {};
 function planScan(id) { // aynı veri sürümünde bir kez hesaplanır (komite vetosu pahalı)
   const key = id + "|" + (DATA && DATA.ts) + "|" + UNIVERSE.length; if (planMemo[key]) return planMemo[key];
@@ -1764,8 +1779,9 @@ function renderPlan() {
   const el = $("planView"); if (!el) return;
   if (!UNIVERSE.length) { el.innerHTML = "<h2>Planlar &amp; Listeler</h2><p class='mute'>Veri bekleniyor…</p>"; return; }
   if ((!FORECAST || !SLOG || !MTFS) && !renderPlan.tried) { renderPlan.tried = true; loadAux().then(() => { if (view === "plan") renderPlan(); }); }
-  const tab = PLAN_TABS.find(t => t[0] === planTab) || PLAN_TABS[0], id = tab[0], hz = tab[2], L = id === "tavan" ? (TAVT && TAVT.rows ? TAVT.rows.filter(r => r.p >= 0.05) : []) : id === "guvenli" ? [] : planScan(id);
+  const tab = PLAN_TABS.find(t => t[0] === planTab) || PLAN_TABS[0], id = tab[0], hz = tab[2], L = id === "tavan" ? (TAVT && TAVT.rows ? TAVT.rows.filter(r => r.p >= 0.05) : []) : id === "guvenli" || id === "ders" ? [] : planScan(id);
   const tabs = `<div class="tabs">${PLAN_TABS.map(([k, n]) => `<button class="tab ${id === k ? "on" : ""}" data-plantab="${k}">${n}${planTab === k ? ` · ${L.length}` : ""}</button>`).join("")}</div>`;
+  if (id === "ders") { el.innerHTML = `<h2>Planlar &amp; Listeler <span class="sub">ders defteri: ters giden tahminlerin otomatik neden analizi</span></h2>${tabs}${planDersHtml()}`; return; }
   if (id === "guvenli") { el.innerHTML = `<h2>Planlar &amp; Listeler <span class="sub">yüksek olasılıklı ifadeler: 5 işlem günü sonunda kayıp ve aralık (yön iddiası yok)</span></h2>${tabs}${planYonHtml()}`; return; }
   if (id === "tavan") { el.innerHTML = `<h2>Planlar &amp; Listeler <span class="sub">tavan serisi başlayabilecekler (3 gün) ve süren seriler (yarın): olasılık, senaryo, canlı karne</span></h2>${tabs}<p class="note">Tavan günlük %10 fiyat sınırında kapanış demektir. Bu sekme "tavan olur" iddiası değil, geçmiş davranıştan ölçülmüş <b>olasılık</b> verir; riskli bir alandır: tavanda alınamaz, açılış kilitli olabilir, taban riski vardır. Alış emri açılıştan önce verilirse kilit açılışta tavanda başlayan hissede emir dolmaz.</p>${planTavanHtml()}`; return; }
   const intro = {haftalik: "Ana liste. Haftalık skoru yüksek, trendi yukarı, stop mesafesi makul ve komite vetosu olmayan hisseler. Tutma süresi 2-4 hafta; her gün sıralama değişebilir.",
@@ -4663,6 +4679,7 @@ async function loadAux() {
   late.push(hj("tavan_model.json").then(m => { if (m && m.model) TAVM = m; }));
   late.push(hj("tavan_today.json").then(m => { if (m && m.rows) TAVT = m; }));
   late.push(hj("tavan_live.json").then(m => { if (m && m.days) TAVL = m; }));
+  late.push(hj("ders_defteri.json").then(m => { if (m && m.families) DERS = m; }));
   late.push(hj("yon_model.json").then(m => { if (m && m.models) YONM = m; }));
   late.push(hj("yon_today.json").then(m => { if (m && m.rows) YONT = m; }));
   late.push(hj("yon_live.json").then(m => { if (m && m.days) YONL = m; }));
