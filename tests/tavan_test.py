@@ -177,6 +177,19 @@ with tempfile.TemporaryDirectory() as td:
     o2 = json.loads((root / "tavan_onset_today.json").read_text(encoding="utf-8"))
     chk("onset: KAP olayı satıra işlenir (S5 bedelsiz)", next(r for r in o2["rows"] if r["n"] == "S5").get("ev") == ["bedelsiz"])
 
+# --- aşırı değer ekstrapolasyonu: eğitim aralığına kırpma ve eğitim evreni (≥ minTl) sınırı (canlıda olasılıkları şişiren hata: ATR %43 / 2 mn TL hisseler) ---
+LO = [-9.0] * len(O.FEATS); HI = [9.0] * len(O.FEATS)
+fi = {k: i for i, k in enumerate(O.FEATS)}; LO[fi["atrp"]] = 0.5; HI[fi["atrp"]] = 2.4         # log ATR% 2,4 ≈ %11 (eğitim p99,5)
+ONSC = {"dataTo": "x", "model": {"feats": O.FEATS, "mu": [0.0] * len(O.FEATS), "sd": [1.0] * len(O.FEATS), "b": [-3.0, 1.0] + [0.0] * (len(O.FEATS) - 1), "iso": [[0.0, 0.0], [1.0, 1.0]], "sinceCap": 60, "lo": LO, "hi": HI, "minTl": 5e6}}
+def cs(name, close, atr, av30):
+    s = stock(name, close, 0.5, vol=av30, av30=av30); s.update({"atr": atr, "h1m": close * 1.1, "sma20": close * 0.98, "sma50": close * 0.95, "p1m": 3.0}); return s
+stk = [cs("NORM", 20.0, 20.0 * 0.04, 1e6), cs("ASIRI", 20.0, 20.0 * 0.45, 1e6), cs("ILLIKIT", 20.0, 20.0 * 0.05, 1e5)]
+hist_ = {"stocks": {}}
+rows_c = {r["n"]: r for r in D.onset_score(stk, [{"d": "d", "t": []}] * 10, hist_, ONSC, 0)}
+rows_nc = {r["n"]: r for r in D.onset_score(stk, [{"d": "d", "t": []}] * 10, hist_, {**ONSC, "model": {k: v for k, v in ONSC["model"].items() if k not in ("lo", "hi", "minTl")}}, 0)}
+chk("kırpma: ATR %45'lik hissenin olasılığı eğitim aralığı sınırındakiyle aynı (şişmez)", abs(rows_c["ASIRI"]["praw"] - 1 / (1 + np.exp(3.0 - 1.0 * 2.4))) < 1e-3 and rows_nc["ASIRI"]["praw"] > rows_c["ASIRI"]["praw"] + 0.05)
+chk("evren sınırı: ortalama işlem < 5 mn TL olan hisse puanlanmaz (eğitim evreni dışı)", "ILLIKIT" not in rows_c and "ILLIKIT" in rows_nc and "NORM" in rows_c)
+
 # --- depodaki gerçek model dosyası (varsa) şema ve makullük ---
 op = ROOT / "tavan_onset.json"
 if op.exists():

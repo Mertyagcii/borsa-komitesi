@@ -18,6 +18,8 @@ OUT = HERE / "tavan_onset.json"
 TR = timezone(timedelta(hours=3))
 H = 3                       # ufuk (işlem günü)
 QUIET = 5                   # "başlamamış": son 5 günde tavan yok
+CLIP_Q = 0.005              # özellikler eğitim dağılımının %0,5-%99,5 aralığına kırpılır (canlı puanlama da aynı sınırlarla): doğrusal model aşırı değerlerde olasılığı şişirmesin
+MIN_TL = 5e6                # eğitim evreni (geniş önbellek) günlük ort. ≥ 5 mn TL; canlı puanlama da aynı evrenle sınırlı
 FEATS = ["atrp", "cnt20", "cnt60", "since", "big10", "ret1", "ret5", "ret20", "dist52", "dist20", "sma20", "sma50", "lprice", "ltl", "rv1", "mkt_tav_l", "mkt_ret"]
 LABEL = {"atrp": "oynaklık (ATR%)", "cnt20": "son 20g tavan sayısı", "cnt60": "son 60g tavan sayısı", "since": "son tavandan beri geçen süre", "big10": "son 10g'de %5+ yükseliş günü",
          "ret1": "bugünkü getiri", "ret5": "5g getiri", "ret20": "1 ay getiri", "dist52": "52h zirveye uzaklık", "dist20": "1 ay zirvesine uzaklık", "sma20": "SMA20'ye uzaklık",
@@ -76,9 +78,11 @@ def walk_forward(L, feats, block=40, min_train=250, l2=5.0):
         te = L[(L.date >= dates[i]) & (L.date < (dates[i + block] if i + block < len(dates) else pd.Timestamp("2100-01-01")))]
         if len(tr) < 5000 or tr.y.sum() < 50 or te.empty:
             continue
-        mu, sd = tr[feats].mean().to_numpy(), tr[feats].std().replace(0, 1).to_numpy()
-        b = T.fit_logit((tr[feats].to_numpy() - mu) / sd, tr.y.to_numpy(), l2=l2)
-        te = te.copy(); te["raw"] = T.predict(b, (te[feats].to_numpy() - mu) / sd); out.append(te)
+        lo, hi = tr[feats].quantile(CLIP_Q).to_numpy(), tr[feats].quantile(1 - CLIP_Q).to_numpy()
+        Xtr, Xte = np.clip(tr[feats].to_numpy(), lo, hi), np.clip(te[feats].to_numpy(), lo, hi)
+        mu, sd = Xtr.mean(axis=0), np.where(Xtr.std(axis=0) == 0, 1, Xtr.std(axis=0))
+        b = T.fit_logit((Xtr - mu) / sd, tr.y.to_numpy(), l2=l2)
+        te = te.copy(); te["raw"] = T.predict(b, (Xte - mu) / sd); out.append(te)
     return pd.concat(out) if out else None
 
 
@@ -119,13 +123,15 @@ def main(argv=None):
              "daily5hit": r2(d5.y.mean()), "n5": int(len(d5))}
     O["yr"] = O.date.astype(str).str[:4]
     byyr = {y: r2(T.auc(g.y, g.raw)) for y, g in O.groupby("yr") if g.y.sum() >= 30}
-    mu, sd = L[FEATS].mean().to_numpy(), L[FEATS].std().replace(0, 1).to_numpy()
-    b = T.fit_logit((L[FEATS].to_numpy() - mu) / sd, L.y.to_numpy(), l2=5.0)
+    clo, chi = L[FEATS].quantile(CLIP_Q).to_numpy(), L[FEATS].quantile(1 - CLIP_Q).to_numpy()
+    XL = np.clip(L[FEATS].to_numpy(), clo, chi)
+    mu, sd = XL.mean(axis=0), np.where(XL.std(axis=0) == 0, 1, XL.std(axis=0))
+    b = T.fit_logit((XL - mu) / sd, L.y.to_numpy(), l2=5.0)
     coef = sorted([{"f": f, "label": LABEL[f], "beta": round(float(b[i + 1]), 3)} for i, f in enumerate(FEATS)], key=lambda x: -abs(x["beta"]))
     rep = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "dataTo": str(A.date.max())[:10], "source": src, "stocks": int(A.name.nunique()), "days": int(A.date.nunique()),
            "horizon": H, "quiet": QUIET, "universe": int(len(L)), "events": int(L.y.sum()), "baseRate": round(float(L.y.mean()), 4), "wf": m,
            "top1pct": {"n": int(len(top)), "hit": r2(top.y.mean()), "lift": r2(top.y.mean() / base)}, "trade": trade, "bands": bands, "coef": coef, "labels": LABEL, "aucByYear": byyr,
-           "model": {"feats": FEATS, "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd], "b": [round(float(x), 6) for x in b], "iso": iso, "sinceCap": SINCE_CAP},
+           "model": {"feats": FEATS, "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd], "b": [round(float(x), 6) for x in b], "iso": iso, "sinceCap": SINCE_CAP, "lo": [round(float(x), 6) for x in clo], "hi": [round(float(x), 6) for x in chi], "minTl": MIN_TL},
            "note": f"Evren: son {QUIET} işlem gününde tavan kapatmamış hisseler. Olasılık = önümüzdeki {H} işlem gününde en az bir tavan (günlük getiri >= %9,5 ve kapanış günün zirvesinde). İleri doğrulamalı lojistik model + izotonik kalibrasyon. 'tr' = ertesi açılıştan {H}. gün kapanışına ortalama getiri (açılışta tavan kilitli olanlar hariç, maliyet hariç). Eğitim amaçlıdır; getiri vaadi değildir."}
     OUT.write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(json.dumps({k: rep[k] for k in ("dataTo", "stocks", "days", "universe", "events", "baseRate", "wf", "top1pct", "trade", "aucByYear")}, ensure_ascii=False))

@@ -84,7 +84,7 @@ function composeShort(c) {
   const S = [], pc0 = v => v == null ? "–" : "%" + fmt(v * 100);
   S.push(`📅 **Yarının planı: ${c.nxt.name} ${c.nxt.tr}** · piyasa: ${c.rg.label || "?"}${c.rg.last ? ` (BIST 100 ${fmt(c.rg.last)})` : ""}${c.rg.trend === "bear" ? " · pozisyon küçük, stop hazır" : ""}`);
   const ord = c.buys.map(o => `AL ${o.n} ≈ ${fmt(o.amount)} TL${o.stop ? ` (stop ${fmt(o.stop, 2)})` : ""}${c.cm && c.cm[o.n] && c.cm[o.n].s <= -1 ? " ⚠ komite karşı" : ""}`).concat(c.sells.map(o => `SAT ${o.n}`));
-  S.push(`**Açılış emirleri:** ${ord.length ? ord.join(" · ") : "yok"}${c.near.length ? ` · stopa yakın: ${c.near.map(x => `${x.n} %${fmt(x.d, 1)}`).join(", ")}` : ""}`);
+  S.push(`**Açılış emirleri** (sanal Zaman Modeli portföyü; öneri değil, kanıt zayıf): ${ord.length ? ord.join(" · ") : "yok"}${c.near.length ? ` · stopa yakın: ${c.near.map(x => `${x.n} %${fmt(x.d, 1)}`).join(", ")}` : ""}`);
   if (c.yMod && c.yTod) {
     const d85 = ((c.yMod.claims || {}).D || []).find(x => x.thr === 0.85), f80 = ((c.yMod.claims || {}).F || []).find(x => x.thr === 0.80);
     S.push(`**Kanıtlı ifadeler** (5 işlem günü; yön değil, kayıp/aralık) · geçmiş isabet: düşmez %${fmt(d85 ? d85.real * 100 : null)}, ±%8 içinde %${fmt(f80 ? f80.real * 100 : null)}`);

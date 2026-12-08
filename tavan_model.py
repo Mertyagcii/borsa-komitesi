@@ -15,6 +15,8 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).parent
+CLIP_Q = 0.005               # özellikler eğitim dağılımının %0,5-%99,5 aralığına kırpılır (canlı puanlamada da aynı sınırlar)
+MIN_TL = 5e6                 # eğitim evreni (geniş önbellek) günlük ort. ≥ 5 mn TL; canlı puanlama da aynı evrenle sınırlı
 OUT = HERE / "tavan_model.json"
 TR = timezone(timedelta(hours=3))
 FEATS = ["streak", "ret1", "rvol", "pos", "dist52", "lprice", "ltl", "cnt20", "cnt60", "ret5", "atrp", "ipo"]
@@ -128,9 +130,11 @@ def walk_forward(A, feats, block=40, min_train=250):
         te = L[(L.date >= dates[i]) & (L.date < (dates[i + block] if i + block < len(dates) else pd.Timestamp("2100-01-01")))]
         if len(tr) < 5000 or tr.y.sum() < 50 or te.empty:
             continue
-        mu, sd = tr[feats].mean().to_numpy(), tr[feats].std().replace(0, 1).to_numpy()
-        b = fit_logit(((tr[feats].to_numpy() - mu) / sd), tr.y.to_numpy())
-        te = te.copy(); te["p"] = predict(b, (te[feats].to_numpy() - mu) / sd)
+        lo, hi = tr[feats].quantile(CLIP_Q).to_numpy(), tr[feats].quantile(1 - CLIP_Q).to_numpy()   # eğitim aralığına kırp: canlıda aşırı oynak/illikit hisselerde doğrusal ekstrapolasyon olasılığı şişirmesin
+        Xtr, Xte = np.clip(tr[feats].to_numpy(), lo, hi), np.clip(te[feats].to_numpy(), lo, hi)
+        mu, sd = Xtr.mean(axis=0), np.where(Xtr.std(axis=0) == 0, 1, Xtr.std(axis=0))
+        b = fit_logit((Xtr - mu) / sd, tr.y.to_numpy())
+        te = te.copy(); te["p"] = predict(b, (Xte - mu) / sd)
         oos.append(te)
     return pd.concat(oos) if oos else None
 
@@ -206,15 +210,17 @@ def main(argv=None):
     topx = {"n": int(len(top)), "hit": round(float(top.y.mean()), 4), "lift": round(float(top.y.mean() / m["base"]), 2)}
     # nihai model (tüm etiketli veri)
     L = A[A.ok & A[FEATS].notna().all(axis=1) & A.y.notna()]
-    mu, sd = L[FEATS].mean().to_numpy(), L[FEATS].std().replace(0, 1).to_numpy()
-    b = fit_logit(((L[FEATS].to_numpy() - mu) / sd), L.y.to_numpy())
+    clo, chi = L[FEATS].quantile(CLIP_Q).to_numpy(), L[FEATS].quantile(1 - CLIP_Q).to_numpy()
+    XL = np.clip(L[FEATS].to_numpy(), clo, chi)
+    mu, sd = XL.mean(axis=0), np.where(XL.std(axis=0) == 0, 1, XL.std(axis=0))
+    b = fit_logit((XL - mu) / sd, L.y.to_numpy())
     coef = sorted([{"f": f, "label": LABEL[f], "beta": round(float(b[i + 1]), 3)} for i, f in enumerate(FEATS)], key=lambda x: -abs(x["beta"]))
     # zaman içi kararlılık: yıl bazında AUC
     O["yr"] = O.date.astype(str).str[:4]
     byyr = {y: round(auc(g.y, g.raw), 3) for y, g in O.groupby("yr") if g.y.sum() >= 30}
     rep = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "dataTo": str(A.date.max())[:10], "source": src, "stocks": int(A.name.nunique()), "days": int(A.date.nunique()),
            "events": int(A.y.sum()), "baseRate": round(float(L.y.mean()), 4), "wf": m, "simple": simple, "top1pct": topx, "bands": bands, "coef": coef, "labels": LABEL, "aucByYear": byyr,
-           "model": {"feats": FEATS, "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd], "b": [round(float(x), 6) for x in b], "iso": iso},
+           "model": {"feats": FEATS, "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd], "b": [round(float(x), 6) for x in b], "iso": iso, "lo": [round(float(x), 6) for x in clo], "hi": [round(float(x), 6) for x in chi], "minTl": MIN_TL},
            "note": "Olasılıklar ileri doğrulamalı (her blokta yalnız geçmişle eğitilen) lojistik modelden gelir ve örneklem dışı sonuçlara göre kalibre edilir; tavan = günlük getiri >= %9,5 ve kapanış günün zirvesinde. Alınabilirlik: tavan kapanışında hisse alınamaz; ertesi açılışta kilit varsa yine alınamaz. Eğitim amaçlıdır."}
     OUT.write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(json.dumps({k: rep[k] for k in ("dataTo", "stocks", "days", "events", "baseRate", "wf", "simple", "top1pct", "aucByYear")}, ensure_ascii=False))

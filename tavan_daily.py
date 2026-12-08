@@ -78,10 +78,15 @@ def interp(pts, x):
 def score(stocks, days, model, now_ts):
     M = model["model"]; F, mu, sd, b, iso = M["feats"], M["mu"], M["sd"], M["b"], M["iso"]
     rows = []
+    lo, hi, min_tl = M.get("lo"), M.get("hi"), M.get("minTl", 0)
     for s in stocks:
+        if (s.get("close") or 0) * (s.get("av30") or 0) < min_tl:     # eğitim evreninin (≥ 5 mn TL) dışındaki hisselerde model ekstrapolasyon yapardı
+            continue
         f = features(s, days, now_ts)
         if not f:
             continue
+        if lo and hi:
+            f = {**f, **{k: min(max(f[k], lo[i]), hi[i]) for i, k in enumerate(F)}}    # eğitim aralığına kırp (tavan_model.py CLIP_Q)
         z = [(f[k] - mu[i]) / (sd[i] or 1) for i, k in enumerate(F)]
         lin = b[0] + sum(bi * zi for bi, zi in zip(b[1:], z))
         praw = 1 / (1 + math.exp(-max(-30, min(30, lin))))
@@ -122,10 +127,15 @@ def onset_score(stocks, days, hist, model, mkt_tav):
     mret = max(-11.0, min(11.0, chg[len(chg) // 2])) if chg else 0.0
     hs = (hist or {}).get("stocks", {})
     rows = []
+    lo, hi, min_tl = M.get("lo"), M.get("hi"), M.get("minTl", 0)
     for s in stocks:
+        if (s.get("close") or 0) * (s.get("av30") or 0) < min_tl:     # eğitim evreninin (≥ 5 mn TL) dışında model ekstrapolasyon yapardı (canlıda en şişirilmiş olasılıklar buradan geliyordu)
+            continue
         f = onset_features(s, days, hs.get(s["name"]), mkt_tav, mret, M.get("sinceCap", 60))
         if not f or not f["quiet"]:
             continue
+        if lo and hi:
+            f = {**f, **{k: min(max(f[k], lo[i]), hi[i]) for i, k in enumerate(F)}}    # eğitim aralığına kırp (tavan_onset.py CLIP_Q)
         z = [(f[k] - mu[i]) / (sd[i] or 1) for i, k in enumerate(F)]
         lin = b[0] + sum(bi * zi for bi, zi in zip(b[1:], z))
         praw = 1 / (1 + math.exp(-max(-30, min(30, lin))))
