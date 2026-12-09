@@ -1,5 +1,5 @@
 /* yarin_plani.js: olasılık konisinden eşik olasılıkları (coneProb) ve satır biçimi. run_tests.py çağırır. */
-const {coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief} = require("../yarin_plani.js");
+const {priceScenario, coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief} = require("../yarin_plani.js");
 const errs = [];
 const f = [-5.7, -2.7, 0.3, 3.6, 7.5, 0.028, 0.053, 0.521];   // THYAO haftalık: q10,q25,q50,q75,q90 (%), P(>%10 kayıp), P(>%10 kazanç), P(yukarı)
 const c = coneProb(f);
@@ -49,5 +49,12 @@ if (!/Anlamlı sapma yok/.test(shn)) errs.push("ders boşken 'anlamlı sapma yok
 const line = probLine(f, 5), none = probLine(null, 5);
 if (!/↑ %52 \/ ↓ %48/.test(line) || !/ortak yön oranı/.test(line) || !/≥\+%5: %\d+/.test(line) || /NaN/.test(line)) errs.push("olasılık satırı biçimi hatalı: " + line);
 if (!/olasılık konisi yok/.test(none)) errs.push("konisi olmayan hissede açıklama yazılmalı");
+{ // emir için olasılıklı fiyat senaryosu: fiyatlar koniden türer, ≈yazı-tura yön için uyarı yazılır, eksik veri satır üretmez
+  const cone = coneProb(f), ps = priceScenario({n: "AAA", stop: 95}, cone, 100), expLo = (100 * (1 + f[0] / 100)).toFixed(2).replace(".", ","), expHi = (100 * (1 + f[4] / 100)).toFixed(2).replace(".", ",");
+  if (!ps || !ps.includes("AAA 5 işlem günü") || !/↑ %52 \/ ↓ %48/.test(ps) || !/yön avantajı kanıtsız/.test(ps) || !ps.includes(expLo + "–" + expHi + " TL") || !/stop 95,00 \(−%5,0\)/.test(ps) || /NaN|undefined/.test(ps)) errs.push("fiyat senaryosu hatalı: " + ps);
+  const strong = priceScenario({n: "BBB"}, {...cone, up: 0.7, down: 0.3}, 50);
+  if (/yön avantajı kanıtsız/.test(strong) || !/↑ %70/.test(strong)) errs.push("güçlü yön olasılığında 'kanıtsız' uyarısı yazılmamalı: " + strong);
+  if (priceScenario({n: "CCC"}, null, 100) !== null || priceScenario({n: "CCC"}, cone, null) !== null) errs.push("koni ya da fiyat yoksa satır üretilmemeli");
+}
 console.log(JSON.stringify({errs}));
 process.exit(errs.length ? 1 : 0);

@@ -80,11 +80,20 @@ function sbBrief(sb) {
   }
   return {good, bad, wait};
 }
+/* Emir için olasılıklı fiyat senaryosu (5 işlem günü): yükseliş olasılığı, medyan ve %80 aralık FİYAT olarak, eşik olasılıkları, stop mesafesi.
+   Yön olasılığı tüm hisselerde ortak yön oranından geldiği için 45-55 bandında "yön avantajı kanıtsız" yazılır: kullanıcı sayıyı fikir sanmasın. */
+function priceScenario(o, cone, px) {
+  if (!cone || !px) return null;
+  const P = x => fmt(px * (1 + x / 100), 2), up = Math.round(cone.up * 100), weak = up >= 45 && up <= 55;
+  const stop = o.stop ? ` · stop ${fmt(o.stop, 2)} (${sp((o.stop / px - 1) * 100, 1)})` : "";
+  return `  ↳ ${o.n} 5 işlem günü: ↑ %${up} / ↓ %${100 - up}${weak ? " (yön avantajı kanıtsız, yazı-tura düzeyi)" : ""} · medyan ${P(cone.med)} TL · %80 aralık ${P(cone.lo)}–${P(cone.hi)} TL (${sp(cone.lo, 1)} … ${sp(cone.hi, 1)}) · ≥+%5: %${fmt(cone.gt5 * 100)} · ≤−%5: %${fmt(cone.lt5 * 100)}${stop}`;
+}
 function composeShort(c) {
   const S = [], pc0 = v => v == null ? "–" : "%" + fmt(v * 100);
   S.push(`📅 **Yarının planı: ${c.nxt.name} ${c.nxt.tr}** · piyasa: ${c.rg.label || "?"}${c.rg.last ? ` (BIST 100 ${fmt(c.rg.last)})` : ""}${c.rg.trend === "bear" ? " · pozisyon küçük, stop hazır" : ""}`);
   const ord = c.buys.map(o => `AL ${o.n} ≈ ${fmt(o.amount)} TL${o.stop ? ` (stop ${fmt(o.stop, 2)})` : ""}${c.cm && c.cm[o.n] && c.cm[o.n].s <= -1 ? " ⚠ komite karşı" : ""}`).concat(c.sells.map(o => `SAT ${o.n}`));
   S.push(`**Açılış emirleri** (sanal Zaman Modeli portföyü; öneri değil, kanıt zayıf): ${ord.length ? ord.join(" · ") : "yok"}${c.near.length ? ` · stopa yakın: ${c.near.map(x => `${x.n} %${fmt(x.d, 1)}`).join(", ")}` : ""}`);
+  (c.buys || []).forEach(o => { const l = priceScenario(o, c.cone && c.cone[o.n], c.px && c.px[o.n]); if (l) S.push(l); });
   if (c.yMod && c.yTod) {
     const d85 = ((c.yMod.claims || {}).D || []).find(x => x.thr === 0.85), f80 = ((c.yMod.claims || {}).F || []).find(x => x.thr === 0.80);
     S.push(`**Kanıtlı ifadeler** (5 işlem günü; yön değil, kayıp/aralık) · geçmiş isabet: düşmez %${fmt(d85 ? d85.real * 100 : null)}, ±%8 içinde %${fmt(f80 ? f80.real * 100 : null)}`);
@@ -154,9 +163,9 @@ function main() {
     const cmOf = s => { try { const r = committee(s); return {l: r.label, s: r.score}; } catch (e) { return null; } };
     const sc = id => runScan(id, scanDefaults(id), {}).list.slice(0, 5).map(s => { const p = scanPlan(s); return {n: s.name, px: s.close, w: s.mtf && s.mtf.w, d: s.mtf && s.mtf.d, stop: p.stop, target: p.target, stopPct: p.stopPct, cm: cmOf(s)}; });
     const rg = REGIME || {}, ix = rg.idx || {}, cm = {};
-    ${JSON.stringify(buys.map(o => o.n))}.forEach(n => { const s = UNIVERSE.find(x => x.name === n); if (s) cm[n] = cmOf(s); });
+    const px = {}; ${JSON.stringify(buys.map(o => o.n))}.forEach(n => { const s = UNIVERSE.find(x => x.name === n); if (s) { cm[n] = cmOf(s); px[n] = s.close; } });
     const live = scanLive(${JSON.stringify(slogDays)}, ${JSON.stringify(mlogDays)}, ["haftalik", "gunluk"], [5, 10]);
-    return {regime: {label: rg.label, trend: rg.trend, last: ix.last, m50: ix.m50, m200: ix.m200}, haftalik: sc("haftalik"), gunluk: sc("gunluk"), health: dataHealth(5), cm, live};
+    return {regime: {label: rg.label, trend: rg.trend, last: ix.last, m50: ix.m50, m200: ix.m200}, haftalik: sc("haftalik"), gunluk: sc("gunluk"), health: dataHealth(5), cm, px, live};
   })()`);
   const fc = read("forecast.json", null), coneOf = (n, h) => fc && fc.s && fc.s[n] && fc.s[n].f ? fc.s[n].f[String(h)] : null;
   const mean = a => a && a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, hitPct = a => a && a.length ? a.filter(v => v > 0).length / a.length * 100 : null;
@@ -241,7 +250,7 @@ function main() {
   L.push("", `Ayrıntı ve senaryolar: https://mertyagcii.github.io/borsa-komitesi/#plan`);
   const calAgg = (live, hit, lo) => { const xs = ((live && live.days) || []).filter(d => d.res && d.res.length).flatMap(d => d.res).filter(x => x[1] >= lo); return xs.length ? {n: xs.length, real: xs.filter(hit).length / xs.length, pred: xs.reduce((a, x) => a + x[1], 0) / xs.length} : null; };
   const lsT = P.liveSum.haftalik10, safeRows = yTod && yTod.rows ? yTod.rows.slice().sort((a, b) => b.pD - a.pD || b.pF - a.pF).filter(r => r.tl >= 30).slice(0, 4) : [];
-  const shortText = composeShort({nxt, rg: P.regime, buys, sells, near, cm: P.cm, yMod, yTod, safe: safeRows, cands: cands.slice(0, 3), lock: cands[0] && band(cands[0].p) ? band(cands[0].p).lock : null, oc: oc.slice(0, 3), ob: oc[0] ? obandOf(oc[0].p) : null,
+  const shortText = composeShort({nxt, rg: P.regime, buys, sells, near, cm: P.cm, px: P.px, cone: Object.fromEntries(buys.map(o => [o.n, coneProb(coneOf(o.n, 5))])), yMod, yTod, safe: safeRows, cands: cands.slice(0, 3), lock: cands[0] && band(cands[0].p) ? band(cands[0].p).lock : null, oc: oc.slice(0, 3), ob: oc[0] ? obandOf(oc[0].p) : null,
     tavanLive: calAgg(tLive, x => x[2] > 0, 0.2), onsetLive: calAgg(oLive, x => x[2] > 0, 0.12), sb, open: open.map(([id, s]) => ({id, text: s.text})), closedNow, ders: read("ders_defteri.json", null),
     listLine: [...P.haftalik.slice(0, 3).map(s => s.n), ...P.gunluk.slice(0, 2).map(s => s.n)].filter((v, i, a) => a.indexOf(v) === i).join(", ") + (lsT && lsT.n ? ` · canlı 10g: mutlak ${sp(lsT.abs, 1)}, oynaklıkla eşleşmiş kontrole göre ${sp(lsT.mat, 1)}` : "")});
   let text = args.includes("--long") ? L.join("\n") : shortText;
@@ -254,4 +263,4 @@ function main() {
   state.last = now.date; fs.writeFileSync("plan_state.json", JSON.stringify(state));
   console.log(`yarin_plani: ${now.date} → ${nxt.iso} planı eklendi (${text.length} karakter), açık sorun ${open.length}, kapanan ${closedNow.length}`);
 }
-if (require.main === module) main(); else module.exports = {coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief};   // testler saf işlevleri içe aktarır
+if (require.main === module) main(); else module.exports = {priceScenario, coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief};   // testler saf işlevleri içe aktarır
