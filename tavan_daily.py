@@ -80,14 +80,16 @@ CAL_PRIOR = 8.0     # "beklenen tavan sayısı" cinsinden önsel ağırlık: az 
 CAL_RANGE = (0.4, 1.2)
 
 
-def live_factor(live):
+def live_factor(live, hit=lambda t: t[2], min_days=1):
     """Canlı kalibrasyon düzeltmesi: gerçekleşen tavan / model beklentisi (çözülmüş canlı kayıtlar). Model olasılığı (pm) bu faktörle çarpılır.
     Öğrenme döngüsü: model sürekli iddialıysa (Ders Defteri'nin bulduğu) gösterilen olasılık otomatik küçülür; veri azken 1'e yakın kalır."""
-    n = hits = 0; sp = 0.0
+    n = hits = nd = 0; sp = 0.0
     for e in (live or {}).get("days", []):
+        if e.get("res"):
+            nd += 1
         for t in e.get("res", []):
-            n += 1; hits += t[2]; sp += t[1]
-    if n < CAL_MIN_N:
+            n += 1; hits += hit(t); sp += t[1]
+    if n < CAL_MIN_N or nd < min_days:     # tek günlük küme piyasa hareketiyle birlikte oynar: bağımsız gün sayısı da aranır
         return 1.0, n
     f = (hits + CAL_PRIOR) / (sp + CAL_PRIOR)
     return round(min(max(f, CAL_RANGE[0]), CAL_RANGE[1]), 3), n
@@ -138,7 +140,7 @@ def onset_features(s, days, hist_stock, mkt_tav, mkt_ret, sc):
             "lprice": -math.log(max(c, 0.5)), "ltl": -math.log(max(c * av30, 1e4)), "rv1": math.log1p(max(0.0, min(30.0, vol / av30))), "mkt_tav_l": math.log1p(mkt_tav), "mkt_ret": mkt_ret}
 
 
-def onset_score(stocks, days, hist, model, mkt_tav):
+def onset_score(stocks, days, hist, model, mkt_tav, cal=1.0):
     M = model["model"]; F, mu, sd, b, iso = M["feats"], M["mu"], M["sd"], M["b"], M["iso"]
     chg = sorted(s["change"] for s in stocks if s.get("change") is not None)
     mret = max(-11.0, min(11.0, chg[len(chg) // 2])) if chg else 0.0
@@ -157,7 +159,7 @@ def onset_score(stocks, days, hist, model, mkt_tav):
         lin = b[0] + sum(bi * zi for bi, zi in zip(b[1:], z))
         praw = 1 / (1 + math.exp(-max(-30, min(30, lin))))
         contrib = sorted(((bi * zi, k) for bi, zi, k in zip(b[1:], z, F)), reverse=True)
-        rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(interp(iso, praw), 4), "praw": round(praw, 4),
+        rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(interp(iso, praw) * cal, 4), "pm": round(interp(iso, praw), 4), "praw": round(praw, 4),
                      "cnt60": f["cnt60"], "since": int(round(math.expm1(f["since"]))), "rvol": round(s["volume"] / s["av30"], 2), "tl": round(s["av30"] * s["close"] / 1e6, 1),
                      "atr": round(s["atr"] / s["close"] * 100, 1), "d52": round(f["dist52"], 1), "why": [k for c, k in contrib[:3] if c > 0.05]})
     rows.sort(key=lambda r: (-r["p"], -r["praw"]))
@@ -241,18 +243,19 @@ def run(site, root=HERE, now=None, force=False):
     # tavan ÖNCESİ (henüz seri başlamamış): puanla, canlı karneyi güncelle
     extra = ["tavan_onset.json"]
     if do_onset:
-        orows = onset_score(stocks, state["days"], hist, omodel, len(hit))
         olive = jload(root / "tavan_onset_live.json") or {"days": []}
         onset_resolve(olive, state["days"], stocks)
+        ocal, ocal_n = live_factor(olive, hit=lambda t: 1 if t[2] > 0 else 0, min_days=3)    # res = [ad, p, ilk tavan günü (0=yok), ...]
+        orows = onset_score(stocks, state["days"], hist, omodel, len(hit), ocal)
         evt = jload(root / "tavan_olay_today.json") or {}
         evs = evt.get("ev", {}) if evt.get("asof") == trade_date else {}
         for r in orows:
             if r["n"] in evs:
                 r["ev"] = sorted({e["id"] for e in evs[r["n"]]})
         if not any(e["d"] == trade_date for e in olive["days"]):
-            olive["days"].append({"d": trade_date, "ctx": {"mt": len(hit)}, "p": [[r["n"], r["p"], r["px"], r["atr"], r["tl"], r["cnt60"], r["since"]] for r in orows[:ONSET_TOP]], "ev": {r["n"]: r["ev"] for r in orows[:ONSET_TOP] if r.get("ev")}, "cov": evt.get("covered", 0) if evs or evt.get("asof") == trade_date else 0})
+            olive["days"].append({"d": trade_date, "ctx": {"mt": len(hit)}, "p": [[r["n"], r["pm"], r["px"], r["atr"], r["tl"], r["cnt60"], r["since"]] for r in orows[:ONSET_TOP]], "ev": {r["n"]: r["ev"] for r in orows[:ONSET_TOP] if r.get("ev")}, "cov": evt.get("covered", 0) if evs or evt.get("asof") == trade_date else 0})
         olive["days"] = olive["days"][-120:]
-        oout = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(orows), "rows": orows[:60], "stateDays": len(state["days"]), "modelDataTo": omodel.get("dataTo")}
+        oout = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(orows), "rows": orows[:60], "stateDays": len(state["days"]), "modelDataTo": omodel.get("dataTo"), "cal": ocal, "calN": ocal_n}
         (root / "tavan_onset_today.json").write_text(json.dumps(oout, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (root / "tavan_onset_live.json").write_text(json.dumps(olive, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         extra += ["tavan_onset_today.json", "tavan_onset_live.json"]

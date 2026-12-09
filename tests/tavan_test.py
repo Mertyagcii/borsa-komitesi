@@ -212,5 +212,10 @@ over = {"days": [{"res": [["A", 0.4, 0]] * 90 + [["B", 0.4, 1]] * 10}]}       # 
 chk("canlı düzeltme: sürekli iddialı model küçültülür (faktör < 1, alt sınır 0,4)", 0.4 <= D.live_factor(over)[0] < 0.6)
 under = {"days": [{"res": [["A", 0.1, 1]] * 60 + [["B", 0.1, 0]] * 40}]}      # beklenen 10, gerçek 60 -> çekingen
 chk("canlı düzeltme: üst sınır 1,2 (aşırı büyütme yok)", D.live_factor(under)[0] == 1.2)
+oh = lambda t: 1 if t[2] > 0 else 0                                             # tavan öncesi: res = [ad, p, ilk tavan günü (0=yok)]
+one_day = {"days": [{"res": [["A", 0.3, 0]] * 90 + [["B", 0.3, 2]] * 10}]}      # tek günlük küme: beklenen 30, gerçek 10
+chk("canlı düzeltme (tavan öncesi): tek gün yetmez, faktör 1 (piyasa hareketine aşırı uyum yok)", D.live_factor(one_day, oh, 3)[0] == 1.0)
+three = {"days": [{"res": [["A", 0.3, 0]] * 30 + [["B", 0.3, 2]] * 3} for _ in range(3)]}
+chk("canlı düzeltme (tavan öncesi): 3 bağımsız gün sonra küçültülür", D.live_factor(three, oh, 3)[0] < 0.6)
 
 sys.exit(0 if ok else 1)
