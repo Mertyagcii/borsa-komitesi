@@ -1,0 +1,1 @@
+{"status":"veri yok","detail":"private_data/flow_features.csv yok; API/CSV bağlanınca flow_data.py ile üretilir","features":[],"generated":"2026-12-09T11:33:00+03:00","note":"Yalnızca toplulaştırılmış sonuç; ham/türetilmiş veri yayınlanmaz (lisans). Kanıt eşiği: ≥60 gün, FDR, iki yarıda aynı işaret, |t|≥2,5."}

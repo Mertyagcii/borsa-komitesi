@@ -9,3 +9,5 @@ intraday.json
 scratch_*.json
 alarms.txt
 sabah.txt
+
+private_data/
