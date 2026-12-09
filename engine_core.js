@@ -224,8 +224,15 @@ function signalsKomite(p, stocks, by, date, nav) {
 
 /* Zaman Modeli: araştırmanın en tutarlı bulgusunu (haftalık çok göstergeli skor ≥ 80; 20 günde ~%2,5 fazla getiri, iki yarıda ve boğa/ayıda pozitif)
    mekanik uygular. Efsane yorumu yok; amaç modelin canlı performansını karnede ölçmek. Çıkış: skor < 60, 20 gün sonunda lider değilse, ya da stop. */
+/* Risk bazlı pozisyon boyutu (Zaman Modeli): işlemde NAV'ın en fazla `risk` kadarı stopa kaybedilecek şekilde tutar = risk / stop mesafesi; üst sınır cap.
+   Eski kural her hisseye sabit %5-7 veriyordu: oynak hissede stop 3 kat uzak olduğu için aynı tutar 3 kat fazla risk demekti. Artık oynak hisse küçük, sakin hisse üst sınıra kadar büyük. */
+const ZAMAN_RISK = {bear: 0.003, norm: 0.005}, ZAMAN_CAP = {bear: 0.05, norm: 0.07};
+function riskSize(nav, close, stop, bear) {
+  const k = bear ? "bear" : "norm", dist = close > 0 && stop > 0 ? (close - stop) / close : 0;
+  return dist > 0 ? Math.min(ZAMAN_CAP[k] * nav, ZAMAN_RISK[k] * nav / dist) : ZAMAN_CAP[k] * nav;
+}
 function signalsZaman(p, stocks, by, date, nav) {
-  const bear = REGIME && REGIME.trend === "bear", per = (bear ? 0.05 : 0.07) * nav;
+  const bear = REGIME && REGIME.trend === "bear";
   for (const pos of p.pos) {
     const s = by[pos.n]; if (!s) continue;
     if (s.atr) pos.stop = Math.max(pos.stop || 0, s.close - 2.5 * s.atr); // izleyen stop
@@ -241,9 +248,9 @@ function signalsZaman(p, stocks, by, date, nav) {
   for (const s of c) {
     if (p.pos.length + pendingBuys(p) >= 12) break;
     if (!sectorOk(p, s, 3)) continue;
-    const amount = Math.min(per, p.cash - pendingBuyAmt(p)); if (amount < 0.02 * nav) break;
     const stop = Math.max(s.close - 2.5 * s.atr, s.close * 0.90);
-    queueBuy(p, {n: s.name, amount, limit: s.close * 1.03, stop, reason: `Haftalık skor ${fmt(s.mtf.w, 0)}/100 (günlük ${fmt(s.mtf.d, 0)}, aylık ${fmt(s.mtf.m, 0)}); 3 yıllık testte bu grup 20 günde piyasaya GÖRE ort. ~%2,5 öndeydi (göreli geçmiş ortalama; mutlak getiri garantisi değil, ayı piyasasında hisse yine düşebilir). Stop ${fmt(stop)} TL.`});
+    const amount = Math.min(riskSize(nav, s.close, stop, bear), p.cash - pendingBuyAmt(p)); if (amount < 0.02 * nav) break;
+    queueBuy(p, {n: s.name, amount, limit: s.close * 1.03, stop, reason: `Haftalık skor ${fmt(s.mtf.w, 0)}/100 (günlük ${fmt(s.mtf.d, 0)}, aylık ${fmt(s.mtf.m, 0)}); 3 yıllık testte bu grup 20 günde piyasaya GÖRE ort. ~%2,5 öndeydi (göreli geçmiş ortalama; mutlak getiri garantisi değil, ayı piyasasında hisse yine düşebilir). Stop ${fmt(stop)} TL; tutar riske göre: stopta NAV'ın en fazla %${fmt(amount * (s.close - stop) / s.close / nav * 100, 2)}'i kaybedilir.`});
     say(p, date, `${s.name}: haftalık skor ${fmt(s.mtf.w, 0)}; kurala göre alım emri verdim (%${fmt(amount / nav * 100, 1)} ağırlık).`, s.name);
   }
 }

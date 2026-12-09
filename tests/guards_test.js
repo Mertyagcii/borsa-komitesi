@@ -239,5 +239,11 @@ const ds = run(`(() => {
 ok("ölçüm: 5 gün dolan kararın getirisi ve endekse göre fazlası hesaplanır, dolmayan beklemede kalır", ds.dec[0][0] === 20 && ds.dec[1][0] === -10 && ds.dec[2][0] === null, JSON.stringify(ds));
 ok("ölçüm: 10 gün dolan karar r10 alır", ds.dec[0][2] === 20, JSON.stringify(ds));
 ok("ölçüm: onay/ret grupları ayrı ortalanır", ds.stats.onay && ds.stats.ret && ds.stats.onay.mean > ds.stats.ret.mean, JSON.stringify(ds.stats));
+// ---- Risk bazlı pozisyon boyutu (Zaman Modeli) ----
+const rs = run(`(() => { const nav = 1000000; return {calm: riskSize(nav, 100, 96, true), wild: riskSize(nav, 100, 90, true), wildN: riskSize(nav, 100, 90, false), calmN: riskSize(nav, 100, 97, false), none: riskSize(nav, 100, 0, true), bad: riskSize(nav, 100, 101, true)}; })()`);
+ok("boyut: sakin hisse (stop %4, ayı) üst sınıra (%5) kadar büyür", Math.abs(rs.calm - 50000) < 1, JSON.stringify(rs));
+ok("boyut: oynak hisse (stop %10, ayı) daha küçük, stopta NAV'ın %0,3'ü kaybedilir", Math.abs(rs.wild - 30000) < 1 && Math.abs(rs.wild * 0.10 - 3000) < 1, JSON.stringify(rs));
+ok("boyut: oynak hisse sakinden küçük ve boğada ayıdan büyük (risk bütçesi %0,5)", rs.wild < rs.calm && rs.wildN > rs.wild && Math.abs(rs.wildN - 50000) < 1, JSON.stringify(rs));
+ok("boyut: geçersiz/eksik stopta sabit üst sınır (tutar sıfırlanmaz, şişmez)", Math.abs(rs.none - 50000) < 1 && Math.abs(rs.bad - 50000) < 1, JSON.stringify(rs));
 console.log(fails ? `\nGUARDS: ${fails} başarısız` : "\nGUARDS: hepsi geçti");
 process.exit(fails ? 1 : 0);
