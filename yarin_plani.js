@@ -83,7 +83,8 @@ function sbBrief(sb) {
 /* Emir için olasılıklı fiyat senaryosu (5 işlem günü): yükseliş olasılığı, medyan ve %80 aralık FİYAT olarak, eşik olasılıkları, stop mesafesi.
    Yön olasılığı tüm hisselerde ortak yön oranından geldiği için 45-55 bandında "yön avantajı kanıtsız" yazılır: kullanıcı sayıyı fikir sanmasın. */
 function priceScenario(o, cone, px) {
-  if (!cone || !px) return null;
+  if (!px) return null;
+  if (!cone) return `  ↳ ${o.n} 5 işlem günü: olasılık konisi yok (tahmin evreninde değil ya da fiyat geçmişi kısa): yükseliş olasılığı ve fiyat aralığı hesaplanamadı`;
   const P = x => fmt(px * (1 + x / 100), 2), up = Math.round(cone.up * 100), weak = up >= 45 && up <= 55;
   const stop = o.stop ? ` · stop ${fmt(o.stop, 2)} (${sp((o.stop / px - 1) * 100, 1)})` : "";
   return `  ↳ ${o.n} 5 işlem günü: ↑ %${up} / ↓ %${100 - up}${weak ? " (yön avantajı kanıtsız, yazı-tura düzeyi)" : ""} · medyan ${P(cone.med)} TL · %80 aralık ${P(cone.lo)}–${P(cone.hi)} TL (${sp(cone.lo, 1)} … ${sp(cone.hi, 1)}) · ≥+%5: %${fmt(cone.gt5 * 100)} · ≤−%5: %${fmt(cone.lt5 * 100)}${stop}`;

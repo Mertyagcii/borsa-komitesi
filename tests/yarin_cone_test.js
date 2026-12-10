@@ -54,7 +54,9 @@ if (!/olasılık konisi yok/.test(none)) errs.push("konisi olmayan hissede açı
   if (!ps || !ps.includes("AAA 5 işlem günü") || !/↑ %52 \/ ↓ %48/.test(ps) || !/yön avantajı kanıtsız/.test(ps) || !ps.includes(expLo + "–" + expHi + " TL") || !/stop 95,00 \(−%5,0\)/.test(ps) || /NaN|undefined/.test(ps)) errs.push("fiyat senaryosu hatalı: " + ps);
   const strong = priceScenario({n: "BBB"}, {...cone, up: 0.7, down: 0.3}, 50);
   if (/yön avantajı kanıtsız/.test(strong) || !/↑ %70/.test(strong)) errs.push("güçlü yön olasılığında 'kanıtsız' uyarısı yazılmamalı: " + strong);
-  if (priceScenario({n: "CCC"}, null, 100) !== null || priceScenario({n: "CCC"}, cone, null) !== null) errs.push("koni ya da fiyat yoksa satır üretilmemeli");
+  const nocone = priceScenario({n: "CCC"}, null, 100);
+  if (!nocone || !/CCC 5 işlem günü: olasılık konisi yok/.test(nocone) || /NaN|undefined/.test(nocone)) errs.push("konisi olmayan hissede sessiz geçilmemeli, 'koni yok' açıklaması yazılmalı: " + nocone);
+  if (priceScenario({n: "CCC"}, cone, null) !== null) errs.push("fiyat yoksa satır üretilmemeli");
 }
 console.log(JSON.stringify({errs}));
 process.exit(errs.length ? 1 : 0);
