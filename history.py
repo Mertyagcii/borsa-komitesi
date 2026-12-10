@@ -138,7 +138,7 @@ def build(names: list[str], log=print) -> dict:
     for sym in ("XU100", "XU030", "XUTUM"):
         idf = get_hist(tv, sym)
         if idf is not None:
-            index = {"name": sym, "last": str(idf.index[-1])[:10], "closes": [round(float(x), 2) for x in idf["close"].tail(260)]}
+            index = {"name": sym, "last": str(idf.index[-1])[:10], "closes": [round(float(x), 2) for x in idf["close"].tail(260)], "dates": [str(d)[:10] for d in idf.index[-260:]]}  # tarihler kaynaktan: kapanışlardan tarih çıkarımı yapan kod 1 bar kayabilir (Yahoo ile 260 barın 17sinde ölçüldü, hepsi 130 günlük mum penceresinin dışında)
             break
     # backtest atölyesi için sıkıştırılmış fiyat/hacim serisi (ortak tarih ekseni: endeks)
     axis = [str(d)[:10] for d in idf.index] if index and idf is not None else sorted({str(d)[:10] for v in ser.values() for d in v[0]})

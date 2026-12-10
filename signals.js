@@ -28,6 +28,23 @@ const now = istanbul(), date = opt("date", now.date);
 const slog = read("scan_log.json", {days: []}), mlog = read("mtf_log.json", {days: []}), store = read("picks.json", {picks: [], updated: null}), snaps = read("snapshots.json", {}), nlog = read("news_log.json", {events: []});
 const sealLog = read("seal_log.json", {days: []}), SEAL_KEEP = 130, calLog = read("calendar_log.json", {days: []}), analystLog = read("analyst_log.json", {days: []});
 const afterClose = !["Sat", "Sun"].includes(now.wd) && now.min >= 18 * 60 + 45;
+/* ---- işlem takvimi + eksik kayıt günlerini mumlardan geriye doldur ----
+   candles.json'daki tarihler gerçek BIST işlem takvimidir. Karne ufukları (5/10/20 iş günü) bu takvime göre sayılır; kayıt alınamayan günler
+   snapshots.json'a mum kapanışlarından, komşu kayıtla seviye uyumu korunarak (bedelsiz düzeltmesi farkı ölçeklenir) eklenir ve backfill_log.json'a yazılır.
+   Mühür günlüğü (seal_log) geriye doldurulmaz: o canlı ileriye dönük kanıttır; eksik gün orada eksik kalır, ufuk takvime göre hesaplanır. */
+const candlesDoc = read("candles.json", null), TCAL = candlesDoc && Array.isArray(candlesDoc.dates) ? candlesDoc.dates : [];
+const bfLog = read("backfill_log.json", {days: []});
+{
+  const ks = Object.keys(snaps).sort(); let added = 0;
+  if (candlesDoc && ks.length) for (const d of TCAL) {
+    if (d <= ks[0] || d >= date || snaps[d]) continue;
+    const rd = ks.filter(k => k < d).pop(), ref = snaps[rd], i = TCAL.indexOf(d), ir = TCAL.indexOf(rd); if (!ref || ir < 0) continue;
+    const row = {};
+    for (const nme of Object.keys(ref)) { const c = candlesDoc.stocks[nme]; const v = c && c.c[i], vr = c && c.c[ir]; if (v > 0 && vr > 0) row[nme] = Math.round(v * (ref[nme] / vr) * 1e4) / 1e4; }
+    if (Object.keys(row).length >= 100) { snaps[d] = row; ks.push(d); ks.sort(); added++; if (!bfLog.days.some(x => x.d === d)) bfLog.days.push({d, n: Object.keys(row).length, src: "candles"}); }
+  }
+  if (added) { for (const k of Object.keys(snaps).sort()) { const v = snaps[k]; delete snaps[k]; snaps[k] = v; } console.log("snapshots: " + added + " eksik işlem günü mumlardan dolduruldu"); }
+}
 
 function publish() {
   fs.mkdirSync(SITE, {recursive: true});
@@ -61,7 +78,7 @@ if (!FORCE && (!afterClose || (store.picks.some(p => p.d === date) && sealLog.da
 
 /* ---- core.js'i bir vm içinde çalıştır (tarayıcıyla aynı mantık) ---- */
 const coreSrc = fs.readFileSync(path.join(__dirname, "core.js"), "utf8");
-const ctx = vm.createContext({console, Intl, Math, Date, __data: data, __hist: hist, __news: news, __research: research, __mtfr: mtfr, __k2: k2r, __mr: macroR, __stress: stress, __NOW: Date.now()});
+const ctx = vm.createContext({console, Intl, Math, Date, __data: data, __hist: hist, __news: news, __research: research, __mtfr: mtfr, __k2: k2r, __mr: macroR, __stress: stress, __TCAL: TCAL, __NOW: Date.now()});
 const FUND_COLS = ["name", "close", "roe", "nm", "gm", "de", "fcf", "mcap", "eps", "bvps", "epsg", "pe", "pb", "dy", "debt", "ebitda", "cash", "p1m", "p6m", "rs", "upside", "fair", "nipos8", "eqg", "nig4", "dbtg", "cr", "revg"];
 const out = vm.runInContext(`
 ${coreSrc}
@@ -103,7 +120,7 @@ function evalList(list, dateOf) {
   let n = 0;
   for (const p of list) {
     const d0 = dateOf(p); if (d0 >= date) continue;
-    const s0 = snaps[d0], age = s0 ? Object.keys(snaps).filter(k => k > d0 && k < date).length + 1 : bdays(d0, date); // kayıtlı işlem günü sayısı (tatiller sayılmaz); bugünün anlığı henüz snaps'te değil
+    const s0 = snaps[d0], age = (TCAL.includes(d0) && TCAL.includes(date)) ? TCAL.indexOf(date) - TCAL.indexOf(d0) : s0 ? Object.keys(snaps).filter(k => k > d0 && k < date).length + 1 : bdays(d0, date); // kayıtlı işlem günü sayısı (tatiller sayılmaz); bugünün anlığı henüz snaps'te değil
     for (const h of [5, 10, 20]) {
       if (age < h || (p.r && p.r[h] != null) || !nowClose[p.n]) continue;
       p.r = p.r || {}; p.b = p.b || {};
@@ -170,9 +187,15 @@ const isLead = t => t === "uyumlu" || t === "hlider";
 const newLeaders = out.mtf.filter(x => isLead(x[5]) && !isLead(prevT[x[0]]) && liquidSet.has(x[0]) && prevDay).map(x => x[0]).slice(0, 12);
 /* takvim kaydı (Yale Hirsch kadro üyesi): günlük eşit ağırlıklı piyasa getirisi; haftanın günü etkisinin CANLI doğrulaması (core.js calendarLive) */
 {
-  const pd = Object.keys(snaps).filter(k => k < date).sort().pop(), ps = pd ? snaps[pd] : null;
-  if (ps) { const xs = Object.keys(todaySnap).filter(k => ps[k] > 0 && todaySnap[k] > 0).map(k => todaySnap[k] / ps[k] - 1);
-    if (xs.length >= 50) { calLog.days = calLog.days.filter(x => x.d !== date); calLog.days.push({d: date, r: r2(xs.reduce((a, b) => a + b, 0) / xs.length * 100)}); } }
+  // günlük eşit ağırlıklı getiri = o işlem günü / bir ÖNCEKİ İŞLEM GÜNÜ (takvimde ardışık çift). Eskiden "son kayıt"a göre hesaplanıyordu; eksik gün varsa getiri çok günü kapsıyordu.
+  const sk = Object.keys(snaps).sort(); if (!sk.includes(date)) sk.push(date);
+  const prevTD = d => { const i = TCAL.indexOf(d); return i > 0 ? TCAL[i - 1] : sk[sk.indexOf(d) - 1]; };
+  for (const d of sk) {
+    const pd = prevTD(d), ps = pd ? snaps[pd] : null, cs = d === date ? todaySnap : snaps[d]; if (!ps || !cs) continue;
+    const xs = Object.keys(cs).filter(k => ps[k] > 0 && cs[k] > 0).map(k => cs[k] / ps[k] - 1);
+    if (xs.length >= 50) { calLog.days = calLog.days.filter(x => x.d !== d); calLog.days.push({d, r: r2(xs.reduce((a, b) => a + b, 0) / xs.length * 100)}); }
+  }
+  calLog.days.sort((a, b) => a.d < b.d ? -1 : 1);
   calLog.days = calLog.days.slice(-600); calLog.updated = date;
 }
 snaps[date] = todaySnap;
@@ -221,6 +244,9 @@ fs.writeFileSync("calendar_log.json", JSON.stringify(calLog));
 
 fs.writeFileSync("picks.json", JSON.stringify(store));
 fs.writeFileSync("snapshots.json", JSON.stringify(snaps));
+if (bfLog.days.length) fs.writeFileSync("backfill_log.json", JSON.stringify(bfLog));
+/* kıyas evreni: karnedeki "piyasa ortalaması" = o kayıt gününde snapshots.json'daki hisselerin EŞİT AĞIRLIKLI ortalaması; her günün listesi snapshots.json'da tarihli durur */
+fs.writeFileSync("kiyas_evreni.json", JSON.stringify({asof: date, yontem: "Eşit ağırlıklı: seçim gününde snapshots.json'daki her hissenin h iş günü sonraki kapanışı / seçim günü kapanışı; ortalaması kıyas getirisidir (p.b). Günlük takvim getirisi (calendar_log) bir önceki İŞLEM gününe göre hesaplanır, XU100 değildir.", n: Object.keys(todaySnap).length, hisseler: Object.keys(todaySnap), geriDoldurulanGunler: bfLog.days.map(x => x.d)}));
 fs.writeFileSync("news_log.json", JSON.stringify(nlog));
 fs.writeFileSync("mtf_log.json", JSON.stringify(mlog));
 fs.writeFileSync("scan_log.json", JSON.stringify(slog));

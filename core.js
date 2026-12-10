@@ -1981,7 +1981,9 @@ function icSummary(arr, h) {
   const t = nIndep >= 3 && sd > 0 ? mean / (sd / Math.sqrt(nIndep)) : null; // ardışık günlerin IC'leri örtüştüğünden bağımsız pencere sayısıyla temkinli t
   return {mean, days: n, nIndep, t, verdict: nIndep < 5 || t == null ? "yetersiz veri" : Math.abs(t) >= 2 ? (mean > 0 ? "pozitif kanıt" : "ters kanıt") : "kanıt yok"};
 }
-function seqAt(ds, i, k) { const y = ds[i + k]; return y && Math.round((Date.parse(y.d + "T12:00:00Z") - Date.parse(ds[i].d + "T12:00:00Z")) / 864e5) <= Math.ceil(k * 1.45) + 5 ? y : null; } // k kayıtlı işlem günü sonrası; makul olmayan boşluk varsa null
+function seqAt(ds, i, k) {
+  if (typeof __TCAL !== "undefined" && __TCAL && __TCAL.length) { const t = __TCAL.indexOf(ds[i].d); if (t >= 0) { const td = __TCAL[t + k]; return td ? (ds.find(x => x.d === td) || null) : null; } } // gerçek işlem takvimi: k İŞLEM günü sonrası kayıt yoksa gözlem yok (etiketle uyumlu)
+  const y = ds[i + k]; return y && Math.round((Date.parse(y.d + "T12:00:00Z") - Date.parse(ds[i].d + "T12:00:00Z")) / 864e5) <= Math.ceil(k * 1.45) + 5 ? y : null; } // k kayıtlı işlem günü sonrası; makul olmayan boşluk varsa null
 function sealPerm(days, n, mean, M, seed) { // iki yönlü permütasyon p: aynı gün aynı sayıda RASTGELE hisse seçilseydi
   const rng = sealRng(seed); let ge = 0, le = 0;
   for (let t = 0; t < M; t++) { let tot = 0; for (const dy of days) { const al = dy.all; for (let q = 0; q < dy.k; q++) tot += al[Math.floor(rng() * al.length)]; } const mt = tot / n; if (mt >= mean) ge++; if (mt <= mean) le++; }

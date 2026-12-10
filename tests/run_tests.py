@@ -103,6 +103,8 @@ def static_checks():
     check("yarının planı: metin, açık/kapanan sorun defteri, idempotentlik ve kapanış kapıları", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
     r = subprocess.run(["node", str(ROOT / "tests" / "sabah_test.js")], capture_output=True, text=True, encoding="utf-8")
     check("açılış öncesi güncelleme: yeni haber/olay biçimlemesi, aksiyon uyarıları, kapsam sınırı (sentetik)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+    r = subprocess.run(["node", str(ROOT / "tests" / "takvim_test.js")], capture_output=True, text=True, encoding="utf-8")
+    check("karne ufukları gerçek işlem takvimine bağlı: eksik kayıt günü olsa da 5/10/20 iş günü etiketle uyumlu (sentetik)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
     r = subprocess.run(["node", str(ROOT / "tests" / "yarin_cone_test.js")], capture_output=True, text=True, encoding="utf-8")
     check("yarının planı: olasılık konisinden yukarı/aşağı ve eşik olasılıkları, biçim, konisiz hisse açıklaması", r.returncode == 0, (r.stdout + r.stderr)[-300:])
 

@@ -96,7 +96,7 @@ jobs:
         run: node sabah_guncelleme.js site || true
       - name: picks/snapshots/portfolios degistiyse kaydet
         run: |
-          FILES=""; for f in plan_state.json valuation_eval.json tavan_state.json tavan_today.json tavan_live.json tavan_model.json tavan_onset.json tavan_onset_today.json tavan_onset_live.json tavan_olay_log.json tavan_olay_today.json yon_model.json gunici_model.json gunici_today.json gunici_live.json gunici_karar.json yon_today.json yon_live.json ders_defteri.json picks.json snapshots.json portfolios.json research.json research_history.json mtf_research.json mtf_composite.json mtf_walkforward.json mtf_log.json seal_log.json seal_card.json seal_hist.json analyst_log.json analyst_card.json analyst_now.json calendar_log.json calendar_research.json daytrade_research.json overnight_research.json limit_research.json ipo_research.json scan_log.json kurul2_research.json macro_research.json viop.json viop_research.json stress.json newsmood.json newsmood_log.json geo.json news_log.json alarm_log.json alarm_state.json Arsiv fundamentals; do [ -e "$f" ] && FILES="$FILES $f"; done
+          FILES=""; for f in plan_state.json valuation_eval.json tavan_state.json tavan_today.json tavan_live.json tavan_model.json tavan_onset.json tavan_onset_today.json tavan_onset_live.json tavan_olay_log.json tavan_olay_today.json yon_model.json gunici_model.json gunici_today.json gunici_live.json gunici_karar.json backfill_log.json kiyas_evreni.json yon_today.json yon_live.json ders_defteri.json picks.json snapshots.json portfolios.json research.json research_history.json mtf_research.json mtf_composite.json mtf_walkforward.json mtf_log.json seal_log.json seal_card.json seal_hist.json analyst_log.json analyst_card.json analyst_now.json calendar_log.json calendar_research.json daytrade_research.json overnight_research.json limit_research.json ipo_research.json scan_log.json kurul2_research.json macro_research.json viop.json viop_research.json stress.json newsmood.json newsmood_log.json geo.json news_log.json alarm_log.json alarm_state.json Arsiv fundamentals; do [ -e "$f" ] && FILES="$FILES $f"; done
           if [ -n "$(git status --porcelain $FILES)" ]; then
             git config user.name "tradingofis-bot"
             git config user.email "bot@users.noreply.github.com"
@@ -122,6 +122,13 @@ jobs:
         with:
           path: site
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true   # Pages API zaman zaman gecici hata veriyor (olculen: son 80 calismanin 15'i); asagida bir kez yeniden denenir
+      - name: Yayin yeniden deneme bekleme (ilk deneme basarisizsa 60 sn)
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
       # Zincir: GitHub'in schedule'i gercekte ~4 saatte bir calisiyor. Bu adim, piyasa saatlerinde bir sonraki calismayi (zincir.yml uzerinden, anahtar gerektirmeden) planlar.
       - name: Zincir (sonraki calismayi kendisi planlar; disaridan tetikleyici gerekmez)
