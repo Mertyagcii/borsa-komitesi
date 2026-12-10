@@ -1,5 +1,5 @@
 /* yarin_plani.js: olasılık konisinden eşik olasılıkları (coneProb) ve satır biçimi. run_tests.py çağırır. */
-const {priceScenario, coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief} = require("../yarin_plani.js");
+const {timingLine, priceScenario, coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief} = require("../yarin_plani.js");
 const errs = [];
 const f = [-5.7, -2.7, 0.3, 3.6, 7.5, 0.028, 0.053, 0.521];   // THYAO haftalık: q10,q25,q50,q75,q90 (%), P(>%10 kayıp), P(>%10 kazanç), P(yukarı)
 const c = coneProb(f);
@@ -57,6 +57,23 @@ if (!/olasılık konisi yok/.test(none)) errs.push("konisi olmayan hissede açı
   const nocone = priceScenario({n: "CCC"}, null, 100);
   if (!nocone || !/CCC 5 işlem günü: olasılık konisi yok/.test(nocone) || /NaN|undefined/.test(nocone)) errs.push("konisi olmayan hissede sessiz geçilmemeli, 'koni yok' açıklaması yazılmalı: " + nocone);
   if (priceScenario({n: "CCC"}, cone, null) !== null) errs.push("fiyat yoksa satır üretilmemeli");
+}
+{ // gün içi eğilim: giriş zamanlaması satırı ve canlı karne satırları
+  const dec = Array.from({length: 10}, (_, i) => ({q: i, n: 1000, up: 0.38 + i * 0.012, avg: -0.5 + i * 0.08}));
+  const gun = {n: 100, model: {wf: {base: 0.435}, deciles: dec}, rows: [{n: "ZAY", p: 0.376, rk: 3}, {n: "ORT", p: 0.42, rk: 50}, {n: "GUC", p: 0.55, rk: 98}]};
+  const tz = timingLine({n: "ZAY"}, gun), to = timingLine({n: "ORT"}, gun), tg = timingLine({n: "GUC"}, gun);
+  if (!/ZAY giriş zamanlaması/.test(tz) || !/yükseliş %38/.test(tz) || !/3\/100\. sıra, dilim 1\/10/.test(tz) || !/kapanışa yakın almayı düşün/.test(tz) || /NaN|undefined/.test(tz)) errs.push("zayıf dilim satırı hatalı: " + tz);
+  if (!/nötr/.test(to) || /kapanışa yakın/.test(to)) errs.push("orta dilimde uyarı olmamalı: " + to);
+  if (!/açılış girişi uygun/.test(tg) || /kapanışa yakın/.test(tg)) errs.push("üst dilimde 'açılış uygun' yazmalı: " + tg);
+  if (timingLine({n: "YOK"}, gun) !== null || timingLine({n: "ZAY"}, null) !== null) errs.push("puanı/model olmayan hissede satır üretilmemeli");
+  const mk = (n, p, r) => [n, p, r];
+  const days = Array.from({length: 12}, (_, i) => ({d: `2026-12-${String(i + 1).padStart(2, "0")}`, res: [...Array.from({length: 25}, (_, k) => mk("L" + k, 0.38, k % 5 === 0 ? 0.4 : -0.5)), ...Array.from({length: 5}, (_, k) => mk("H" + k, 0.55, 0.3)), mk("X", 0.4, null)]}));
+  const sbx = scoreboard({gLive: {days}}), lowr = sbx.find(r => r.id === "gunici_dusuk"), diffr = sbx.find(r => r.id === "gunici_fark");
+  if (!lowr || !(lowr.real > 0.15 && lowr.real < 0.25) || Math.abs(lowr.pred - 0.38) > 1e-9 || lowr.v !== "fazla iddialı")        // gerçekleşen %20 < tahmin %38 ⇒ fazla iddialı errs.push("gün içi zayıf görünüm karne satırı hatalı: " + JSON.stringify(lowr));
+  if (!diffr || diffr.v !== "tutuyor" || !/fark \+/.test(diffr.line)) errs.push("güçlü-zayıf fark satırı hatalı: " + JSON.stringify(diffr));
+  const few = scoreboard({gLive: {days: days.slice(0, 2)}}).find(r => r.id === "gunici_fark");
+  if (!few || few.v !== "yetersiz örnek") errs.push("2 günde 'yetersiz örnek' denmeli: " + JSON.stringify(few));
+  if (sbx.some(r => /NaN|undefined/.test(r.line))) errs.push("karne satırında NaN/undefined");
 }
 console.log(JSON.stringify({errs}));
 process.exit(errs.length ? 1 : 0);
