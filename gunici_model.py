@@ -20,13 +20,14 @@ TR = timezone(timedelta(hours=3))
 MIN_TL = 2e7
 MIN_BARS = 70
 CLIP_Q = 0.005
+VOL = ["upvol21", "vtrend", "amihud"]            # hacim gerektirir (candles.json "v")
 PRICE = ["on5", "on21", "id5", "id21", "max5", "max21", "min21", "clv5", "clv21", "gaps21", "squeeze", "ret5", "ret21", "ret63", "atr"]
 EXTRA = ["rv", "ltl"]
-RAW = PRICE + EXTRA
+RAW = PRICE + VOL + EXTRA
 FEATS = ["g_" + k for k in RAW] + ["mkt5", "mkt21"]
 LABEL = {"on5": "5g gece (açılış boşluğu) toplamı", "on21": "21g gece toplamı", "id5": "5g gün içi toplamı", "id21": "21g gün içi toplamı", "max5": "5g en iyi gün", "max21": "21g en iyi gün (piyango)",
          "min21": "21g en kötü gün", "clv5": "kapanışın aralıktaki konumu (5g)", "clv21": "kapanışın aralıktaki konumu (21g)", "gaps21": "21g'de %2+ boşluk sayısı", "squeeze": "oynaklık sıkışması",
-         "ret5": "5g getiri", "ret21": "21g getiri", "ret63": "63g getiri", "atr": "oynaklık (ATR%)", "rv": "göreli hacim", "ltl": "likidite", "mkt5": "piyasa 5g", "mkt21": "piyasa 21g"}
+         "upvol21": "yükseliş günlerinin hacim payı (21g)", "vtrend": "hacim eğilimi (5g/63g)", "amihud": "likidite dışı (Amihud)", "ret5": "5g getiri", "ret21": "21g getiri", "ret63": "63g getiri", "atr": "oynaklık (ATR%)", "rv": "göreli hacim", "ltl": "likidite", "mkt5": "piyasa 5g", "mkt21": "piyasa 21g"}
 
 
 def price_features(df):
@@ -49,9 +50,20 @@ def price_features(df):
     return f
 
 
+def vol_features(df):
+    """df: open/high/low/close/volume. Hacim tabanlı özellikler (t günü ve öncesi). Eğitim ve canlı AYNI fonksiyonu kullanır."""
+    c, v = df.close.astype(float), df.volume.astype(float)
+    pc = c.shift(); ret = c / pc - 1
+    f = pd.DataFrame(index=df.index)
+    f["upvol21"] = (v * (c > pc).astype(float)).rolling(21).sum() / v.rolling(21).sum()
+    f["vtrend"] = v.rolling(5).mean() / v.rolling(63).mean()
+    f["amihud"] = np.log((ret.abs() / (c * v).replace(0, np.nan)).rolling(21).mean().clip(lower=1e-14))
+    return f
+
+
 def frame(name, df):
     c, o, v = df.close.astype(float), df.open.astype(float), df.volume.astype(float)
-    f = price_features(df)
+    f = pd.concat([price_features(df), vol_features(df)], axis=1)
     f["rv"] = v / v.rolling(30).mean()
     f["ltl"] = np.log((c * v.rolling(30).mean()).clip(lower=1e4))
     nxt = o.shift(-1) / c - 1

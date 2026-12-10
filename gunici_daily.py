@@ -19,20 +19,21 @@ KEEP = 120
 
 
 def live_frame(c):
-    return pd.DataFrame({"open": c["o"], "high": c["h"], "low": c["l"], "close": c["c"]}, dtype=float)
+    return pd.DataFrame({"open": c["o"], "high": c["h"], "low": c["l"], "close": c["c"], "volume": c.get("v") or [None] * len(c["c"])}, dtype=float)
 
 
 def raw_row(c, s):
     """Tek hisse için RAW özellik sözlüğü (son çubuk) ya da None."""
     if len(c.get("c", [])) < G.MIN_BARS or any(x is None for x in (c["o"][-1], c["c"][-1])):
         return None
-    f = G.price_features(live_frame(c)).iloc[-1]
+    lf = live_frame(c)
+    f = pd.concat([G.price_features(lf), G.vol_features(lf)], axis=1).iloc[-1]
     if f.isna().any():
         return None
     av30 = s.get("av30") or 0; vol = s.get("volume")
     if not av30 or not s.get("close") or vol is None:
         return None
-    r = {k: float(f[k]) for k in G.PRICE}
+    r = {k: float(f[k]) for k in G.PRICE + G.VOL}
     r["rv"] = vol / av30; r["ltl"] = math.log(max(s["close"] * av30, 1e4))
     return r
 
@@ -100,6 +101,8 @@ def run(site, root=HERE, now=None, force=False):
         print("gunici_daily: seans içi veri (kapanışla uyuşmuyor), atlandı"); return 0
     if candles["dates"][-1] != day:
         print(f"gunici_daily: mum verisi güncel değil ({candles['dates'][-1]} ≠ {day}), atlandı"); return 0
+    if any(("g_" + x) in model.get("feats", []) for x in G.VOL) and not any(c.get("v") for c in candles["stocks"].values()):
+        print("gunici_daily: mum verisinde hacim (v) yok; history.py yenilenince gelir, atlandı"); return 0
     live = D.jload(root / "gunici_live.json") or {"days": []}
     resolve(live, candles)
     if live["days"] and live["days"][-1]["d"] == day:

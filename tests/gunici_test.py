@@ -40,11 +40,12 @@ chk("sızıntı yok: 100. çubuktan sonrası değişse bile ilk 100 çubuğun ö
 # --- 2) eğitim ↔ canlı eşdeğerliği: aynı fonksiyon, mum sözlüğünden gelen son çubuk = eğitim çerçevesi satırı ---
 vol = pd.Series(np.random.default_rng(3).uniform(1e5, 2e5, len(c)))
 train = G.frame("AAA", pd.DataFrame({"open": o, "high": h, "low": l, "close": c, "volume": vol}))
-cd = {"o": list(o), "h": list(h), "l": list(l), "c": list(c)}
+cd = {"o": list(o), "h": list(h), "l": list(l), "c": list(c), "v": [float(x) for x in vol]}
 s = {"close": c[-1], "av30": float(vol.rolling(30).mean().iloc[-1]), "volume": float(vol.iloc[-1])}
 live = GD.raw_row(cd, s)
-chk("eğitim-canlı eşdeğerliği: price_features son çubuğu ve göreli hacim/likidite aynı", live is not None and all(abs(live[k] - float(train[k].iloc[-1])) < 1e-9 for k in G.RAW))
+chk("eğitim-canlı eşdeğerliği: fiyat + hacim özellikleri ve göreli hacim/likidite aynı (candles.json v dahil)", live is not None and all(abs(live[k] - float(train[k].iloc[-1])) < 1e-9 for k in G.RAW))
 chk("canlı: 70 çubuktan kısa geçmişte özellik üretilmez (None)", GD.raw_row({k: v[:60] for k, v in cd.items()}, s) is None)
+chk("canlı: hacim (v) yoksa hisse puanlanmaz (eksik veriyle sessizce tahmin yok)", GD.raw_row({k: v for k, v in cd.items() if k != "v"}, s) is None)
 
 # --- 3) puanlama ---
 def model(min_tl=0.0):
@@ -57,7 +58,7 @@ def world(nst=40, nbars=130):
     for i in range(nst):
         o_, h_, l_, c_ = synth(nbars, seed=10 + i, drift=0.001 * (i % 5))
         n = f"S{i:02d}"
-        cds[n] = {"o": [round(float(x), 4) for x in o_], "h": [round(float(x), 4) for x in h_], "l": [round(float(x), 4) for x in l_], "c": [round(float(x), 4) for x in c_]}
+        cds[n] = {"o": [round(float(x), 4) for x in o_], "h": [round(float(x), 4) for x in h_], "l": [round(float(x), 4) for x in l_], "c": [round(float(x), 4) for x in c_], "v": [float(1e6 + 1e4 * (j % 7)) for j in range(nbars)]}
         stocks.append({"name": n, "description": n, "close": cds[n]["c"][-1], "av30": 1e6 + i, "volume": 1.2e6, "change": 1.0})
     dates = [str(d.date()) for d in pd.bdate_range("2026-06-08", periods=nbars)]
     return cds, stocks, dates
@@ -95,7 +96,7 @@ with tempfile.TemporaryDirectory() as td:
     chk("günlük akış: aynı gün ikinci çalıştırma kaydı çoğaltmaz (idempotent)", len(json.loads((td / "gunici_live.json").read_text(encoding="utf-8"))["days"]) == 1)
     nd = str(pd.bdate_range(last, periods=2)[1].date())
     for st in stocks:
-        cc = cds[st["name"]]; cc["o"].append(cc["c"][-1]); cc["h"].append(cc["c"][-1] * 1.01); cc["l"].append(cc["c"][-1] * 0.99); cc["c"].append(round(cc["c"][-1] * 1.02, 4)); st["close"] = cc["c"][-1]
+        cc = cds[st["name"]]; cc["o"].append(cc["c"][-1]); cc["h"].append(cc["c"][-1] * 1.01); cc["l"].append(cc["c"][-1] * 0.99); cc["c"].append(round(cc["c"][-1] * 1.02, 4)); cc["v"].append(1.1e6); st["close"] = cc["c"][-1]
     (site / "candles.json").write_text(json.dumps({"dates": dates + [nd], "stocks": cds}), encoding="utf-8")
     (site / "data.json").write_text(json.dumps({"stocks": stocks}), encoding="utf-8")
     (site / "history.json").write_text(json.dumps({"index": {"last": nd}, "stocks": {}}), encoding="utf-8")
@@ -104,6 +105,23 @@ with tempfile.TemporaryDirectory() as td:
     chk("günlük akış: yeni günde önceki günün tahminleri gerçek açılış->kapanışla çözülür", len(L["days"]) == 2 and L["days"][0].get("res") and L["days"][0]["to"] == nd)
     (site / "history.json").write_text(json.dumps({"index": {"last": dates[-1]}, "stocks": {}}), encoding="utf-8")
     chk("günlük akış: mum verisi güncel değilse (tarih uyuşmazlığı) puanlama atlanır, dosya bozulmaz", GD.run(str(site), root=td, force=True) == 0 and len(json.loads((td / "gunici_live.json").read_text(encoding="utf-8"))["days"]) == 2)
+
+# --- 5b) hacimsiz mum verisi (history.py henüz yenilemedi): puanlama atlanır, dosya yazılmaz ---
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td); site = td / "site"; site.mkdir()
+    (td / "gunici_model.json").write_text(json.dumps(model()), encoding="utf-8")
+    (site / "data.json").write_text(json.dumps({"stocks": stocks}), encoding="utf-8")
+    (site / "history.json").write_text(json.dumps({"index": {"last": dates[-1]}, "stocks": {}}), encoding="utf-8")
+    (site / "candles.json").write_text(json.dumps({"dates": dates, "stocks": {n: {k: v for k, v in c.items() if k != "v"} for n, c in cds.items()}}), encoding="utf-8")
+    GD.run(str(site), root=td, force=True)
+    chk("hacimsiz mum verisi: puanlama atlanır, canlı kayıt/bugünkü dosya yazılmaz", not (td / "gunici_live.json").exists() and not (td / "gunici_today.json").exists())
+
+# --- 5c) history.make_candles hacmi (v) üretir: yuvarlanmış lot, eksik gün None ---
+import history as H
+_ix = pd.bdate_range("2026-01-01", periods=140)
+_df = pd.DataFrame({"open": 1.0, "high": 2.0, "low": 0.5, "close": 1.5, "volume": np.arange(140, dtype=float) + 1000.4}, index=_ix); _df.loc[_ix[-3], "volume"] = np.nan
+_c = H.make_candles({"AAA": _df.tail(135)}, _ix)["stocks"]["AAA"]
+chk("mum verisi: v (hacim) yazılır, lot yuvarlanır, eksik hacim None, uzunluk 130 (o/h/l/c ile aynı)", len(_c["v"]) == len(_c["c"]) == 130 and _c["v"][-1] == 1139 and _c["v"][-3] is None and _c["v"][-2] == 1138)
 
 # --- 6) gerçek model sağlığı ---
 mp = ROOT / "gunici_model.json"

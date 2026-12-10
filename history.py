@@ -28,18 +28,20 @@ CANDLE_BARS = 130
 
 
 def make_candles(frames: dict, axis_idx) -> dict:
-    """Mum grafiği için son CANDLE_BARS günün açılış/yüksek/düşük/kapanış değerleri (ortak tarih ekseni; eksik gün None)."""
+    """Mum grafiği için son CANDLE_BARS günün açılış/yüksek/düşük/kapanış ve HACİM (v, lot) değerleri (ortak tarih ekseni; eksik gün None). Hacim gün içi eğilim modelinin özellikleri içindir."""
     axis = [str(d)[:10] for d in list(axis_idx)[-CANDLE_BARS:]]
     pos = {d: i for i, d in enumerate(axis)}
     out = {"dates": axis, "stocks": {}}
     for nm, df in frames.items():
-        o, h, l, c = ([None] * len(axis) for _ in range(4))
-        for d, row in zip(df.index, df[["open", "high", "low", "close"]].to_numpy()):
+        o, h, l, c, v = ([None] * len(axis) for _ in range(5))
+        vol = df["volume"].to_numpy() if "volume" in df.columns else [np.nan] * len(df)
+        for d, row, vv in zip(df.index, df[["open", "high", "low", "close"]].to_numpy(), vol):
             i = pos.get(str(d)[:10])
             if i is not None and not np.isnan(row).any():
                 o[i], h[i], l[i], c[i] = (round(float(x), 3) for x in row)
+                v[i] = None if vv is None or np.isnan(vv) else round(float(vv))
         if sum(x is not None for x in c) >= CANDLE_BARS // 2:
-            out["stocks"][nm] = {"o": o, "h": h, "l": l, "c": c}
+            out["stocks"][nm] = {"o": o, "h": h, "l": l, "c": c, "v": v}
     return out
 
 
