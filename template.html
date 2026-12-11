@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Borsa Komitesi</title>
+<title>Endeksa</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12b886">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -25,6 +25,22 @@ nav{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--mute);cursor:pointer;text-decoration:none;font-size:13.5px}
 .nav a:hover{color:var(--text);background:var(--panel2)}
 .nav a.active{color:#fff;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 6px 18px -6px var(--accent)}
+.an-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 14px}.an-h h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em}.an-h .sub{font-size:13px}
+.an-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}.an-c{display:flex;flex-direction:column;gap:14px}
+.an-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.an-kc{border-radius:18px;padding:14px 14px 12px;color:#fff;box-shadow:0 10px 26px -12px var(--accent)}.an-kc b{display:block;font-size:30px;line-height:1.05;margin-top:4px}.an-kc span{font-size:12px;opacity:.9}
+.an-k1{background:linear-gradient(135deg,#7c3aed,#2563eb)}.an-k2{background:linear-gradient(135deg,#0d9488,#16a34a)}.an-k3{background:linear-gradient(135deg,#ea580c,#db2777)}
+.an-card{background:linear-gradient(180deg,var(--panel),var(--shell));border:1px solid var(--line);border-radius:20px;padding:16px 18px}.an-card h3{margin:0 0 10px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.an-row{display:flex;align-items:center;gap:10px;margin:7px 0;cursor:pointer}.an-row b{min-width:62px}.an-bar{flex:1;height:9px;border-radius:9px;background:var(--panel2);overflow:hidden}.an-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--accent2),var(--accent))}.an-row .v{min-width:44px;text-align:right;font-weight:700}
+.an-prog{height:12px;border-radius:12px;background:var(--panel2);overflow:hidden;margin:8px 0 6px}.an-prog i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.an-big{font-size:34px;font-weight:800;letter-spacing:-.02em}.an-note{font-size:12px;color:var(--mute);margin-top:6px}
+.an-ord{border:1px dashed var(--accent);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.an-cal{display:flex;justify-content:space-between;align-items:center;margin:8px 0}.an-cal .x{display:flex;gap:14px}.an-cal .x div{text-align:right}.an-cal .x b{font-size:20px;display:block}
+.an-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.an-nav a{padding:8px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13px;cursor:pointer}.an-nav a:hover{border-color:var(--accent)}
+@media(max-width:1100px){.an-g{grid-template-columns:minmax(0,1fr)}}
+.ng-h{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:var(--mute);font:600 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;padding:12px 12px 6px;cursor:pointer}
+.ng-h:hover{color:var(--text)}.ng-c{font-style:normal;transition:transform .15s}.ng.shut .ng-c{transform:rotate(-90deg)}.ng.shut .ng-b{display:none}
+.ng-b{display:flex;flex-direction:column;gap:2px}
 .side-bottom{margin-top:auto;display:flex;flex-direction:column;gap:4px}
 .side-bottom hr{border:0;border-top:1px solid var(--line);width:100%;margin:6px 0}
 .promo{margin-top:10px;border-radius:16px;padding:14px;background:linear-gradient(150deg,var(--accent2),var(--accent) 55%,#0a6b50);color:#fff;font-size:12.5px}
@@ -114,7 +130,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stro
   body{padding:0}.shell{grid-template-columns:minmax(0,1fr);border-radius:0;border:0}
   .side{flex-direction:row;align-items:center;overflow-x:auto;padding:10px;gap:6px;border-right:0;border-bottom:1px solid var(--line)}
   .brand{border:0;padding:0 8px 0 0;white-space:nowrap}.store,.promo,.side-bottom hr{display:none}
-  nav{flex-direction:row;margin:0}.nav a{white-space:nowrap;padding:8px 10px}.side-bottom{margin:0;flex-direction:row}
+  nav{flex-direction:row;margin:0}.nav a{white-space:nowrap;padding:8px 10px}.ng,.ng-b{display:contents!important}.ng-h{display:none}.side-bottom{margin:0;flex-direction:row}
   .content{padding:14px}.r1,.r2,.r3,.grid{grid-template-columns:minmax(0,1fr)}
   .topbar{flex-wrap:wrap}.hide-sm{display:none}.user span{display:none}
 }
@@ -345,50 +361,63 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 <a class="skip" href="#main">İçeriğe geç</a>
 <div class="shell">
   <aside class="side">
-    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="26" height="26"><g fill="#fff"><ellipse cx="11" cy="12" rx="7.6" ry="4.1"/></g><g fill="#fff" fill-opacity=".92"><rect x="5.3" y="3" width="4.6" height="2.7" rx="1.35"/><rect x="12.3" y="3" width="4.6" height="2.7" rx="1.35"/><rect x="5.3" y="18.3" width="4.6" height="2.7" rx="1.35"/><rect x="12.3" y="18.3" width="4.6" height="2.7" rx="1.35"/><rect x="19.6" y="9.6" width="2.7" height="4.8" rx="1.35"/></g></svg></span><div><b>Borsa Komitesi</b><div class="sub" style="line-height:1.1">BIST Trading Ofisi</div></div></div>
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="26" height="26"><g fill="#fff"><ellipse cx="11" cy="12" rx="7.6" ry="4.1"/></g><g fill="#fff" fill-opacity=".92"><rect x="5.3" y="3" width="4.6" height="2.7" rx="1.35"/><rect x="12.3" y="3" width="4.6" height="2.7" rx="1.35"/><rect x="5.3" y="18.3" width="4.6" height="2.7" rx="1.35"/><rect x="12.3" y="18.3" width="4.6" height="2.7" rx="1.35"/><rect x="19.6" y="9.6" width="2.7" height="4.8" rx="1.35"/></g></svg></span><div><b>Endeksa</b><div class="sub" style="line-height:1.1">BIST sanal ofisi</div></div></div>
     <div class="store"><span>BIST · Tüm Hisseler</span><i data-ico="chev"></i></div>
     <nav class="nav" id="nav" aria-label="Sayfalar">
-      <a data-view="kokpit"><i data-ico="award"></i>Kokpit (sade görünüm)</a>
-      <a data-view="plan"><i data-ico="list"></i>Planlar &amp; Listeler</a>
-      <a data-view="seffaflik"><i data-ico="shield"></i>Şeffaflık Panosu</a>
-      <a data-view="defter"><i data-ico="clipboard"></i>Tahmin Defterim</a>
-      <a data-view="ongoru"><i data-ico="compass"></i>Gelecek Görünümü</a>
-      <a data-view="dashboard"><i data-ico="grid"></i>Genel Bakış</a>
-      <a data-view="analiz"><i data-ico="search"></i>Analiz Masası</a>
-      <a data-view="tarama"><i data-ico="filter"></i>Tarama Senaryoları</a>
-      <a data-view="degerleme"><i data-ico="list"></i>Değerleme Tablosu</a>
-      <a data-view="halkaarz"><i data-ico="award"></i>Halka Arz</a>
-      <a data-view="ozelveri"><i data-ico="clipboard"></i>Özel Veri (Takas/AKD)</a>
-      <a data-view="grafik"><i data-ico="bars"></i>Grafik &amp; Göstergeler</a>
-      <a data-view="gunici"><i data-ico="bars"></i>Günlük Plan &amp; Gün İçi</a>
-      <a data-view="zaman"><i data-ico="compass"></i>Zaman Taraması</a>
-      <a data-view="tahmin"><i data-ico="award"></i>Tahmin Karnesi</a>
-      <a data-view="adaylar"><i data-ico="list"></i>Aday Hisseler</a>
-      <a data-view="tarayici"><i data-ico="filter"></i>Tarayıcı (tüm göstergeler)</a>
-      <a data-view="ekranlar"><i data-ico="filter"></i>Efsane Ekranları</a>
-      <a data-view="sektorler"><i data-ico="compass"></i>Sektörler</a>
-      <a data-view="atolye"><i data-ico="flask"></i>Backtest Atölyesi</a>
-      <a data-view="portfoyler"><i data-ico="wallet"></i>Portföyler</a>
-      <a data-view="gunluk"><i data-ico="clipboard"></i>İşlem Günlüğüm</a>
-      <a data-view="risk"><i data-ico="shield"></i>Risk Paneli</a>
-      <a data-view="takvim"><i data-ico="news"></i>Takvim</a>
-      <a data-view="uyari"><i data-ico="shield"></i>Uyarı Merkezi <span id="alertBadge" class="vb bad" style="margin-left:auto;display:none"></span></a>
-      <a data-view="senaryo"><i data-ico="flask"></i>Senaryo / Stres Testi</a>
-      <a data-view="aylik"><i data-ico="clipboard"></i>Aylık Rapor</a>
-      <a data-view="portfoyum"><i data-ico="award"></i>Portföyüm</a>
-      <a data-view="hesabim"><i data-ico="user"></i>Sanal Hesabım</a>
-      <a data-view="rapor"><i data-ico="clipboard"></i>Haftalık Rapor</a>
-      <a data-view="favoriler"><i data-ico="star"></i>Favoriler</a>
-      <a data-view="karsilastir"><i data-ico="columns"></i>Karşılaştır</a>
-      <a data-view="haberler"><i data-ico="news"></i>Haberler</a>
-      <a data-view="kutu"><i data-ico="clipboard"></i>Haber Kutusu <span id="inboxBadge" class="vb good" style="margin-left:auto;display:none"></span></a>
-      <a data-view="karne"><i data-ico="award"></i>Komite Karnesi</a>
-      <a data-view="arsiv"><i data-ico="clipboard"></i>Arşiv (Denetim Notları)</a>
-      <a data-view="arena"><i data-ico="award"></i>Ajan Arenası</a>
-      <a data-view="kalite"><i data-ico="trend"></i>Kaliteli ama Düşüşte</a>
-      <a data-view="yorumcu"><i data-ico="users"></i>Yorumcu Notları</a>
-      <a data-view="arastirma"><i data-ico="flask"></i>Sistem Araştırması</a>
-      <a data-view="geritest"><i data-ico="bars"></i>Geri Test</a>
+      <div class="ng" data-g="0"><button class="ng-h" type="button" aria-expanded="true">Bugün<i class="ng-c">▾</i></button><div class="ng-b">
+        <a data-view="ana"><i data-ico="grid"></i>Ana sayfa</a>
+        <a data-view="gunici"><i data-ico="bars"></i>Günlük plan &amp; gün içi</a>
+        <a data-view="uyari"><i data-ico="shield"></i>Uyarı Merkezi <span id="alertBadge" class="vb bad" style="margin-left:auto;display:none"></span></a>
+        <a data-view="takvim"><i data-ico="news"></i>Takvim</a>
+        <a data-view="haberler"><i data-ico="news"></i>Haberler</a>
+      </div></div>
+      <div class="ng" data-g="1"><button class="ng-h" type="button" aria-expanded="true">Hisseler<i class="ng-c">▾</i></button><div class="ng-b">
+        <a data-view="kokpit"><i data-ico="award"></i>Hisse kokpiti</a>
+        <a data-view="analiz"><i data-ico="search"></i>Analiz Masası</a>
+        <a data-view="adaylar"><i data-ico="list"></i>Aday Hisseler</a>
+        <a data-view="tarama"><i data-ico="filter"></i>Tarama Senaryoları</a>
+        <a data-view="tarayici"><i data-ico="filter"></i>Tarayıcı (tüm göstergeler)</a>
+        <a data-view="degerleme"><i data-ico="list"></i>Değerleme Tablosu</a>
+        <a data-view="sektorler"><i data-ico="compass"></i>Sektörler</a>
+        <a data-view="halkaarz"><i data-ico="award"></i>Halka Arz</a>
+        <a data-view="karsilastir"><i data-ico="columns"></i>Karşılaştır</a>
+        <a data-view="favoriler"><i data-ico="star"></i>Favoriler</a>
+        <a data-view="grafik"><i data-ico="bars"></i>Grafik &amp; Göstergeler</a>
+      </div></div>
+      <div class="ng" data-g="2"><button class="ng-h" type="button" aria-expanded="true">Tahmin ve kanıt<i class="ng-c">▾</i></button><div class="ng-b">
+        <a data-view="tahmin"><i data-ico="award"></i>Tahmin Karnesi</a>
+        <a data-view="karne"><i data-ico="award"></i>Komite Karnesi</a>
+        <a data-view="seffaflik"><i data-ico="shield"></i>Şeffaflık Panosu</a>
+        <a data-view="defter"><i data-ico="clipboard"></i>Tahmin Defterim</a>
+        <a data-view="ongoru"><i data-ico="compass"></i>Gelecek Görünümü</a>
+        <a data-view="zaman"><i data-ico="compass"></i>Zaman Taraması</a>
+        <a data-view="geritest"><i data-ico="bars"></i>Geri Test</a>
+        <a data-view="arastirma"><i data-ico="flask"></i>Sistem Araştırması</a>
+        <a data-view="arsiv"><i data-ico="clipboard"></i>Arşiv (Denetim Notları)</a>
+      </div></div>
+      <div class="ng" data-g="3"><button class="ng-h" type="button" aria-expanded="true">Portföy<i class="ng-c">▾</i></button><div class="ng-b">
+        <a data-view="plan"><i data-ico="list"></i>Planlar &amp; Listeler</a>
+        <a data-view="portfoyler"><i data-ico="wallet"></i>Portföyler</a>
+        <a data-view="portfoyum"><i data-ico="award"></i>Portföyüm</a>
+        <a data-view="hesabim"><i data-ico="user"></i>Sanal Hesabım</a>
+        <a data-view="gunluk"><i data-ico="clipboard"></i>İşlem Günlüğüm</a>
+        <a data-view="risk"><i data-ico="shield"></i>Risk Paneli</a>
+        <a data-view="senaryo"><i data-ico="flask"></i>Senaryo / Stres Testi</a>
+      </div></div>
+      <div class="ng" data-g="4"><button class="ng-h" type="button" aria-expanded="true">Raporlar<i class="ng-c">▾</i></button><div class="ng-b">
+        <a data-view="dashboard"><i data-ico="grid"></i>Genel bakış (eski)</a>
+        <a data-view="rapor"><i data-ico="clipboard"></i>Haftalık Rapor</a>
+        <a data-view="aylik"><i data-ico="clipboard"></i>Aylık Rapor</a>
+      </div></div>
+      <div class="ng shut" data-g="5"><button class="ng-h" type="button" aria-expanded="false">Laboratuvar<i class="ng-c">▾</i></button><div class="ng-b">
+        <a data-view="ekranlar"><i data-ico="filter"></i>Efsane Ekranları</a>
+        <a data-view="arena"><i data-ico="award"></i>Ajan Arenası</a>
+        <a data-view="atolye"><i data-ico="flask"></i>Backtest Atölyesi</a>
+        <a data-view="ozelveri"><i data-ico="clipboard"></i>Özel Veri (Takas/AKD)</a>
+        <a data-view="yorumcu"><i data-ico="users"></i>Yorumcu Notları</a>
+        <a data-view="kalite"><i data-ico="trend"></i>Kaliteli ama Düşüşte</a>
+        <a data-view="kutu"><i data-ico="clipboard"></i>Haber Kutusu <span id="inboxBadge" class="vb good" style="margin-left:auto;display:none"></span></a>
+      </div></div>
     </nav>
     <div class="side-bottom nav">
       <hr>
@@ -413,9 +442,10 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
     <div id="critBanner" class="crit" style="display:none"></div>
 
     <!-- GENEL BAKIŞ -->
+    <div class="view" id="v-ana"><div id="anaBody"></div></div>
     <!-- KOKPİT: tek ekran -->
     <div class="view" id="v-kokpit"><div class="kp-wrap">
-      <div class="kp-top"><span class="kp-brand"><span class="logo" style="width:30px;height:30px;border-radius:9px"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="#fff"><ellipse cx="11" cy="12" rx="7.6" ry="4.1"/></g></svg></span>Borsa Komitesi</span>
+      <div class="kp-top"><span class="kp-brand"><span class="logo" style="width:30px;height:30px;border-radius:9px"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="#fff"><ellipse cx="11" cy="12" rx="7.6" ry="4.1"/></g></svg></span>Endeksa</span>
         <label class="kp-search"><span class="mute">🔎</span><input id="kpIn" list="tickers" placeholder="Hisse kodu ya da şirket adı (ör. THYAO)" autocomplete="off" spellcheck="false"></label>
         <button class="kp-ib" id="palBtn" title="Komut paleti (Ctrl+K)">⌘K</button><button class="kp-ib" id="kpRefresh" title="Veriyi yenile">↻</button><button class="kp-ib" id="kpTheme" title="Tema">◐</button><button class="kp-ib" data-go="dashboard" title="Tüm sayfalar ve ayrıntılı tablolar">☰ Tüm sayfalar</button></div>
       <div class="kp-market" id="kpMarket"></div>
@@ -1612,6 +1642,7 @@ document.addEventListener("click", e => { if (view === "kalite" && e.target.clos
 
 /* ---------- Planlar & Listeler: günlük / haftalık / aylık / yıllık alış adayları + her hisse için ufka göre beklenti ve senaryolar ---------- */
 const PLAN_TABS = [["haftalik", "Haftalık", 5], ["gunluk", "Günlük", 1], ["aylik", "Aylık", 21], ["yillik", "Yıllık", 252], ["tavan", "🚀 Tavan", 1], ["guvenli", "🎯 Güvenli İfadeler", 5], ["ders", "🧭 Ders Defteri", 5]];
+let GKAR = null;
 let planTab = store.get("planTab", "haftalik"), VALEVAL = null, TAVT = null, TAVM = null, TAVL = null, ONSM = null, ONST = null, ONSL = null, YONM = null, YONT = null, YONL = null, DERS = null;
 const ONS_EV = {bedelsiz: "bedelsiz", ihale: "ihale/sözleşme", ozel_durum: "özel durum açıklaması", devre_kesici: "devre kesici", pay_ihrac: "pay ihracı", temettu: "temettü", geri_alim: "geri alım", bilanco: "bilanço", dava: "dava/ceza", pay_satis: "pay satışı", bedelli: "bedelli artırım", tedbir: "tedbir/işlem yasağı"};
 const onsBand = p => { const B = (ONSM && ONSM.bands) || []; return B.find(b => p >= b.lo && p < b.hi) || B[B.length - 1] || null; };
@@ -2052,6 +2083,43 @@ document.addEventListener("change", e => { if (e.target.id === "kpIn") kpSelect(
 document.addEventListener("keydown", e => { if (e.target.id === "kpIn" && e.key === "Enter") kpSelect(e.target.value); });
 document.addEventListener("click", e => { if (e.target.closest("#kpRefresh")) loadData(true); if (e.target.closest("#kpTheme")) $("theme").click(); });
 
+/* ---------- ENDEKSA ANA SAYFA: az yazı, tek bakışta durum ---------- */
+function renderAna() {
+  const b = $("anaBody"); if (!b) return;
+  if (!UNIVERSE.length) { b.innerHTML = '<div class="an-card">Veri yükleniyor…</div>'; return; }
+  const Z = PORT && PORT.p && PORT.p.zaman, buys = Z ? Z.orders.filter(o => o.side === "buy") : [], sells = Z ? Z.orders.filter(o => o.side === "sell") : [];
+  const safe = YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD).slice(0, 3) : [], nSafe = YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30 && r.pD >= 0.85).length : 0;
+  const tav = TAVT && TAVT.rows ? TAVT.rows.slice().sort((a, c) => c.p - a.p).slice(0, 3) : [], ons = ONST && ONST.rows ? ONST.rows.slice().sort((a, c) => c.p - a.p).slice(0, 3) : [];
+  const crit = (() => { try { return marketAlarms({watch: [...FAVS]}).filter(a => a.sev >= 3).length; } catch (e) { return 0; } })();
+  let tl = null, ol = null; try { tl = tavanLiveStats(); } catch (e) { /* kayıt yok */ } try { ol = onsetLiveStats(); } catch (e) { /* kayıt yok */ }
+  const agg = (rows, lo) => { const xs = (rows || []).filter(r => r.lo >= lo); const n = xs.reduce((a, r) => a + r.n, 0); return n ? {n, pred: xs.reduce((a, r) => a + r.pred * r.n, 0) / n, real: xs.reduce((a, r) => a + r.k, 0) / n} : null; };
+  const tc = agg(tl && tl.rows, 0.2), oc = agg(ol && ol.rows, 0.12);
+  const chip = r => `<span class="kpchip" data-x="${esc(r.n)}"><b>${esc(r.n)}</b></span>`;
+  const row = (r, p) => `<div class="an-row" data-x="${esc(r.n)}"><b>${esc(r.n)}</b><div class="an-bar"><i style="width:${Math.max(4, Math.min(100, p * 100))}%"></i></div><span class="v">${tavPct(p, 0)}</span></div>`;
+  const g = GKAR && GKAR.ozet ? GKAR : null, gd = g ? g.ozet.gun : 0, gt = g ? g.muhur.gun : 30;
+  const gTxt = !g ? "Kayıt başlamadı" : g.karar ? ({tuttu: "Tuttu", tutmadi: "Tutmadı", uzat: "Süre uzatıldı"}[g.karar] || g.karar) : `${gt - gd} gün kaldı`;
+  const o1 = buys[0];
+  const cal = (t, c) => c ? `<div class="an-cal"><span>${t}</span><span class="x"><div><span class="kps">iddia</span><b>${tavPct(c.pred, 0)}</b></div><div><span class="kps">gerçek</span><b class="${c.real < c.pred - 0.05 ? "down" : "up"}">${tavPct(c.real, 0)}</b></div></span></div>` : `<div class="an-cal"><span>${t}</span><span class="kps">kayıt toplanıyor</span></div>`;
+  b.innerHTML = `<div class="an-h"><h1>Endeksa</h1><span class="sub">${esc(TAVT && TAVT.asof || "")} kapanışı · BIST sanal ofisi · eğitim amaçlı, tavsiye değil</span></div>
+  <div class="an-g">
+    <div class="an-c">
+      <div class="an-k"><div class="an-kc an-k1"><span>Yarın AL</span><b>${buys.length}</b></div><div class="an-kc an-k2"><span>Düşmez</span><b>${nSafe}</b></div><div class="an-kc an-k3"><span>Kritik alarm</span><b>${crit}</b></div></div>
+      <div class="an-card"><h3>Düşmez (5 gün, %5'ten fazla)</h3>${safe.length ? safe.map(r => row(r, r.pD)).join("") : '<span class="kps">Henüz tahmin yok.</span>'}</div>
+    </div>
+    <div class="an-c">
+      <div class="an-card"><h3>Gün içi model: karar kapısı</h3><div class="an-big">${gd}<span class="kps"> / ${gt} gün</span></div><div class="an-prog"><i style="width:${Math.min(100, gd / gt * 100)}%"></i></div><div class="kps">${esc(gTxt)} · kurallar mühürlü, ${gt}. günde tuttu / tutmadı denir.</div></div>
+      <div class="an-card"><h3>Tavan adayı (yarın)</h3>${tav.map(r => row(r, r.p)).join("") || '<span class="kps">Aday yok.</span>'}<h3 style="margin-top:12px">Tavan öncesi (3 gün)</h3>${ons.map(r => row(r, r.p)).join("") || '<span class="kps">Aday yok.</span>'}</div>
+      <div class="an-card"><h3>Yarının emri</h3>${o1 ? `<div class="an-ord"><span><b>AL ${esc(o1.n)}</b><div class="kps">sanal portföy · yön iddiası yok</div></span><b>${o1.amount ? fmt(o1.amount, 0) + " TL" : ""}</b></div>${buys.length > 1 ? `<div class="kps" style="margin-top:6px">+${buys.length - 1} emir daha</div>` : ""}` : '<span class="kps">Yarın için alış emri yok.</span>'}${sells.length ? `<div class="kps" style="margin-top:6px">${sells.length} satış emri</div>` : ""}</div>
+    </div>
+    <div class="an-c">
+      <div class="an-card"><h3>Canlı kalibrasyon: iddia / gerçek</h3>${cal("Tavan (yüksek olasılıklar)", tc)}${cal("Tavan öncesi", oc)}<div class="an-note">Model iddiası gerçekten tuttu mu? Fark büyükse olasılıklar düzeltilir.</div></div>
+      <div class="an-card"><h3>Son durum</h3><div class="an-cal"><span>Veri</span><b class="${DH && DH.label === "İYİ" ? "up" : DH && DH.label === "KÖTÜ" ? "down" : ""}">${esc(DH ? DH.label : "–")}</b></div><div class="an-cal"><span>Tahmin günü</span><b>${esc(YONT && YONT.asof || TAVT && TAVT.asof || "–")}</b></div></div>
+    </div>
+  </div>
+  <div class="an-nav"><a data-go="tahmin">Tahmin karnesi</a><a data-go="gunici">Günlük plan</a><a data-go="adaylar">Aday hisseler</a><a data-go="kokpit">Hisse kokpiti</a><a data-go="portfoyum">Portföyüm</a></div>`;
+}
+document.addEventListener("click", e => { if (view !== "ana") return; const x = e.target.closest("[data-x]"); if (x && x.dataset.x) { e.preventDefault(); e.stopPropagation(); openDetail(x.dataset.x); } }, true);
+
 /* ---------- WOW KATMANI: Şeffaflık Panosu, karar yolu, güven rozeti, komut paleti, paylaşım kartı, Tahmin Defterim ---------- */
 const trFold = s => String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
 const todayTR = () => new Date().toLocaleDateString("sv-SE", {timeZone: "Europe/Istanbul"});
@@ -2223,7 +2291,7 @@ function buildCardCanvas(s) {
   const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0b1016"); bg.addColorStop(1, "#111a22"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const gl = g.createRadialGradient(W * 0.8, 120, 10, W * 0.8, 120, 520); gl.addColorStop(0, ac + "55"); gl.addColorStop(1, "#00000000"); g.fillStyle = gl; g.fillRect(0, 0, W, 700);
   g.fillStyle = "#12b886"; cardRR(g, 64, 60, 56, 56, 16); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.ellipse(92, 88, 17, 9, 0, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#e8eef4"; g.font = "700 30px " + F; g.fillText("Borsa Komitesi", 136, 98); g.fillStyle = "#8a96a3"; g.font = "400 24px " + F; g.textAlign = "right"; g.fillText(new Date().toLocaleString("tr-TR", {timeZone: "Europe/Istanbul", dateStyle: "short", timeStyle: "short"}), W - 64, 98); g.textAlign = "left";
+  g.fillStyle = "#e8eef4"; g.font = "700 30px " + F; g.fillText("Endeksa", 136, 98); g.fillStyle = "#8a96a3"; g.font = "400 24px " + F; g.textAlign = "right"; g.fillText(new Date().toLocaleString("tr-TR", {timeZone: "Europe/Istanbul", dateStyle: "short", timeStyle: "short"}), W - 64, 98); g.textAlign = "left";
   g.fillStyle = "#ffffff"; g.font = "800 120px " + F; g.fillText(s.name, 64, 270);
   g.fillStyle = "#8a96a3"; g.font = "400 30px " + F; g.fillText(trSector(s.sector) + (s.description ? " · " + String(s.description).slice(0, 38) : ""), 64, 322);
   g.fillStyle = "#e8eef4"; g.font = "700 56px " + F; const pxT = fmt(s.close) + " TL", pxW = g.measureText(pxT).width; g.fillText(pxT, 64, 410); g.fillStyle = s.change > 0 ? "#a3e635" : s.change < 0 ? "#ff6b6b" : "#9aa6b2"; g.font = "700 40px " + F; g.fillText((s.change > 0 ? "+" : "") + fmt(s.change) + "%", 64 + pxW + 26, 410);
@@ -2241,7 +2309,7 @@ async function shareCard(s) {
   let cv; try { cv = buildCardCanvas(s); } catch (e) { toast("Kart oluşturulamadı"); return; }
   const blob = await new Promise(res => cv.toBlob(res, "image/png")); if (!blob) { toast("Kart oluşturulamadı"); return; }
   const file = new File([blob], `${s.name}_muhur_${todayTR()}.png`, {type: "image/png"});
-  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: `${s.name} · Borsa Komitesi`, text: "Eğitim amaçlıdır, yatırım tavsiyesi değildir."}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: `${s.name} · Endeksa`, text: "Eğitim amaçlıdır, yatırım tavsiyesi değildir."}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Kart indirildi");
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-cardpng]"); if (!b) return; e.preventDefault(); const s = UNIVERSE.find(x => x.name === kpSym); if (s) shareCard(s); });
@@ -2715,7 +2783,7 @@ async function arOpen(d) {
 document.addEventListener("click", e => {
   const o = e.target.closest("[data-ardoc]"); if (o) { arOpen(o.dataset.ardoc); return; }
   const p = e.target.closest("[data-arpdf]"); if (p) { const h = $("arMd"); if (!h) return; const w = window.open("", "_blank"); if (!w) { toast("Açılır pencere engellendi"); return; }
-    w.document.write(`<!doctype html><meta charset="utf-8"><title>Borsa Komitesi ${esc(p.dataset.arpdf)}</title><style>body{font:13px/1.5 Arial,sans-serif;margin:24px;color:#111}table{border-collapse:collapse;font-size:11px}td,th{border:1px solid #bbb;padding:2px 5px}h2{border-bottom:1px solid #ccc}blockquote{border-left:3px solid #c80;margin:6px 0;padding-left:8px;color:#555}</style>${h.innerHTML}`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>Endeksa ${esc(p.dataset.arpdf)}</title><style>body{font:13px/1.5 Arial,sans-serif;margin:24px;color:#111}table{border-collapse:collapse;font-size:11px}td,th{border:1px solid #bbb;padding:2px 5px}h2{border-bottom:1px solid #ccc}blockquote{border-left:3px solid #c80;margin:6px 0;padding-left:8px;color:#555}</style>${h.innerHTML}`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
 });
 
 /* ---------- Senaryo / Stres testi: piyasa şoku altında pozisyonlar ---------- */
@@ -4189,11 +4257,11 @@ const notifyOn = () => store.get("notifOn", false) && "Notification" in window &
 function checkAlerts() {
   if (!baseResults.length) return;
   const strong = baseResults.filter(([, r]) => r.score >= 3).map(([s]) => s.name);
-  document.title = (strong.length ? `(${strong.length}) ` : "") + "Borsa Komitesi";
+  document.title = (strong.length ? `(${strong.length}) ` : "") + "Endeksa";
   const seen = new Set(store.get("strongSeen", [])), negNow = [...FAVS].filter(n => NEWS[n] && NEWS[n].score <= -2), negSeen = new Set(store.get("negSeen", []));
   if (notifyOn() && store.get("alertsPrimed", false)) {
     const fresh = strong.filter(n => !seen.has(n)), negNew = negNow.filter(n => !negSeen.has(n));
-    if (fresh.length) new Notification("Borsa Komitesi: yeni güçlü aday", {body: fresh.join(", ")});
+    if (fresh.length) new Notification("Endeksa: yeni güçlü aday", {body: fresh.join(", ")});
     if (negNew.length) new Notification("Favorilerde olumsuz haber", {body: negNew.join(", ")});
   }
   const leadNow = [...FAVS].filter(n => { const s = UNIVERSE.find(x => x.name === n), t = s && mtfTier(s); return t && (t.id === "uyumlu" || t.id === "hlider"); }), leadSeen = new Set(store.get("leadSeen", []));
@@ -4548,6 +4616,7 @@ function refreshView() {
   else if (view === "ozelveri") renderOzelVeri();
   else if (view === "arsiv") renderArsiv();
   else if (view === "arena") renderArena();
+  else if (view === "ana") renderAna();
   else if (view === "kokpit") renderKokpit();
   else if (view === "seffaflik") renderSeffaflik();
   else if (view === "defter") renderDefter();
@@ -4587,10 +4656,12 @@ function show(v) {
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("show", el.id === "v-" + v));
   const activeKey = v === "adaylar" && $("favonly").checked ? "favoriler" : v;
   document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("active", a.dataset.view === activeKey));
+  document.querySelectorAll(".ng").forEach(g => { if (g.querySelector("a.active") && g.classList.contains("shut")) { g.classList.remove("shut"); g.firstElementChild.setAttribute("aria-expanded", "true"); } });
   render();
   if (location.hash.slice(1) !== activeKey) history.replaceState(null, "", "#" + activeKey);
   window.scrollTo(0, 0); try { polishA11y(); } catch (e) { /* cila isteğe bağlı */ }
 }
+document.querySelectorAll(".ng-h").forEach(h => h.addEventListener("click", () => { const g = h.parentElement, s = g.classList.toggle("shut"); h.setAttribute("aria-expanded", s ? "false" : "true"); }));
 document.querySelectorAll(".nav a").forEach(a => a.addEventListener("click", () => { closeDetail(); if (a.dataset.view === "kokpit") kpSym = null; /* menüden Kokpit'e her girişte seçim sıfırlanır */ show(a.dataset.view); }));
 document.querySelectorAll("[data-go]").forEach(b => { b.dataset.bound = "1"; b.addEventListener("click", () => show(b.dataset.go)); });
 /* Sonradan üretilen düğmeler (örn. Günlük Brifing → "Günlük planı aç") sayfa yüklenirken bağlanamaz: delege dinleyici. Kokpit/Şeffaflık/Gelecek Görünümü kendi dinleyicilerini kullanır. */
@@ -4685,6 +4756,7 @@ async function loadAux() {
   late.push(hj("yon_live.json").then(m => { if (m && m.days) YONL = m; }));
   late.push(hj("tavan_onset.json").then(m => { if (m && m.model) ONSM = m; }));
   late.push(hj("tavan_onset_today.json").then(m => { if (m && m.rows) ONST = m; }));
+  late.push(hj("gunici_karar.json").then(m => { if (m && m.muhur) GKAR = m; }));
   late.push(hj("tavan_onset_live.json").then(m => { if (m && m.days) ONSL = m; }));
   late.push(hj("seal_hist.json").then(m => { if (m && m.stocks) SEALHIST = m; }));
   if (!TECHSEAL) late.push(hj("tech_seal.json").then(m => { if (m && m.h) TECHSEAL = m; }));
@@ -4804,7 +4876,7 @@ if (first.startsWith("grafik=")) { chSym = decodeURIComponent(first.slice(7)).to
 if (first.startsWith("paylas=")) { try { window.__share = shareDecode(first.slice(7)); } catch (err) { window.__share = null; } first = "dashboard"; setTimeout(() => { if (window.__share) { shareApply(window.__share); window.__share = null; history.replaceState(null, "", "#dashboard"); } }, 2500); }
 if (first.startsWith("h=")) { pendingOpen = decodeURIComponent(first.slice(2)).toUpperCase(); first = "dashboard"; }
 syncNotifUi();
-show(["kokpit", "seffaflik", "defter", "ongoru", "dashboard", "analiz", "tarama", "halkaarz", "ozelveri", "arsiv", "arena", "kalite", "yorumcu", "grafik", "gunici", "gunluk", "risk", "takvim", "uyari", "senaryo", "aylik", "zaman", "tahmin", "adaylar", "tarayici", "atolye", "hesabim", "rapor", "kutu", "ekranlar", "sektorler", "portfoyler", "portfoyum", "favoriler", "karsilastir", "haberler", "karne", "arastirma", "geritest", "ayarlar", "yardim"].includes(first) ? first : "kokpit");
+show(["ana", "kokpit", "seffaflik", "defter", "ongoru", "dashboard", "analiz", "tarama", "halkaarz", "ozelveri", "arsiv", "arena", "kalite", "yorumcu", "grafik", "gunici", "gunluk", "risk", "takvim", "uyari", "senaryo", "aylik", "zaman", "tahmin", "adaylar", "tarayici", "atolye", "hesabim", "rapor", "kutu", "ekranlar", "sektorler", "portfoyler", "portfoyum", "favoriler", "karsilastir", "haberler", "karne", "arastirma", "geritest", "ayarlar", "yardim"].includes(first) ? first : "ana");
 loadData(false);
 startTourIfFirst();
 </script>
