@@ -94,6 +94,57 @@ def live_factor(live, hit=lambda t: t[2], min_days=1):
     f = (hits + CAL_PRIOR) / (sp + CAL_PRIOR)
     return round(min(max(f, CAL_RANGE[0]), CAL_RANGE[1]), 3), n
 
+CAL_EDGES = [0.0, 0.05, 0.10, 0.20, 0.40, 1.01]   # olasılık dilimleri (model olasılığı pm)
+CAL_BIN_MIN = 15      # dilimde en az bu kadar çözülmüş tahmin yoksa o dilim genel faktöre yaslanır
+CAL_BIN_PRIOR = 20.0  # dilim düzeltmesinin genel faktöre çekildiği "sanal gözlem" sayısı (az veride genel faktör geçerli)
+
+
+def live_curve(live, hit=lambda t: t[2], min_days=1):
+    """Dilime göre canlı kalibrasyon: tek çarpan yerine model olasılığı -> düzeltilmiş olasılık eğrisi.
+    Her dilimin gerçek isabet oranı genel faktöre doğru çekilir (az veride genel faktör), sonra eğri tekdüze yapılır (sıralama bozulmaz).
+    Dönüş: (eğri [[x, y], ...] ya da None, dilim özeti listesi). Veri yetersizse (None, [])."""
+    fg, n_all = live_factor(live, hit, min_days)
+    if n_all < CAL_MIN_N:
+        return None, []
+    if fg == 1.0 and sum(1 for e in (live or {}).get("days", []) if e.get("res")) < min_days:
+        return None, []
+    rows = [(t[1], hit(t)) for e in (live or {}).get("days", []) for t in e.get("res", [])]
+    knots, info = [], []
+    for lo, hi in zip(CAL_EDGES[:-1], CAL_EDGES[1:]):
+        xs = [(p, h) for p, h in rows if lo <= p < hi]
+        nb = len(xs)
+        x = sum(p for p, _ in xs) / nb if nb else (lo + min(hi, 1.0)) / 2
+        hits = sum(h for _, h in xs)
+        if nb < CAL_BIN_MIN:
+            y = fg * x; w = 1.0
+        else:
+            y = (hits + CAL_BIN_PRIOR * fg * x) / (nb + CAL_BIN_PRIOR); w = nb + CAL_BIN_PRIOR
+            y = min(max(y, CAL_RANGE[0] * x), CAL_RANGE[1] * x)
+        knots.append([x, y, w]); info.append([lo, round(min(hi, 1.0), 2), nb, round(x, 4), round(hits / nb, 4) if nb else None, round(y / x, 3) if x else None])
+    blocks = []                                  # ağırlıklı tekdüze (azalmayan) eğri: ihlal eden komşu bloklar havuzlanır
+    for x, y, w in knots:
+        blocks.append([y, w, [x]])
+        while len(blocks) > 1 and blocks[-2][0] > blocks[-1][0]:
+            b2, b1 = blocks[-1], blocks[-2]
+            wt = b1[1] + b2[1]; blocks[-2:] = [[(b1[0] * b1[1] + b2[0] * b2[1]) / wt, wt, b1[2] + b2[2]]]
+    curve = [[round(x, 5), round(b[0], 5)] for b in blocks for x in b[2]]
+    return curve, info
+
+
+def apply_cal(pm, cal):
+    """cal: genel faktör (sayı) ya da live_curve eğrisi. Eğri dışında uçtaki oranla ölçeklenir; sonuç [0, 1]."""
+    if not isinstance(cal, list):
+        return pm * cal
+    if pm <= cal[0][0]:
+        return min(1.0, pm * (cal[0][1] / cal[0][0] if cal[0][0] else 1.0))
+    if pm >= cal[-1][0]:
+        return min(1.0, pm * (cal[-1][1] / cal[-1][0]))
+    for (x0, y0), (x1, y1) in zip(cal[:-1], cal[1:]):
+        if x0 <= pm <= x1:
+            return y0 if x1 == x0 else y0 + (y1 - y0) * (pm - x0) / (x1 - x0)
+    return pm * cal[-1][1] / cal[-1][0]
+
+
 def score(stocks, days, model, now_ts, cal=1.0):
     M = model["model"]; F, mu, sd, b, iso = M["feats"], M["mu"], M["sd"], M["b"], M["iso"]
     rows = []
@@ -110,7 +161,7 @@ def score(stocks, days, model, now_ts, cal=1.0):
         lin = b[0] + sum(bi * zi for bi, zi in zip(b[1:], z))
         praw = 1 / (1 + math.exp(-max(-30, min(30, lin))))
         contrib = sorted(((bi * zi, k) for bi, zi, k in zip(b[1:], z, F)), reverse=True)
-        rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(interp(iso, praw) * cal, 4), "pm": round(interp(iso, praw), 4), "praw": round(praw, 4), "streak": f["streak"],
+        rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(apply_cal(interp(iso, praw), cal), 4), "pm": round(interp(iso, praw), 4), "praw": round(praw, 4), "streak": f["streak"],
                      "rvol": round(s["volume"] / s["av30"], 2), "tl": round(s["av30"] * s["close"] / 1e6, 1), "atr": round(s["atr"] / s["close"] * 100, 1), "ipo": bool(f["ipo"]), "tavan": is_tavan(s),
                      "why": [k for c, k in contrib[:3] if c > 0.05]})
     rows.sort(key=lambda r: (-r["p"], -r["praw"]))   # kalibre değer basamaklı olabilir: eşitlikte ham olasılık sıralar
@@ -159,7 +210,7 @@ def onset_score(stocks, days, hist, model, mkt_tav, cal=1.0):
         lin = b[0] + sum(bi * zi for bi, zi in zip(b[1:], z))
         praw = 1 / (1 + math.exp(-max(-30, min(30, lin))))
         contrib = sorted(((bi * zi, k) for bi, zi, k in zip(b[1:], z, F)), reverse=True)
-        rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(interp(iso, praw) * cal, 4), "pm": round(interp(iso, praw), 4), "praw": round(praw, 4),
+        rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(apply_cal(interp(iso, praw), cal), 4), "pm": round(interp(iso, praw), 4), "praw": round(praw, 4),
                      "cnt60": f["cnt60"], "since": int(round(math.expm1(f["since"]))), "rvol": round(s["volume"] / s["av30"], 2), "tl": round(s["av30"] * s["close"] / 1e6, 1),
                      "atr": round(s["atr"] / s["close"] * 100, 1), "d52": round(f["dist52"], 1), "why": [k for c, k in contrib[:3] if c > 0.05]})
     rows.sort(key=lambda r: (-r["p"], -r["praw"]))
@@ -230,13 +281,14 @@ def run(site, root=HERE, now=None, force=False):
             cur_px = {s["name"]: s["close"] for s in stocks if s.get("close")}
             e["res"] = [[t[0], t[1], 1 if t[0] in hitset else 0] + ([round((cur_px[t[0]] / t[5] - 1) * 100, 2) if t[0] in cur_px and t[5] else None] + list(t[2:5]) if len(t) >= 6 else []) for t in e["p"] if t[0] in present]; e["next"] = trade_date; e["ctx2"] = {"mt": len(hitset)}   # [ad, p, tavan, ertesi gün getirisi %, seri, ATR%, işlem mn TL]
     cal, cal_n = live_factor(live)
-    rows = score(stocks, state["days"], model, now_ts, cal)
+    curve, cal_bins = live_curve(live)
+    rows = score(stocks, state["days"], model, now_ts, curve or cal)
     if not any(e["d"] == trade_date for e in live["days"]):
         live["days"].append({"d": trade_date, "p": [[r["n"], r["pm"], r["streak"], r["atr"], r["tl"], r["px"]] for r in rows[:TOP_LIVE]], "ctx": {"mt": len(hit)}})
     live["days"] = live["days"][-120:]
     prev = {t[0]: t[1] for e in live["days"][-2:-1] for t in e["p"]}
     out = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(rows), "tavanToday": [{"n": n, "pPrev": prev.get(n)} for n in hit],
-           "rows": rows[:100], "stateDays": len(state["days"]), "seed": state.get("seed"), "modelDataTo": model.get("dataTo"), "cal": cal, "calN": cal_n}
+           "rows": rows[:100], "stateDays": len(state["days"]), "seed": state.get("seed"), "modelDataTo": model.get("dataTo"), "cal": cal, "calN": cal_n, "calCurve": curve, "calBins": cal_bins}
     (root / "tavan_today.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (root / "tavan_state.json").write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (root / "tavan_live.json").write_text(json.dumps(live, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -246,7 +298,8 @@ def run(site, root=HERE, now=None, force=False):
         olive = jload(root / "tavan_onset_live.json") or {"days": []}
         onset_resolve(olive, state["days"], stocks)
         ocal, ocal_n = live_factor(olive, hit=lambda t: 1 if t[2] > 0 else 0, min_days=3)    # res = [ad, p, ilk tavan günü (0=yok), ...]
-        orows = onset_score(stocks, state["days"], hist, omodel, len(hit), ocal)
+        ocurve, ocal_bins = live_curve(olive, hit=lambda t: 1 if t[2] > 0 else 0, min_days=3)
+        orows = onset_score(stocks, state["days"], hist, omodel, len(hit), ocurve or ocal)
         evt = jload(root / "tavan_olay_today.json") or {}
         evs = evt.get("ev", {}) if evt.get("asof") == trade_date else {}
         for r in orows:
@@ -255,7 +308,7 @@ def run(site, root=HERE, now=None, force=False):
         if not any(e["d"] == trade_date for e in olive["days"]):
             olive["days"].append({"d": trade_date, "ctx": {"mt": len(hit)}, "p": [[r["n"], r["pm"], r["px"], r["atr"], r["tl"], r["cnt60"], r["since"]] for r in orows[:ONSET_TOP]], "ev": {r["n"]: r["ev"] for r in orows[:ONSET_TOP] if r.get("ev")}, "cov": evt.get("covered", 0) if evs or evt.get("asof") == trade_date else 0})
         olive["days"] = olive["days"][-120:]
-        oout = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(orows), "rows": orows[:60], "stateDays": len(state["days"]), "modelDataTo": omodel.get("dataTo"), "cal": ocal, "calN": ocal_n}
+        oout = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(orows), "rows": orows[:60], "stateDays": len(state["days"]), "modelDataTo": omodel.get("dataTo"), "cal": ocal, "calN": ocal_n, "calCurve": ocurve, "calBins": ocal_bins}
         (root / "tavan_onset_today.json").write_text(json.dumps(oout, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (root / "tavan_onset_live.json").write_text(json.dumps(olive, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         extra += ["tavan_onset_today.json", "tavan_onset_live.json"]

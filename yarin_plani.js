@@ -261,9 +261,10 @@ function main() {
   if (text.length > 14000) text = text.slice(0, 13950) + "\n… (devamı sitede)";   // GitHub yorumu uzun olabilir; Telegram'da notify.js 3800'lük parçalara böler
   if (DRY) return console.log(text);
   const prev = fs.existsSync("alerts.txt") ? fs.readFileSync("alerts.txt", "utf8").trim() : "";
-  fs.writeFileSync("alerts.txt", (prev ? prev + "\n\n" : `Borsa Komitesi ${now.date}\n\n`) + text);
+  fs.writeFileSync("alerts.txt", (prev ? prev + "\n\n" : `Endeksa ${now.date}\n\n`) + text);
   /* açılış öncesi güncelleme (sabah_guncelleme.js) bu plana göre yeni haberleri arar: plandaki ve eldeki hisseler, plan yazıldığı an */
   state.plan = {for: nxt.iso, at: Math.floor(Date.now() / 1000), names: {zaman: [...new Set(buys.concat(sells).map(o => o.n))], pozisyon: (z.pos || []).map(x => x.n), haftalik: P.haftalik.map(s => s.n), gunluk: P.gunluk.map(s => s.n), tavan: cands.map(r => r.n).concat(oc.map(r => r.n))}};
+  { const kb = sbBrief(sb), ar = sb.find(r => r.id === "aralik5"); fs.writeFileSync("karne_ozet.json", JSON.stringify({asof: now.date, good: kb.good.length, bad: kb.bad.length, wait: kb.wait.length, goodL: kb.goodL, badL: kb.badL, kapsam: ar && ar.real != null ? Math.round(ar.real * 100) : null})); }   // ana sayfa için kısa karne özeti
   state.last = now.date; fs.writeFileSync("plan_state.json", JSON.stringify(state));
   console.log(`yarin_plani: ${now.date} → ${nxt.iso} planı eklendi (${text.length} karakter), açık sorun ${open.length}, kapanan ${closedNow.length}`);
 }

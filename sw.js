@@ -1,4 +1,4 @@
-/* Borsa Komitesi servis çalışanı. Sayfa, kod ve canlı veri: ağ öncelikli (çevrimdışıyken son kopya). Ağır ve yavaş değişen araştırma dosyaları:
+/* Endeksa servis çalışanı. Sayfa, kod ve canlı veri: ağ öncelikli (çevrimdışıyken son kopya). Ağır ve yavaş değişen araştırma dosyaları:
    önce önbellekten göster, arkadan yenile (tekrar ziyaretler çok hızlı açılır). */
 const CACHE = "borsa-komitesi-v3";
 const SWR = /\/(research|mtf_composite|mtf_research|mtf_walkforward|daytrade_research|overnight_research|limit_research|ipo_research|kurul2_research|macro_research|viop_research|calendar_research|tech_seal|forecast|forecast_live|veri_polisi|tech_seal_long|fields|ohlcv|candles|screener)\.json$/;

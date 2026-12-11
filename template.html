@@ -25,19 +25,37 @@ nav{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--mute);cursor:pointer;text-decoration:none;font-size:13.5px}
 .nav a:hover{color:var(--text);background:var(--panel2)}
 .nav a.active{color:#fff;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 6px 18px -6px var(--accent)}
-.an-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 14px}.an-h h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em}.an-h .sub{font-size:13px}
-.an-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}.an-c{display:flex;flex-direction:column;gap:14px}
-.an-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.an-kc{border-radius:18px;padding:14px 14px 12px;color:#fff;box-shadow:0 10px 26px -12px var(--accent)}.an-kc b{display:block;font-size:30px;line-height:1.05;margin-top:4px}.an-kc span{font-size:12px;opacity:.9}
-.an-k1{background:linear-gradient(135deg,#7c3aed,#2563eb)}.an-k2{background:linear-gradient(135deg,#0d9488,#16a34a)}.an-k3{background:linear-gradient(135deg,#ea580c,#db2777)}
-.an-card{background:linear-gradient(180deg,var(--panel),var(--shell));border:1px solid var(--line);border-radius:20px;padding:16px 18px}.an-card h3{margin:0 0 10px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
-.an-row{display:flex;align-items:center;gap:10px;margin:7px 0;cursor:pointer}.an-row b{min-width:62px}.an-bar{flex:1;height:9px;border-radius:9px;background:var(--panel2);overflow:hidden}.an-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--accent2),var(--accent))}.an-row .v{min-width:44px;text-align:right;font-weight:700}
-.an-prog{height:12px;border-radius:12px;background:var(--panel2);overflow:hidden;margin:8px 0 6px}.an-prog i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444)}
-.an-big{font-size:34px;font-weight:800;letter-spacing:-.02em}.an-note{font-size:12px;color:var(--mute);margin-top:6px}
-.an-ord{border:1px dashed var(--accent);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.an-cal{display:flex;justify-content:space-between;align-items:center;margin:8px 0}.an-cal .x{display:flex;gap:14px}.an-cal .x div{text-align:right}.an-cal .x b{font-size:20px;display:block}
-.an-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.an-nav a{padding:8px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13px;cursor:pointer}.an-nav a:hover{border-color:var(--accent)}
-@media(max-width:1100px){.an-g{grid-template-columns:minmax(0,1fr)}}
+body.an .side,body.an .topbar,body.an #critBanner{display:none!important}
+body.an .shell{grid-template-columns:minmax(0,1fr);background:transparent;border:0;border-radius:0;overflow:visible;max-width:none}
+body.an{padding:0;background:#06080a}body.an .content{padding:0}
+.m-root{display:flex;flex-wrap:wrap;min-height:100vh;color:#f2f4f6;font-family:Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 12% -5%,rgba(198,244,50,.16),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(255,77,79,.13),transparent 60%),#06080a}
+.m-rail{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 0}
+.m-logo{width:46px;height:46px;border-radius:50%;background:#c6f432;color:#10170a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;margin-bottom:18px;box-shadow:0 0 28px rgba(198,244,50,.45)}
+.m-ri{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#a8b0ba;cursor:pointer;border:0;background:none}.m-ri:hover{color:#fff;background:rgba(255,255,255,.07)}.m-ri.on{background:rgba(198,244,50,.16);color:#c6f432}
+.m-main{flex:999 1 560px;min-width:0;padding:26px 30px 34px 10px;display:flex;flex-direction:column;gap:18px}
+.m-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.m-head h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}
+.m-search{flex:1 1 240px;max-width:420px;height:50px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;padding:0 18px;color:#a8b0ba;font-size:14px}.m-search input{flex:1;background:none;border:0;outline:0;color:#f2f4f6;font:inherit;min-width:0}
+.m-pill{padding:11px 18px;border-radius:999px;background:rgba(255,255,255,.07);font-size:13px;font-weight:600;color:#f2f4f6;border:0;cursor:default;white-space:nowrap}button.m-pill{cursor:pointer}
+.m-plus{width:50px;height:50px;border-radius:50%;background:#c6f432;color:#10170a;display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(198,244,50,.4);border:0;cursor:pointer;font-size:22px;font-weight:700}
+.m-tabs{display:flex;flex-wrap:wrap;gap:22px;font-size:14px;font-weight:600;color:#a8b0ba}.m-tabs a{cursor:pointer;color:#a8b0ba}.m-tabs a:hover{color:#fff}.m-tabs a.on{color:#c6f432}
+.m-cols{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}.m-col{min-width:0;display:flex;flex-direction:column;gap:16px}.m-c1{flex:1.15 1 330px}.m-c2{flex:1 1 300px}.m-c3{flex:.95 1 300px}
+.m-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.m-card{border-radius:26px;border:1px solid rgba(255,255,255,.08);padding:20px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:#f2f4f6}
+.m-k{border-radius:26px;border:1px solid rgba(255,255,255,.08);padding:16px}.m-k .ic,.m-bar .ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}.m-k .l{margin-top:14px;font-size:12px}.m-k .n{font-size:30px;font-weight:800;margin-top:2px}
+.m-lime{background:linear-gradient(150deg,rgba(198,244,50,.34),rgba(198,244,50,.05) 70%)}.m-lime .ic{background:#c6f432;color:#10170a}.m-lime .l{color:#d7e8a0}
+.m-org{background:linear-gradient(150deg,rgba(255,159,28,.34),rgba(255,159,28,.05) 70%)}.m-org .ic{background:#ff9f1c;color:#2a1700}.m-org .l{color:#ffd9a0}
+.m-red{background:linear-gradient(150deg,rgba(255,77,79,.36),rgba(255,77,79,.05) 70%)}.m-red .ic{background:#ff4d4f;color:#2a0507}.m-red .l{color:#ffb8b9}
+.m-vio{background:linear-gradient(150deg,rgba(139,92,246,.34),rgba(139,92,246,.05) 80%)}.m-vio .ic{background:#8b5cf6;color:#150a33}.m-vio .l{color:#d8ccff}
+.m-bar{display:flex;align-items:center;gap:14px;border-radius:26px;border:1px solid rgba(255,255,255,.08);padding:18px}.m-bar .ic{width:50px;height:50px;flex:none}.m-bar .t{flex:1;min-width:0}.m-bar .t small{display:block;font-size:13px}.m-bar .t b{font-size:20px;line-height:1.2;display:block}.m-bar .v{font-size:20px;font-weight:800}
+.m-bar.m-lime{background:linear-gradient(120deg,rgba(198,244,50,.3),rgba(198,244,50,.04) 80%)}.m-bar.m-org{background:linear-gradient(120deg,rgba(255,159,28,.3),rgba(255,159,28,.04) 80%)}.m-bar.m-vio{background:linear-gradient(120deg,rgba(139,92,246,.34),rgba(139,92,246,.05) 80%)}
+.m-h{font-size:18px;font-weight:700}.m-sub{font-size:12px;color:#a8b0ba}
+.m-pb{margin-top:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.1)}.m-pb i{display:block;height:7px;border-radius:999px;background:#c6f432;box-shadow:0 0 12px rgba(198,244,50,.6)}
+.m-lr{cursor:pointer}.m-lr>div:first-child{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.m-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.m-chips span{padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600}
+.m-tab2{display:flex;gap:22px;font-size:14px;font-weight:700;padding:6px 4px 0}.m-tab2 a{color:#a8b0ba;cursor:pointer;padding-bottom:6px}.m-tab2 a.on{color:#c6f432;border-bottom:2px solid #c6f432}
+.m-st{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.3);border-radius:18px;padding:12px;font-size:14px;font-weight:600}.m-st .ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800}
+.m-foot{font-size:12px;color:#7b848f}
+@media(max-width:700px){.m-rail{flex:1 1 100%;flex-direction:row;justify-content:center;padding:12px 0 0;gap:6px}.m-logo{margin:0 8px 0 0;width:40px;height:40px}.m-main{padding:12px 14px 28px}}
 .ng-h{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:var(--mute);font:600 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;padding:12px 12px 6px;cursor:pointer}
 .ng-h:hover{color:var(--text)}.ng-c{font-style:normal;transition:transform .15s}.ng.shut .ng-c{transform:rotate(-90deg)}.ng.shut .ng-b{display:none}
 .ng-b{display:flex;flex-direction:column;gap:2px}
@@ -2083,42 +2101,98 @@ document.addEventListener("change", e => { if (e.target.id === "kpIn") kpSelect(
 document.addEventListener("keydown", e => { if (e.target.id === "kpIn" && e.key === "Enter") kpSelect(e.target.value); });
 document.addEventListener("click", e => { if (e.target.closest("#kpRefresh")) loadData(true); if (e.target.closest("#kpTheme")) $("theme").click(); });
 
-/* ---------- ENDEKSA ANA SAYFA: az yazı, tek bakışta durum ---------- */
+/* ---------- ENDEKSA ANA SAYFA: az yazı, tek bakışta durum (neon taslak) ---------- */
+let anTab = "emir", KARNE = null;
+const AN_ICO = {
+  home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  srch: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', bars: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', wal: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  doc: '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/>', ok: '<path d="M5 12l5 5L20 7"/>', clk: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  star: '<path d="M12 3l2.5 6.5L21 10l-5 4.5L17.5 21 12 17.5 6.5 21 8 14.5 3 10l6.5-.5z"/>', warn: '<path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'};
+const anSvg = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AN_ICO[k]}</svg>`;
+const AN_NAV = [["ana", "home", "Ana sayfa"], ["gunici", "cal", "Yarının planı"], ["analiz", "srch", "Hisseler"], ["tahmin", "bars", "Tahmin ve kanıt"], ["portfoyum", "wal", "Portföy"], ["rapor", "doc", "Raporlar ve ayar"]];
+function anGaugeArcs(parts) { // yarım daire: [[değer, renk], ...]
+  const tot = parts.reduce((a, x) => a + x[0], 0); if (!tot) return ""; const cx = 200, cy = 187, r = 150, gap = 0.035; let th = Math.PI; const pt = a => [(cx + r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)];
+  return parts.filter(x => x[0] > 0).map(([v, col]) => { const span = Math.PI * v / tot, a0 = th - (parts.filter(x => x[0] > 0).length > 1 ? gap / 2 : 0), a1 = th - span + (parts.filter(x => x[0] > 0).length > 1 ? gap / 2 : 0); th -= span; const [x0, y0] = pt(a0), [x1, y1] = pt(a1); return `<path d="M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="44"/>`; }).join("");
+}
+function anGateDate(start, n) { // başlangıçtan n işlem günü sonrası (hafta sonu atlanır; tatiller hesaba katılmaz)
+  if (!start) return ""; const d = new Date(start + "T12:00:00"); let k = 1; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k++; } return "~" + d.toLocaleDateString("tr-TR", {day: "numeric", month: "long"});
+}
+function anNextDay() { const d = new Date(); d.setDate(d.getDate() + 1); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1); return d.toLocaleDateString("tr-TR", {weekday: "long", day: "2-digit", month: "2-digit"}); }
 function renderAna() {
   const b = $("anaBody"); if (!b) return;
-  if (!UNIVERSE.length) { b.innerHTML = '<div class="an-card">Veri yükleniyor…</div>'; return; }
-  const Z = PORT && PORT.p && PORT.p.zaman, buys = Z ? Z.orders.filter(o => o.side === "buy") : [], sells = Z ? Z.orders.filter(o => o.side === "sell") : [];
-  const safe = YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD).slice(0, 3) : [], nSafe = YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30 && r.pD >= 0.85).length : 0;
+  if (!UNIVERSE.length) { b.innerHTML = '<div class="m-root"><div class="m-main"><div class="m-card">Veri yükleniyor…</div></div></div>'; return; }
+  if (!PORT && !renderAna.req) { renderAna.req = 1; Promise.resolve(loadPort()).then(() => { renderAna.req = 0; if (view === "ana" && PORT) renderAna(); }, () => { renderAna.req = 0; }); }
+  const Z = PORT && PORT.p && PORT.p.zaman, buys = Z ? Z.orders.filter(o => o.side === "buy") : [];
+  const safeAll = YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD) : [], safe = safeAll.slice(0, 3);
   const tav = TAVT && TAVT.rows ? TAVT.rows.slice().sort((a, c) => c.p - a.p).slice(0, 3) : [], ons = ONST && ONST.rows ? ONST.rows.slice().sort((a, c) => c.p - a.p).slice(0, 3) : [];
-  const crit = (() => { try { return marketAlarms({watch: [...FAVS]}).filter(a => a.sev >= 3).length; } catch (e) { return 0; } })();
   let tl = null, ol = null; try { tl = tavanLiveStats(); } catch (e) { /* kayıt yok */ } try { ol = onsetLiveStats(); } catch (e) { /* kayıt yok */ }
   const agg = (rows, lo) => { const xs = (rows || []).filter(r => r.lo >= lo); const n = xs.reduce((a, r) => a + r.n, 0); return n ? {n, pred: xs.reduce((a, r) => a + r.pred * r.n, 0) / n, real: xs.reduce((a, r) => a + r.k, 0) / n} : null; };
   const tc = agg(tl && tl.rows, 0.2), oc = agg(ol && ol.rows, 0.12);
-  const chip = r => `<span class="kpchip" data-x="${esc(r.n)}"><b>${esc(r.n)}</b></span>`;
-  const row = (r, p) => `<div class="an-row" data-x="${esc(r.n)}"><b>${esc(r.n)}</b><div class="an-bar"><i style="width:${Math.max(4, Math.min(100, p * 100))}%"></i></div><span class="v">${tavPct(p, 0)}</span></div>`;
+  const K = KARNE && typeof KARNE.good === "number" ? KARNE : null, nTot = K ? K.good + K.bad + K.wait : 0;
   const g = GKAR && GKAR.ozet ? GKAR : null, gd = g ? g.ozet.gun : 0, gt = g ? g.muhur.gun : 30;
-  const gTxt = !g ? "Kayıt başlamadı" : g.karar ? ({tuttu: "Tuttu", tutmadi: "Tutmadı", uzat: "Süre uzatıldı"}[g.karar] || g.karar) : `${gt - gd} gün kaldı`;
+  const reg = REGIME ? ({bull: "Boğa", bear: "Ayı"}[REGIME.trend] || REGIME.label) : "–", regCol = REGIME && REGIME.trend === "bull" ? "#c6f432" : REGIME && REGIME.trend === "bear" ? "#ff6b6d" : "#ff9f1c";
+  const names = rs => rs.map(r => esc(r.n)).join(" · ") || "–", top = rs => rs.length ? tavPct(rs[0].p, 0) : "";
+  const lr = (r, p) => `<div class="m-lr" data-x="${esc(r.n)}"><div><span>${esc(r.n)}</span><span>${tavPct(p, 0)}</span></div><div class="m-pb"><i style="width:${Math.max(3, Math.min(100, p * 100))}%"></i></div></div>`;
   const o1 = buys[0];
-  const cal = (t, c) => c ? `<div class="an-cal"><span>${t}</span><span class="x"><div><span class="kps">iddia</span><b>${tavPct(c.pred, 0)}</b></div><div><span class="kps">gerçek</span><b class="${c.real < c.pred - 0.05 ? "down" : "up"}">${tavPct(c.real, 0)}</b></div></span></div>` : `<div class="an-cal"><span>${t}</span><span class="kps">kayıt toplanıyor</span></div>`;
-  b.innerHTML = `<div class="an-h"><h1>Endeksa</h1><span class="sub">${esc(TAVT && TAVT.asof || "")} kapanışı · BIST sanal ofisi · eğitim amaçlı, tavsiye değil</span></div>
-  <div class="an-g">
-    <div class="an-c">
-      <div class="an-k"><div class="an-kc an-k1"><span>Yarın AL</span><b>${buys.length}</b></div><div class="an-kc an-k2"><span>Düşmez</span><b>${nSafe}</b></div><div class="an-kc an-k3"><span>Kritik alarm</span><b>${crit}</b></div></div>
-      <div class="an-card"><h3>Düşmez (5 gün, %5'ten fazla)</h3>${safe.length ? safe.map(r => row(r, r.pD)).join("") : '<span class="kps">Henüz tahmin yok.</span>'}</div>
+  const tabs = [["emir", "Emirler"], ["tavan", "Tavan"], ["dusmez", "Düşmez"], ["karne", "Karne"]];
+  const stk = (n, sub, right, col = "#ff4d4f") => `<div style="display:flex;align-items:center;gap:12px"><div style="width:46px;height:46px;border-radius:14px;background:${col};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#10170a">${esc(String(n).slice(0, 3))}</div><div style="flex:1"><div class="m-h">${esc(n)}</div><div class="m-sub">${sub}</div></div>${right}</div>`;
+  let detail = "";
+  if (anTab === "emir") detail = o1 ? `${stk(o1.n, "sanal Zaman Modeli · alış emri", o1.stop ? `<span class="m-pill" style="padding:5px 10px;font-size:12px">stop ${fmt(o1.stop, 2)}</span>` : "", "#c6f432")}<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.1)"><div style="width:62%;height:8px;border-radius:999px;background:linear-gradient(90deg,#ff9f1c,#c6f432);box-shadow:0 0 14px rgba(198,244,50,.5)"></div></div><span style="font-size:20px;font-weight:800;color:#c6f432">${o1.amount ? fmt(o1.amount, 0) + " TL" : ""}</span></div>${buys.length > 1 ? `<div class="m-sub">+${buys.length - 1} emir daha · yön iddiası yok</div>` : '<div class="m-sub">Sanal portföy emri; yön iddiası yok.</div>'}` : '<div class="m-sub">Yarın için alış emri yok.</div>';
+  else if (anTab === "tavan") detail = tav.length ? tav.map(r => stk(r.n, `tavan olasılığı · ${tavPct(r.pm, 0)} ham`, `<span style="font-size:20px;font-weight:800;color:#ff9f1c">${tavPct(r.p, 0)}</span>`, "#ff9f1c")).join("") : '<div class="m-sub">Aday yok.</div>';
+  else if (anTab === "dusmez") detail = safe.length ? safe.map(r => stk(r.n, "5 günde %5'ten fazla düşmez", `<span style="font-size:20px;font-weight:800;color:#c6f432">${tavPct(r.pD, 0)}</span>`, "#c6f432")).join("") : '<div class="m-sub">Henüz tahmin yok.</div>';
+  else detail = K ? [...K.goodL.slice(0, 3).map(x => `<div class="m-st"><div class="ic" style="background:#c6f432;color:#10170a">${anSvg("ok", 18)}</div><div style="flex:1">${esc(x)}</div></div>`), ...K.badL.slice(0, 3).map(x => `<div class="m-st"><div class="ic" style="background:#ff4d4f;color:#2a0507">${anSvg("x", 18)}</div><div style="flex:1">${esc(x)}</div></div>`)].join("") || '<div class="m-sub">Sonuçlanan kayıt yok.</div>' : '<div class="m-sub">Karne özeti yarınki güncellemeyle gelir.</div>';
+  // yükseliş/kalibrasyon eğrisi: canlı bantlar (iddia → gerçek)
+  const bins = (tl && tl.rows || []).filter(r => r.n >= 5), W = 300, H = 150;
+  const mx = Math.max(0.1, ...bins.map(r => Math.max(r.pred, r.k / r.n))), X = i => bins.length > 1 ? i * W / (bins.length - 1) : W / 2, Y = v => H - 15 - v / mx * (H - 40);
+  const pts = bins.map((r, i) => [X(i), Y(r.k / r.n)]), ref = bins.map((r, i) => [X(i), Y(r.pred)]);
+  const smooth = ps => ps.map((q, i) => i ? `C ${((ps[i - 1][0] + q[0]) / 2).toFixed(1)} ${ps[i - 1][1].toFixed(1)}, ${((ps[i - 1][0] + q[0]) / 2).toFixed(1)} ${q[1].toFixed(1)}, ${q[0].toFixed(1)} ${q[1].toFixed(1)}` : `M ${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(" ");
+  const chart = bins.length > 1 ? `<svg viewBox="-10 -10 320 175" style="width:100%;height:auto;margin-top:8px;overflow:visible" role="img" aria-label="Tavan modeli: iddia edilen olasılık ve gerçekleşen oran, olasılık dilimine göre"><defs><linearGradient id="anln" x1="0" x2="1"><stop offset="0" stop-color="#ff9f1c"/><stop offset="1" stop-color="#c6f432"/></linearGradient><linearGradient id="anfl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c6f432" stop-opacity=".35"/><stop offset="1" stop-color="#c6f432" stop-opacity="0"/></linearGradient></defs>
+    <path d="${smooth(ref)}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 5"/>
+    <path d="${smooth(pts)} L ${W} ${H} L 0 ${H} Z" fill="url(#anfl)"/><path d="${smooth(pts)}" fill="none" stroke="url(#anln)" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 8px rgba(198,244,50,.6))"/>
+    ${pts.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6" fill="#0b0e12" stroke="#c6f432" stroke-width="3"/>`).join("")}</svg><div style="display:flex;justify-content:space-between" class="m-sub"><span>düşük olasılık dilimi</span><span>yüksek dilim</span></div>` : '<div class="m-sub" style="margin-top:8px">Canlı kayıt toplanıyor.</div>';
+  const cal = (cls, lbl, c, lbl2) => `<div class="m-k ${cls}"><div class="l">${lbl}</div><div class="n" style="font-size:26px;margin-top:0">${c ? tavPct(c.pred, 0) : "–"}</div><div class="l" style="margin-top:0">${c ? "gerçek " + tavPct(c.real, 0) : "kayıt toplanıyor"}</div></div>`;
+  b.innerHTML = `<div class="m-root">
+  <nav class="m-rail" aria-label="Ana menü"><div class="m-logo">E</div>${AN_NAV.map(([v, ic, t]) => `<button class="m-ri ${v === "ana" ? "on" : ""}" data-go="${v}" title="${t}" aria-label="${t}">${anSvg(ic)}</button>`).join("")}</nav>
+  <main class="m-main">
+    <header class="m-head"><h1>Endeksa</h1><label class="m-search">${anSvg("srch", 18)}<input id="anQ" list="tickers" placeholder="Hisse ara" autocomplete="off" spellcheck="false"></label>
+      <div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="m-pill">Piyasa: <span style="color:${regCol}">${esc(reg)}</span></span><span class="m-pill">Yarın: ${esc(anNextDay())}</span><button class="m-pill" id="anTheme" title="Tema">◐</button><button class="m-plus" id="anRef" title="Veriyi yenile">↻</button></div></header>
+    <div class="m-tabs"><a class="on" data-go="ana">✦ Bugün</a><a data-go="analiz">Hisseler</a><a data-go="tahmin">Tahmin ve kanıt</a><a data-go="portfoyum">Portföy</a><a data-go="rapor">Raporlar ve ayar</a></div>
+    <div class="m-cols">
+      <section class="m-col m-c1">
+        <div class="m-kp">
+          <div class="m-k m-lime"><div class="ic">${anSvg("ok", 20)}</div><div class="l">Yarının emri</div><div class="n">${buys.length ? buys.length + " AL" : "Yok"}</div></div>
+          ${K && K.kapsam != null ? `<div class="m-k m-org"><div class="ic">${anSvg("bars", 20)}</div><div class="l">Kapsam (aralık)</div><div class="n">%${K.kapsam}</div></div>` : `<div class="m-k m-org"><div class="ic">${anSvg("bars", 20)}</div><div class="l">Düşmez (≥%85)</div><div class="n">${safeAll.filter(r => r.pD >= 0.85).length}</div></div>`}
+          <div class="m-k m-red"><div class="ic">${anSvg("warn", 20)}</div><div class="l">Tutmayan</div><div class="n">${K ? K.bad : "–"}</div></div>
+        </div>
+        <div class="m-card"><div class="m-h">Karne dağılımı</div>${K && nTot ? `<div style="position:relative;margin-top:6px"><svg viewBox="0 0 400 215" style="width:100%;height:auto;display:block" role="img" aria-label="Karne: ${K.good} tutuyor, ${K.bad} tutmuyor, ${K.wait} sonuç bekliyor">${anGaugeArcs([[K.good, "#c6f432"], [K.bad, "#ff4d4f"], [K.wait, "#8b5cf6"]])}</svg><div style="position:absolute;left:0;right:0;bottom:6px;text-align:center"><div style="font-size:38px;font-weight:800;line-height:1">${K.good} / ${nTot}</div><div class="m-sub" style="font-size:13px;margin-top:4px">iddia tutuyor</div></div></div>
+          <div class="m-chips"><span style="background:rgba(198,244,50,.16);color:#c6f432">✓ tutuyor ${K.good}</span><span style="background:rgba(255,77,79,.18);color:#ff8a8c">✕ tutmuyor ${K.bad}</span><span style="background:rgba(139,92,246,.22);color:#c4b0ff">… bekliyor ${K.wait}</span></div>` : '<div class="m-sub" style="margin-top:8px">Karne özeti bir sonraki günlük güncellemeyle gelir.</div>'}</div>
+        <div class="m-card" style="display:flex;flex-direction:column;gap:14px"><div class="m-h">Düşmez: en güvenli 3</div>${safe.length ? safe.map(r => lr(r, r.pD)).join("") : '<div class="m-sub">Henüz tahmin yok.</div>'}</div>
+      </section>
+      <section class="m-col m-c2">
+        <div class="m-bar m-lime"><div class="ic">${anSvg("clk", 24)}</div><div class="t"><small style="color:#d7e8a0">Karar kapısı</small><b style="font-size:28px">${gd} / ${gt} <span style="font-size:14px;font-weight:600;color:#d7e8a0">gün</span></b></div><span style="padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.35);font-size:12px;font-weight:700;color:#c6f432">${esc(g && g.karar ? ({tuttu: "Tuttu", tutmadi: "Tutmadı", uzat: "Uzatıldı"}[g.karar] || g.karar) : anGateDate(g && g.baslangic, gt))}</span></div>
+        <div class="m-bar m-org"><div class="ic">${anSvg("bolt", 24)}</div><div class="t"><small style="color:#ffd9a0">Tavan adayı (yarın)</small><b>${names(tav)}</b></div><span class="v">${top(tav)}</span></div>
+        <div class="m-bar m-vio"><div class="ic">${anSvg("star", 24)}</div><div class="t"><small style="color:#d8ccff">Tavan öncesi (3 gün)</small><b>${names(ons)}</b></div><span class="v">${top(ons)}</span></div>
+        <div class="m-tab2">${tabs.map(([k, n]) => `<a data-antab="${k}" class="${anTab === k ? "on" : ""}">${n}</a>`).join("")}</div>
+        <div class="m-card" style="display:flex;flex-direction:column;gap:14px">${detail}</div>
+      </section>
+      <section class="m-col m-c3">
+        <div class="m-card" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:center;gap:14px"><div class="m-bar" style="padding:0;border:0;background:none"><div class="ic" style="width:60px;height:60px;background:#c6f432;color:#10170a;box-shadow:0 0 26px rgba(198,244,50,.4)">${anSvg("bars", 28)}</div></div><div><div class="m-h" style="font-size:19px">Canlı kalibrasyon</div><div class="m-sub">tavan modelleri: iddia ↔ gerçek</div></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${cal("m-lime", "Tavan iddiası", tc)}${cal("m-red", "Öncesi iddiası", oc)}</div></div>
+        <div class="m-card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="m-h">İddia ve gerçek: dilime göre</div><span class="m-sub">kesikli: iddia</span></div>${chart}</div>
+        <div class="m-card" style="display:flex;flex-direction:column;gap:12px"><div class="m-h">Son durum</div>
+          ${K && (K.goodL.length || K.badL.length) ? [...K.goodL.slice(0, 1).map(x => `<div class="m-st"><div class="ic" style="background:#c6f432;color:#10170a">${anSvg("ok", 18)}</div><div style="flex:1">${esc(x)} tuttu</div><span style="color:#c6f432">✓</span></div>`), ...K.badL.slice(0, 2).map(x => `<div class="m-st"><div class="ic" style="background:#ff4d4f;color:#2a0507">${anSvg("x", 18)}</div><div style="flex:1">${esc(x)} tutmadı</div><span style="color:#ff8a8c">✕</span></div>`)].join("") : `<div class="m-st"><div class="ic" style="background:#c6f432;color:#10170a">${anSvg("ok", 18)}</div><div style="flex:1">Veri: ${esc(DH ? DH.label : "–")}</div></div>`}</div>
+      </section>
     </div>
-    <div class="an-c">
-      <div class="an-card"><h3>Gün içi model: karar kapısı</h3><div class="an-big">${gd}<span class="kps"> / ${gt} gün</span></div><div class="an-prog"><i style="width:${Math.min(100, gd / gt * 100)}%"></i></div><div class="kps">${esc(gTxt)} · kurallar mühürlü, ${gt}. günde tuttu / tutmadı denir.</div></div>
-      <div class="an-card"><h3>Tavan adayı (yarın)</h3>${tav.map(r => row(r, r.p)).join("") || '<span class="kps">Aday yok.</span>'}<h3 style="margin-top:12px">Tavan öncesi (3 gün)</h3>${ons.map(r => row(r, r.p)).join("") || '<span class="kps">Aday yok.</span>'}</div>
-      <div class="an-card"><h3>Yarının emri</h3>${o1 ? `<div class="an-ord"><span><b>AL ${esc(o1.n)}</b><div class="kps">sanal portföy · yön iddiası yok</div></span><b>${o1.amount ? fmt(o1.amount, 0) + " TL" : ""}</b></div>${buys.length > 1 ? `<div class="kps" style="margin-top:6px">+${buys.length - 1} emir daha</div>` : ""}` : '<span class="kps">Yarın için alış emri yok.</span>'}${sells.length ? `<div class="kps" style="margin-top:6px">${sells.length} satış emri</div>` : ""}</div>
-    </div>
-    <div class="an-c">
-      <div class="an-card"><h3>Canlı kalibrasyon: iddia / gerçek</h3>${cal("Tavan (yüksek olasılıklar)", tc)}${cal("Tavan öncesi", oc)}<div class="an-note">Model iddiası gerçekten tuttu mu? Fark büyükse olasılıklar düzeltilir.</div></div>
-      <div class="an-card"><h3>Son durum</h3><div class="an-cal"><span>Veri</span><b class="${DH && DH.label === "İYİ" ? "up" : DH && DH.label === "KÖTÜ" ? "down" : ""}">${esc(DH ? DH.label : "–")}</b></div><div class="an-cal"><span>Tahmin günü</span><b>${esc(YONT && YONT.asof || TAVT && TAVT.asof || "–")}</b></div></div>
-    </div>
-  </div>
-  <div class="an-nav"><a data-go="tahmin">Tahmin karnesi</a><a data-go="gunici">Günlük plan</a><a data-go="adaylar">Aday hisseler</a><a data-go="kokpit">Hisse kokpiti</a><a data-go="portfoyum">Portföyüm</a></div>`;
+    <div class="m-foot">${esc(TAVT && TAVT.asof || "")} kapanış verisi. Eğitim amaçlı, yatırım tavsiyesi değil; renkler kâr/zarar değil kanıt durumunu gösterir.</div>
+  </main></div>`;
 }
-document.addEventListener("click", e => { if (view !== "ana") return; const x = e.target.closest("[data-x]"); if (x && x.dataset.x) { e.preventDefault(); e.stopPropagation(); openDetail(x.dataset.x); } }, true);
+document.addEventListener("click", e => {
+  if (view !== "ana") return;
+  const x = e.target.closest("[data-x]"); if (x && x.dataset.x) { e.preventDefault(); e.stopPropagation(); openDetail(x.dataset.x); return; }
+  const tb = e.target.closest("[data-antab]"); if (tb) { anTab = tb.dataset.antab; renderAna(); return; }
+  if (e.target.closest("#anTheme")) $("theme").click(); if (e.target.closest("#anRef")) loadData(true);
+}, true);
+document.addEventListener("change", e => { if (e.target.id === "anQ") { const n = e.target.value.trim().toUpperCase(); e.target.value = ""; if (UNIVERSE.some(s => s.name === n)) openDetail(n); } });
 
 /* ---------- WOW KATMANI: Şeffaflık Panosu, karar yolu, güven rozeti, komut paleti, paylaşım kartı, Tahmin Defterim ---------- */
 const trFold = s => String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
@@ -2861,7 +2935,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-calics]")) {
     const evs = []; UNIVERSE.filter(s => s.ok && s.tl >= 20).forEach(s => { if (s.nextEarn) evs.push([s.nextEarn * 1000, s.name + " bilanço (tahmini)"]); if (s.exDiv) evs.push([s.exDiv * 1000, s.name + " temettü kesim"]); }); CE().forEach(c => evs.push([new Date(c.date + "T09:00:00").getTime(), c.title]));
     const pad = n => String(n).padStart(2, "0"), ds = t => { const d = new Date(t); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()); };
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Borsa Komitesi//TR", ...evs.filter(x => x[0] >= Date.now() - 864e5).flatMap(([t, s], i) => ["BEGIN:VEVENT", "UID:bk" + i + "-" + ds(t) + "@borsa-komitesi", "DTSTAMP:" + ds(Date.now()) + "T000000Z", "DTSTART;VALUE=DATE:" + ds(t), "SUMMARY:" + s.replace(/[,;]/g, " "), "END:VEVENT"]), "END:VCALENDAR"].join("\r\n");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Endeksa//TR", ...evs.filter(x => x[0] >= Date.now() - 864e5).flatMap(([t, s], i) => ["BEGIN:VEVENT", "UID:bk" + i + "-" + ds(t) + "@borsa-komitesi", "DTSTAMP:" + ds(Date.now()) + "T000000Z", "DTSTART;VALUE=DATE:" + ds(t), "SUMMARY:" + s.replace(/[,;]/g, " "), "END:VEVENT"]), "END:VCALENDAR"].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], {type: "text/calendar"})); a.download = "borsa-komitesi-takvim.ics"; a.click(); URL.revokeObjectURL(a.href);
   }
 });
@@ -4652,7 +4726,7 @@ function closeDetail() { selected = null; $("drawer").classList.remove("open"); 
 function show(v) {
   $("favonly").checked = v === "favoriler";
   if (v === "favoriler") v = "adaylar";
-  view = v; document.body.classList.toggle("kp", v === "kokpit");
+  view = v; document.body.classList.toggle("kp", v === "kokpit"); document.body.classList.toggle("an", v === "ana");
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("show", el.id === "v-" + v));
   const activeKey = v === "adaylar" && $("favonly").checked ? "favoriler" : v;
   document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("active", a.dataset.view === activeKey));
@@ -4756,6 +4830,7 @@ async function loadAux() {
   late.push(hj("yon_live.json").then(m => { if (m && m.days) YONL = m; }));
   late.push(hj("tavan_onset.json").then(m => { if (m && m.model) ONSM = m; }));
   late.push(hj("tavan_onset_today.json").then(m => { if (m && m.rows) ONST = m; }));
+  late.push(hj("karne_ozet.json").then(m => { if (m && typeof m.good === "number") KARNE = m; }));
   late.push(hj("gunici_karar.json").then(m => { if (m && m.muhur) GKAR = m; }));
   late.push(hj("tavan_onset_live.json").then(m => { if (m && m.days) ONSL = m; }));
   late.push(hj("seal_hist.json").then(m => { if (m && m.stocks) SEALHIST = m; }));

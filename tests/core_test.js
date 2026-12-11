@@ -109,7 +109,7 @@ const dvS = current.find(s => devil(s, null).veto), dvAlarm = dvS && marketAlarm
 // --- Arşiv ---
 const dayA = archiveDay("2026-10-13", __data.ts), mdA = archiveMd(dayA, {alarms: [{t: "11:00", sev: 3, text: "deneme alarmı"}], scorecard: "skor kartı", portfolios: "portföy"});
 if (dayA.stocks.length !== current.length) errs.push("arşiv aday sayısı tutarsız");
-for (const k of ["# Borsa Komitesi Seans Raporu", "Baş Denetçi", "Hata Avcısı", "Monte Carlo", "Masa tartışması", "Geri test skor kartı", "Gün içi alarmlar", "deneme alarmı"]) if (mdA.indexOf(k) < 0) errs.push("arşivde eksik bölüm: " + k);
+for (const k of ["# Endeksa Seans Raporu", "Baş Denetçi", "Hata Avcısı", "Monte Carlo", "Masa tartışması", "Geri test skor kartı", "Gün içi alarmlar", "deneme alarmı"]) if (mdA.indexOf(k) < 0) errs.push("arşivde eksik bölüm: " + k);
 if (!/^\| .* \| .* \|/m.test(mdA)) errs.push("arşiv özet tablosu yok");
 const lk = current.find(s => { const c = committee(s); return c && factCheck(s, c).stale === false; }) || current[0], lkRsi = lk.rsi; lk.rsi = lkRsi > 50 ? 5 : 95; fcReset();
 const dayB = archiveDay("2026-10-13", __data.ts), mdB = archiveMd(dayB, {});

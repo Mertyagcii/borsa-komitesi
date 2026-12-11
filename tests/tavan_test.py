@@ -218,4 +218,19 @@ chk("canlı düzeltme (tavan öncesi): tek gün yetmez, faktör 1 (piyasa hareke
 three = {"days": [{"res": [["A", 0.3, 0]] * 30 + [["B", 0.3, 2]] * 3} for _ in range(3)]}
 chk("canlı düzeltme (tavan öncesi): 3 bağımsız gün sonra küçültülür", D.live_factor(three, oh, 3)[0] < 0.6)
 
+# --- dilime göre canlı kalibrasyon eğrisi ---
+chk("dilimli düzeltme: <30 kayıtta eğri yok (veri azken dokunma)", D.live_curve(few)[0] is None)
+mix = {"days": [{"res": [["A", 0.15, 0]] * 190 + [["A", 0.15, 1]] * 10 + [["B", 0.55, 1]] * 55 + [["B", 0.55, 0]] * 45}]}
+cv, cb = D.live_curve(mix)
+chk("dilimli düzeltme: eğri üretilir", cv is not None and len(cv) >= 2)
+chk("dilimli düzeltme: eğri tekdüze (sıralama bozulmaz)", all(b[1] >= a[1] - 1e-9 for a, b in zip(cv, cv[1:])) and all(D.apply_cal(a / 100, cv) <= D.apply_cal((a + 1) / 100, cv) + 1e-9 for a in range(1, 98)))
+chk("dilimli düzeltme: aşırı iddialı düşük dilim güçlü küçülür, isabetli yüksek dilim az küçülür", D.apply_cal(0.15, cv) / 0.15 < 0.5 and D.apply_cal(0.55, cv) / 0.55 > 0.85)
+chk("dilimli düzeltme: tek çarpandan farklı (dilim bilgisi kullanılıyor)", abs(D.apply_cal(0.15, cv) - 0.15 * D.live_factor(mix)[0]) > 0.02)
+chk("dilimli düzeltme: sayı verilince eski davranış (p x faktör)", abs(D.apply_cal(0.3, 0.5) - 0.15) < 1e-12)
+chk("dilimli düzeltme: sonuç [0, 1] aralığında", all(0 <= D.apply_cal(x / 100, cv) <= 1 for x in range(0, 101)))
+under2 = {"days": [{"res": [["A", 0.15, 1]] * 120 + [["A", 0.15, 0]] * 80}]}
+cu, _ = D.live_curve(under2)
+chk("dilimli düzeltme: çekingen dilim en fazla %20 büyür (üst sınır)", D.apply_cal(0.15, cu) <= 0.15 * 1.2 + 1e-9)
+three2 = {"days": [{"res": [["A", 0.3, 0]] * 30 + [["B", 0.3, 2]] * 3} for _ in range(3)]}
+chk("dilimli düzeltme (tavan öncesi): tek gün yetmez, eğri yok", D.live_curve(one_day, oh, 3)[0] is None and D.live_curve(three2, oh, 3)[0] is not None)
 sys.exit(0 if ok else 1)

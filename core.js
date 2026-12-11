@@ -1120,7 +1120,7 @@ const AR_VOTE = v => v > 0 ? "▲ olumlu" : v < 0 ? "▼ olumsuz" : "• nötr";
 const AR_NAME = {buffett: "Warren Buffett", simons: "Jim Simons", livermore: "Jesse Livermore", kellogg: "Jack Kellogg", seytan: "Şeytanın Avukatı", makro: "Makro & Jeopolitik", akilli: "Akıllı Para", vol: "Opsiyon & Volatilite", psiko: "Piyasa Psikolojisi"};
 function archiveMd(day, extras) {
   const x = extras || {}, L = [], seal = day.audit.startsWith("RED") ? "🔴" : day.audit === "ONAY" ? "🟢" : "🟡";
-  L.push(`# Borsa Komitesi Seans Raporu: ${day.date}`, "", `> Eğitim amaçlıdır, yatırım tavsiyesi değildir. Otomatik üretilmiştir (kural tabanlı ajanlar; yapay zekâ metni yoktur).`, "");
+  L.push(`# Endeksa Seans Raporu: ${day.date}`, "", `> Eğitim amaçlıdır, yatırım tavsiyesi değildir. Otomatik üretilmiştir (kural tabanlı ajanlar; yapay zekâ metni yoktur).`, "");
   L.push(`**Piyasa rejimi:** ${day.regime || "–"}${day.a50 != null ? ` (hisselerin %${day.a50}'i SMA50 üstünde)` : ""} · **Aday sayısı:** ${day.stocks.length} · **Baş Denetçi mührü:** ${seal} ${day.audit}`, "");
   L.push("## Mühürler", "", `- **Baş Denetçi:** ${day.audit}${day.issues.length ? "" : " (sorun bulunmadı)"}`);
   day.issues.forEach(i => L.push(`  - ${i}`));

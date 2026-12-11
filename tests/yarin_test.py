@@ -38,12 +38,14 @@ with tempfile.TemporaryDirectory() as td:
     chk("yarın gün adı hafta sonuna denk gelmez (Cuma günü Pazartesi çıkar: 'Pazar' alt dizgesi değil tam sözcük aranır)", not __import__("re").search(r"Cumartesi|Pazar\b", out.split("\n")[0]))
     chk("kuru çalışma dosya yazmaz", not (cwd / "alerts.txt").exists() and not (cwd / "plan_state.json").exists())
     # gerçek yazma: alerts.txt'e eklenir, durum dosyası oluşur
-    (cwd / "alerts.txt").write_text("Borsa Komitesi test: onceki satir", encoding="utf-8")
+    (cwd / "alerts.txt").write_text("Endeksa test: onceki satir", encoding="utf-8")
     rc, out = run(cwd, "--force")
     a = (cwd / "alerts.txt").read_text(encoding="utf-8")
-    chk("mevcut günlük özetin ALTINA eklenir (öncekini silmez)", a.startswith("Borsa Komitesi test: onceki satir") and "Yarın:" in a)
+    chk("mevcut günlük özetin ALTINA eklenir (öncekini silmez)", a.startswith("Endeksa test: onceki satir") and "Yarın:" in a)
     st = json.loads((cwd / "plan_state.json").read_text(encoding="utf-8"))
     chk("durum dosyası: son gün ve sorun defteri", st["last"] and isinstance(st["issues"], dict))
+    ko = json.loads((cwd / "karne_ozet.json").read_text(encoding="utf-8"))
+    chk("ana sayfa için karne_ozet.json: sayılar ve etiket listeleri tutarlı", all(isinstance(ko[k], int) for k in ("good", "bad", "wait")) and len(ko["goodL"]) == ko["good"] and len(ko["badL"]) == ko["bad"] and ko["asof"])
     # kapanan sorun: sahte açık sorun durumda duruyorsa (koşul yok) 'Kapandı' yazılır ve defterden silinir
     st["issues"]["sahte_sorun"] = {"since": "2020-01-01", "last": "2020-01-02", "text": "sahte sorun metni"}
     (cwd / "plan_state.json").write_text(json.dumps(st), encoding="utf-8")
