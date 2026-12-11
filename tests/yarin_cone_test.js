@@ -39,21 +39,16 @@ const br = sbBrief(sbx);
 if (br.good.length !== 1 || !/Uzak dur.*isabet %60/.test(br.good[0]) || br.bad.length !== 2 || !/gerçek %26 \/ iddia %38/.test(br.bad.join(";")) || br.wait.length !== 1 || !/kapsama %68 \/ hedef %80/.test(br.wait[0])) errs.push("sbBrief gruplaması hatalı: " + JSON.stringify(br));
 const sh = composeShort({nxt: {name: "Salı", tr: "08.12.2026"}, rg: {label: "Ayı", trend: "bear", last: 10888}, buys: [{n: "AAA", amount: 40000, stop: 5.5}], sells: [], near: [{n: "BBB", d: 3.2}], cm: {AAA: {s: -1}}, yMod: {claims: {D: [{thr: 0.85, real: 0.874}], F: [{thr: 0.8, real: 0.862}]}}, yTod: {}, safe: [{n: "CCC", pF: 0.94, pD: 0.92, pA: 0.5}],
   cands: [{n: "DDD", p: 0.6}], lock: 0.25, oc: [{n: "EEE", p: 0.37, tl: 20}], ob: {trHit: 11, trMiss: -5, tr: 0.2}, tavanLive: {n: 53, real: 0.26, pred: 0.38}, onsetLive: null, sb: sbx, open: [{text: "x".repeat(200)}], closedNow: [], listLine: "FFF, GGG"});
-if (!/AL AAA ≈ 40\.000 TL \(stop 5,50\) ⚠ komite karşı/.test(sh) || !/CCC: ±%8 içinde %94 · %5'ten fazla düşmez %92/.test(sh) || !/zayıf, model fazla iddialı/.test(sh) || !/canlı gerçekleşen %26 \(iddia %38, n=53\)/.test(sh) || !/EEE %37⚠/.test(sh) || !/yön iddiası YOK/.test(sh) || !/canlı sonuç henüz yok/.test(sh) || sh.length > 2500 || /NaN|undefined/.test(sh)) errs.push("kısa e-posta bileşimi hatalı: " + sh);
-if (/x{100}/.test(sh)) errs.push("uzun sorun metni kırpılmalı");
-const shd = composeShort({nxt: {name: "Salı", tr: "08.12.2026"}, rg: {label: "Ayı", trend: "bear", last: 1}, buys: [], sells: [], near: [], yMod: null, yTod: null, safe: [], cands: [], oc: [], sb: [], open: [], closedNow: [], listLine: "",
-  ders: {tersler: [{label: "Tavan devamı (yarın)", gun: "2026-12-07", yanilanSayi: 3, yanilan: [{n: "AAA", p: 0.67, ret: -3.2}, {n: "BBB", p: 0.5, ret: null}]}], ozet: [{text: "Tavan devamı (yarın): oynaklık = ATR>%15 diliminde iddia %60, gerçekleşen %8", gun: 3}]}});
-if (!/Ters giden senaryolar/.test(shd) || !/3 güvenli iddia tutmadı: AAA %67 → −%3, BBB %50/.test(shd) || !/3 gündür/.test(shd) || /NaN|undefined/.test(shd)) errs.push("ters giden senaryolar bölümü hatalı: " + shd);
-const shn = composeShort({nxt: {name: "Salı", tr: "08.12.2026"}, rg: {label: "Ayı", trend: "bear", last: 1}, buys: [], sells: [], near: [], yMod: null, yTod: null, safe: [], cands: [], oc: [], sb: [], open: [], closedNow: [], listLine: "", ders: {tersler: [], ozet: []}});
-if (!/Anlamlı sapma yok/.test(shn)) errs.push("ders boşken 'anlamlı sapma yok' yazmalı");
+if (!/AL AAA ≈ 40\.000 TL \(stop 5,50\) ⚠ komite karşı/.test(sh) || !/Düşmez.*CCC %92/.test(sh) || !/Tavan adayı.*DDD %60.*canlı gerçek %26 \/ iddia %38 \(n=53\)/.test(sh) || !/EEE %37⚠/.test(sh) || !/yön iddiası yok/.test(sh) || !/canlı sonuç yok/.test(sh) || !/Karne.*✅ "Uzak dur" etiketi.*⚠ Komite 10g, Tavan devamı.*⏳ 1/.test(sh) || sh.length > 1500 || /NaN|undefined/.test(sh)) errs.push("kısa e-posta bileşimi hatalı: " + sh);
+if (/x{50}/.test(sh) || /Ters giden|Haftalık\/günlük liste/.test(sh)) errs.push("kısa e-postada uzun sorun metni / ders defteri / liste olmamalı");
 const line = probLine(f, 5), none = probLine(null, 5);
 if (!/↑ %52 \/ ↓ %48/.test(line) || !/ortak yön oranı/.test(line) || !/≥\+%5: %\d+/.test(line) || /NaN/.test(line)) errs.push("olasılık satırı biçimi hatalı: " + line);
 if (!/olasılık konisi yok/.test(none)) errs.push("konisi olmayan hissede açıklama yazılmalı");
 { // emir için olasılıklı fiyat senaryosu: fiyatlar koniden türer, ≈yazı-tura yön için uyarı yazılır, eksik veri satır üretmez
   const cone = coneProb(f), ps = priceScenario({n: "AAA", stop: 95}, cone, 100), expLo = (100 * (1 + f[0] / 100)).toFixed(2).replace(".", ","), expHi = (100 * (1 + f[4] / 100)).toFixed(2).replace(".", ",");
-  if (!ps || !ps.includes("AAA 5 işlem günü") || !/↑ %52 \/ ↓ %48/.test(ps) || !/yön avantajı kanıtsız/.test(ps) || !ps.includes(expLo + "–" + expHi + " TL") || !/stop 95,00 \(−%5,0\)/.test(ps) || /NaN|undefined/.test(ps)) errs.push("fiyat senaryosu hatalı: " + ps);
+  if (!ps || !ps.includes("AAA 5 işlem günü") || !/↑ %52 \/ ↓ %48/.test(ps) || !/yön kanıtsız/.test(ps) || !ps.includes(expLo + "–" + expHi + " TL") || !/stop 95,00 \(−%5,0\)/.test(ps) || /NaN|undefined/.test(ps)) errs.push("fiyat senaryosu hatalı: " + ps);
   const strong = priceScenario({n: "BBB"}, {...cone, up: 0.7, down: 0.3}, 50);
-  if (/yön avantajı kanıtsız/.test(strong) || !/↑ %70/.test(strong)) errs.push("güçlü yön olasılığında 'kanıtsız' uyarısı yazılmamalı: " + strong);
+  if (/yön kanıtsız/.test(strong) || !/↑ %70/.test(strong)) errs.push("güçlü yön olasılığında 'kanıtsız' uyarısı yazılmamalı: " + strong);
   const nocone = priceScenario({n: "CCC"}, null, 100);
   if (!nocone || !/CCC 5 işlem günü: olasılık konisi yok/.test(nocone) || /NaN|undefined/.test(nocone)) errs.push("konisi olmayan hissede sessiz geçilmemeli, 'koni yok' açıklaması yazılmalı: " + nocone);
   if (priceScenario({n: "CCC"}, cone, null) !== null) errs.push("fiyat yoksa satır üretilmemeli");
@@ -62,9 +57,9 @@ if (!/olasılık konisi yok/.test(none)) errs.push("konisi olmayan hissede açı
   const dec = Array.from({length: 10}, (_, i) => ({q: i, n: 1000, up: 0.38 + i * 0.012, avg: -0.5 + i * 0.08}));
   const gun = {n: 100, model: {wf: {base: 0.435}, deciles: dec}, rows: [{n: "ZAY", p: 0.376, rk: 3}, {n: "ORT", p: 0.42, rk: 50}, {n: "GUC", p: 0.55, rk: 98}]};
   const tz = timingLine({n: "ZAY"}, gun), to = timingLine({n: "ORT"}, gun), tg = timingLine({n: "GUC"}, gun);
-  if (!/ZAY giriş zamanlaması/.test(tz) || !/yükseliş %38/.test(tz) || !/3\/100\. sıra, dilim 1\/10/.test(tz) || !/kapanışa yakın almayı düşün/.test(tz) || /NaN|undefined/.test(tz)) errs.push("zayıf dilim satırı hatalı: " + tz);
-  if (!/nötr/.test(to) || /kapanışa yakın/.test(to)) errs.push("orta dilimde uyarı olmamalı: " + to);
-  if (!/açılış girişi uygun/.test(tg) || /kapanışa yakın/.test(tg)) errs.push("üst dilimde 'açılış uygun' yazmalı: " + tg);
+  if (!/ZAY giriş: gün içi zayıf/.test(tz) || !/yükseliş %38/.test(tz) || !/kapanışa yakın al/.test(tz) || /NaN|undefined/.test(tz)) errs.push("zayıf dilim satırı hatalı: " + tz);
+  if (to !== null) errs.push("orta dilimde satır olmamalı (e-posta kısa kalsın): " + to);
+  if (!/açılış uygun/.test(tg) || /kapanışa yakın/.test(tg)) errs.push("üst dilimde 'açılış uygun' yazmalı: " + tg);
   if (timingLine({n: "YOK"}, gun) !== null || timingLine({n: "ZAY"}, null) !== null) errs.push("puanı/model olmayan hissede satır üretilmemeli");
   const mk = (n, p, r) => [n, p, r];
   const days = Array.from({length: 12}, (_, i) => ({d: `2026-12-${String(i + 1).padStart(2, "0")}`, res: [...Array.from({length: 25}, (_, k) => mk("L" + k, 0.38, k % 5 === 0 ? 0.4 : -0.5)), ...Array.from({length: 5}, (_, k) => mk("H" + k, 0.55, 0.3)), mk("X", 0.4, null)]}));
