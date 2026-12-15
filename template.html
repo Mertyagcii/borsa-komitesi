@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endeksa</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#12b886">
+<meta name="theme-color" content="#06080a">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2312b886'/%3E%3Cg fill='white'%3E%3Cellipse cx='11' cy='12' rx='7.6' ry='4.1'/%3E%3Crect x='5.3' y='3' width='4.6' height='2.7' rx='1.35'/%3E%3Crect x='12.3' y='3' width='4.6' height='2.7' rx='1.35'/%3E%3Crect x='5.3' y='18.3' width='4.6' height='2.7' rx='1.35'/%3E%3Crect x='12.3' y='18.3' width='4.6' height='2.7' rx='1.35'/%3E%3Crect x='19.6' y='9.6' width='2.7' height='4.8' rx='1.35'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -373,6 +373,45 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
   body.printing-view .shell{display:block;border:0;border-radius:0;min-height:0}body.printing-view .content{padding:0}body.printing-view .card{break-inside:avoid;border-color:#ccc;background:#fff}
   body.printing-view .tw{max-height:none!important;overflow:visible!important}
 }
+/* ===== ENDEKSA TEMASI: tüm sayfalar için neon koyu görünüm (açık tema eski görünümde kalır) ===== */
+:root:not([data-theme=light]){--bg:#06080a;--shell:#0a0d10;--side:#080b0e;--panel:#12161b;--panel2:#1b2027;--line:rgba(255,255,255,.08);--text:#f2f4f6;--mute:#a8b0ba;--accent:#c6f432;--accent2:#dbf86a;--up:#c6f432;--down:#ff6b6d;--warn:#ff9f1c;--r:24px}
+:root:not([data-theme=light]) body{background:radial-gradient(900px 500px at 12% -5%,rgba(198,244,50,.14),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(255,77,79,.11),transparent 60%),#06080a;background-attachment:fixed;padding:0}
+:root:not([data-theme=light]) .shell{max-width:none;background:transparent;border:0;border-radius:0;grid-template-columns:250px minmax(0,1fr)}
+:root:not([data-theme=light]) .side{background:transparent;border-right:1px solid var(--line);padding:24px 14px}
+:root:not([data-theme=light]) .logo{background:#c6f432;color:#10170a;border-radius:50%;box-shadow:0 0 22px rgba(198,244,50,.4)}.logo svg g{fill:#10170a}
+:root:not([data-theme=light]) .brand b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+:root:not([data-theme=light]) .store{background:rgba(255,255,255,.06);border-radius:999px}
+:root:not([data-theme=light]) .nav a{border-radius:999px}.nav a:hover{background:rgba(255,255,255,.07)}
+:root:not([data-theme=light]) .nav a.active{color:#10170a;font-weight:700;background:#c6f432;box-shadow:0 0 22px rgba(198,244,50,.35)}
+:root:not([data-theme=light]) .ng-h{color:#7b848f}
+:root:not([data-theme=light]) .content{padding:24px 30px 40px}
+:root:not([data-theme=light]) .topbar{border-bottom:0}
+:root:not([data-theme=light]) .search,:root:not([data-theme=light]) .ibtn{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.08);border-radius:999px}
+:root:not([data-theme=light]) .search{padding:11px 18px}
+:root:not([data-theme=light]) .ibtn.round{border-radius:50%}
+:root:not([data-theme=light]) .avatar{background:#c6f432;color:#10170a}
+:root:not([data-theme=light]) .promo{background:linear-gradient(150deg,rgba(198,244,50,.34),rgba(198,244,50,.05) 70%);color:var(--text);border:1px solid rgba(255,255,255,.08);border-radius:26px}
+:root:not([data-theme=light]) .card,:root:not([data-theme=light]) .kpcard,:root:not([data-theme=light]) .lcard,:root:not([data-theme=light]) .hero,:root:not([data-theme=light]) .sumcard{border-radius:26px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));padding:18px 20px}
+:root:not([data-theme=light]) .hero,:root:not([data-theme=light]) .sumcard{background:linear-gradient(150deg,rgba(198,244,50,.22),rgba(255,255,255,.03) 70%)}
+:root:not([data-theme=light]) .card h2{font-size:18px;font-weight:700}
+:root:not([data-theme=light]) .kpi{font-weight:800}
+:root:not([data-theme=light]) .tab,:root:not([data-theme=light]) .pill{border-radius:999px}
+:root:not([data-theme=light]) .tab.on,:root:not([data-theme=light]) .pbtn{background:#c6f432;color:#10170a;border-color:transparent;font-weight:700;box-shadow:0 0 18px rgba(198,244,50,.3)}
+:root:not([data-theme=light]) button,:root:not([data-theme=light]) select,:root:not([data-theme=light]) input{border-radius:999px}
+:root:not([data-theme=light]) input[type=checkbox],:root:not([data-theme=light]) input[type=radio]{border-radius:4px}
+:root:not([data-theme=light]) textarea{border-radius:16px}
+:root:not([data-theme=light]) th{background:#12161b;text-transform:none}
+:root:not([data-theme=light]) .badge{border-radius:50%}
+:root:not([data-theme=light]) #drawer{background:#0a0d10;border-left:1px solid var(--line)}
+:root:not([data-theme=light]) .kpchip{background:rgba(255,255,255,.07)}
+:root:not([data-theme=light]) .crit{border-radius:26px}
+:root:not([data-theme=light]) .conf.hi{color:#c6f432}
+:root:not([data-theme=light]).kp-brand .logo,:root:not([data-theme=light]) .kp-brand .logo{background:#c6f432}
+:root:not([data-theme=light]) body.kp{background:radial-gradient(900px 500px at 12% -5%,rgba(198,244,50,.14),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(255,77,79,.11),transparent 60%),#06080a;padding:14px}
+:root:not([data-theme=light]) body.an .shell,:root:not([data-theme=light]) body.kp .shell{grid-template-columns:minmax(0,1fr)}
+:root:not([data-theme=light]) body.an .content{padding:0}
+:root:not([data-theme=light]) body.an .side,:root:not([data-theme=light]) body.kp .side{display:none}
+@media(max-width:900px){:root:not([data-theme=light]) .shell{grid-template-columns:minmax(0,1fr)}:root:not([data-theme=light]) .content{padding:14px}:root:not([data-theme=light]) .side{border-right:0}}
 </style>
 </head>
 <body>
@@ -4951,7 +4990,7 @@ if (first.startsWith("grafik=")) { chSym = decodeURIComponent(first.slice(7)).to
 if (first.startsWith("paylas=")) { try { window.__share = shareDecode(first.slice(7)); } catch (err) { window.__share = null; } first = "dashboard"; setTimeout(() => { if (window.__share) { shareApply(window.__share); window.__share = null; history.replaceState(null, "", "#dashboard"); } }, 2500); }
 if (first.startsWith("h=")) { pendingOpen = decodeURIComponent(first.slice(2)).toUpperCase(); first = "dashboard"; }
 syncNotifUi();
-show(["ana", "kokpit", "seffaflik", "defter", "ongoru", "dashboard", "analiz", "tarama", "halkaarz", "ozelveri", "arsiv", "arena", "kalite", "yorumcu", "grafik", "gunici", "gunluk", "risk", "takvim", "uyari", "senaryo", "aylik", "zaman", "tahmin", "adaylar", "tarayici", "atolye", "hesabim", "rapor", "kutu", "ekranlar", "sektorler", "portfoyler", "portfoyum", "favoriler", "karsilastir", "haberler", "karne", "arastirma", "geritest", "ayarlar", "yardim"].includes(first) ? first : "ana");
+show(["ana", "plan", "kokpit", "seffaflik", "defter", "ongoru", "dashboard", "analiz", "tarama", "halkaarz", "ozelveri", "arsiv", "arena", "kalite", "yorumcu", "grafik", "gunici", "gunluk", "risk", "takvim", "uyari", "senaryo", "aylik", "zaman", "tahmin", "adaylar", "tarayici", "atolye", "hesabim", "rapor", "kutu", "ekranlar", "sektorler", "portfoyler", "portfoyum", "favoriler", "karsilastir", "haberler", "karne", "arastirma", "geritest", "ayarlar", "yardim"].includes(first) ? first : "ana");
 loadData(false);
 startTourIfFirst();
 </script>
