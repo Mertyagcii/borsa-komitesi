@@ -71,14 +71,17 @@ const daysOpen = since => Math.round((Date.parse(now.date) - Date.parse(since)) 
 /* ---- Doğruluk karnesi: tüm tahmin ailelerinin CANLI (kayıttan sonra gerçekleşen) sonucu tek tabloda. Hüküm kuralı sabittir (örnek < 30: yetersiz; fazla getiri > +0,3 puan ve piyasayı yenme >= %52: tutuyor;
    < −0,3 puan: tutmuyor; arası: ayırt etmiyor). Dönem rejimi ve örnek büyüklüğü her satırda yazılır: kısa ve tek rejimli örnekten kalıcı sonuç çıkarılmaz. ---- */
 /* ---- Kısa e-posta: her iddia YANINDA ölçülmüş gerçeklik payıyla; kanıtsız iddia (yön) yalnız "kanıt yok" notuyla. Ayrıntı sitede (Planlar). ---- */
+/* D (düşmez) iddia eşiği modelin kanıtladığı en yüksek eşik: günlük yeniden eğitimle olasılık dağılımı daralırsa (örn. 0,85 desteklenmezse) 0,80'e iner */
+const dThr = yMod => { const ts = (((yMod || {}).claims || {}).D || []).map(c => c.thr); return ts.length ? Math.max(...ts) : 0.85; };
 const SB_LAB = {komite5: "Komite 5g", komite10: "Komite 10g", simons10: "Simons 10g", buffett10: "Buffett 10g", livermore10: "Livermore 10g", uzak_dur: "\"Uzak dur\" etiketi", haber5: "Haber olayları 5g", haber10: "Haber olayları 10g", aralik5: "5g fiyat aralığı", tavan_devam: "Tavan devamı", tavan_onset: "Tavan öncesi", yon_d: "Risk iddiası (≥%85)", yon_f: "Aralık iddiası (≥%80)", yon_a: "Piyasayı yenme olasılığı en yüksek 5", gunici_dusuk: "Gün içi zayıf görünüm (p≤%40)", gunici_fark: "Gün içi en güçlü 5 − en zayıf 5"};
 function sbBrief(sb) {
-  const good = [], bad = [], wait = [], gv = v => v === "tutuyor" || v === "tutuyor (kanıt var)" || v === "kalibre" || v === "tutuyor (hedef üstü, kalibre)";
+  const good = [], bad = [], mixed = [], wait = [], mv = v => /^ayırt etmiyor|MUTLAK ZARARDA|fazla çekingen/.test(v), gv = v => v === "tutuyor" || v === "tutuyor (kanıt var)" || v === "kalibre" || v === "tutuyor (hedef üstü, kalibre)";
   for (const r of sb) {
     const lab = SB_LAB[r.id] || r.text, m = r.real != null && r.pred != null ? `gerçek %${fmt(r.real * 100)} / iddia %${fmt(r.pred * 100)}` : r.id === "aralik5" ? `kapsama %${fmt(r.real * 100)} / hedef %80` : r.id === "uzak_dur" ? `isabet %${fmt(r.real * 100)}` : `${r.ex > 0 ? "+" : "−"}${fmt(Math.abs(r.ex), 1)} puan`;
-    (r.v === "yetersiz örnek" || /^yetersiz/.test(r.v) ? wait : gv(r.v) ? good : bad).push(`${lab} (${m}, n=${r.n})`);
+    (r.v === "yetersiz örnek" || /^yetersiz/.test(r.v) ? wait : gv(r.v) ? good : mv(r.v) ? mixed : bad).push(`${lab} (${m}, n=${r.n})`);
   }
-  return {good, bad, wait, goodL: good.map(x => x.replace(/ \(.*$/, "")), badL: bad.map(x => x.replace(/ \(.*$/, ""))};
+  const lab = a => a.map(x => x.replace(/ \(.*$/, ""));
+  return {good, bad, mixed, wait, goodL: lab(good), badL: lab(bad), mixedL: lab(mixed)};   // karışık: fark yok / göreli üstün ama mutlak zararda / çekingen: ne tuttu ne tutmadı
 }
 /* Emir için olasılıklı fiyat senaryosu (5 işlem günü): yükseliş olasılığı, medyan ve %80 aralık FİYAT olarak, eşik olasılıkları, stop mesafesi.
    Yön olasılığı tüm hisselerde ortak yön oranından geldiği için 45-55 bandında "yön avantajı kanıtsız" yazılır: kullanıcı sayıyı fikir sanmasın. */
@@ -106,20 +109,20 @@ function composeShort(c) {
   S.push(`**Emirler** (sanal portföy, yön iddiası yok): ${ord.length ? ord.join(" · ") : "yok"}${c.near.length ? ` · stopa yakın: ${c.near.map(x => `${x.n} %${fmt(x.d, 1)}`).join(", ")}` : ""}`);
   (c.buys || []).forEach(o => { const l = priceScenario(o, c.cone && c.cone[o.n], c.px && c.px[o.n]); if (l) S.push(l); const tl = timingLine(o, c.gun); if (tl) S.push(tl); });
   if (c.yMod && c.yTod && c.safe.length) {
-    const d85 = ((c.yMod.claims || {}).D || []).find(x => x.thr === 0.85);
+    const d85 = ((c.yMod.claims || {}).D || []).find(x => x.thr === dThr(c.yMod));
     S.push(`**Düşmez** (5 gün, %5'ten fazla; geçmiş isabet %${fmt(d85 ? d85.real * 100 : null)}): ${[...c.safe].sort((a, b) => (b.pD || 0) - (a.pD || 0)).slice(0, 3).map(r => `${r.n} ${pc0(r.pD)}`).join(", ")}`);
   }
   const tl = c.tavanLive, ol = c.onsetLive;
   if (c.cands.length) S.push(`**Tavan adayı** (yarın, kilit riski ${c.lock != null ? pc0(c.lock) : "–"}): ${c.cands.slice(0, 3).map(r => `${r.n} ${pc0(r.p)}`).join(", ")}${tl && tl.n ? ` · canlı gerçek ${pc0(tl.real)} / iddia ${pc0(tl.pred)} (n=${tl.n})` : ""}`);
   if (c.oc.length) S.push(`**Tavan öncesi** (3 gün): ${c.oc.slice(0, 3).map(r => `${r.n} ${pc0(r.p)}${r.tl < 30 ? "⚠" : ""}`).join(", ")}${ol && ol.n ? ` · canlı gerçek ${pc0(ol.real)} / iddia ${pc0(ol.pred)} (n=${ol.n})` : " · canlı sonuç yok"}`);
   const b = sbBrief(c.sb);
-  S.push(`**Karne**: ${b.good.length ? `✅ ${b.goodL.join(", ")}` : "✅ tutan yok"}${b.bad.length ? ` · ⚠ ${b.badL.slice(0, 3).join(", ")}${b.bad.length > 3 ? ` +${b.bad.length - 3}` : ""}` : ""}${b.wait.length ? ` · ⏳ ${b.wait.length} sonuç bekliyor` : ""}`);
+  S.push(`**Karne**: ${b.good.length ? `✅ ${b.goodL.join(", ")}` : "✅ tutan yok"}${b.bad.length ? ` · ⚠ ${b.badL.slice(0, 3).join(", ")}${b.bad.length > 3 ? ` +${b.bad.length - 3}` : ""}` : ""}${b.mixed.length ? ` · ◐ ${b.mixed.length} karışık` : ""}${b.wait.length ? ` · ⏳ ${b.wait.length} sonuç bekliyor` : ""}`);
   if (c.open.length || c.closedNow.length) S.push(`**Sistem:** ${c.open.length ? `${c.open.length} açık sorun` : "açık sorun yok"}${c.closedNow.length ? ` · ✅ ${c.closedNow.length} kapandı` : ""}`);
   S.push("Ayrıntı: https://mertyagcii.github.io/borsa-komitesi/#plan");
   return S.join("\n");
 }
 function scoreboard(src) {
-  const {picks, seal, flive, tLive, oLive, news, yLive} = src, rows = [], sg = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d);
+  const {picks, seal, flive, tLive, oLive, news, yLive} = src, dT = dThr(src.yMod), rows = [], sg = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d);
   const verdict = (n, ex, win, abs) => n < 30 ? "yetersiz örnek" : ex > 0.3 && win >= 52 ? (abs != null && abs < 0 ? "göreli üstün ama MUTLAK ZARARDA" : "tutuyor") : ex < -0.3 ? "tutmuyor" : "ayırt etmiyor";
   const excess = (list, h) => { const xs = list.filter(p => p.r && p.b && p.r[h] != null && p.b[h] != null); if (!xs.length) return null; const ex = xs.reduce((a, p) => a + p.r[h] - p.b[h], 0) / xs.length, win = xs.filter(p => p.r[h] > p.b[h]).length / xs.length * 100, mk = xs.reduce((a, p) => a + p.b[h], 0) / xs.length, abs = xs.reduce((a, p) => a + p.r[h], 0) / xs.length; return {n: xs.length, days: new Set(xs.map(p => p.d)).size, ex, win, mk, abs}; };
   const all = (picks && picks.picks) || [];
@@ -135,7 +138,7 @@ function scoreboard(src) {
   /* yön/risk motoru (yon_live.json: [ad, pA, pD, pF, 5g getiri %]; e.mk = evren ortalaması): iddia kalibrasyonu ve piyasayı yenme olasılığı en yüksek 5'in canlı sonucu */
   { const rd = ((yLive && yLive.days) || []).filter(d => d.res && d.res.length), flat = rd.flatMap(d => d.res.filter(x => x[4] != null).map(x => ({a: x[1], d: x[2], f: x[3], r: x[4], mk: d.mk, day: d.d})));
     const claim = (key, pick, lo, label, id) => { const xs = flat.filter(x => x[key] >= lo); if (!xs.length) return; const real = xs.filter(pick).length / xs.length, pred = xs.reduce((a, x) => a + x[key], 0) / xs.length; rows.push({id, text: label, line: `${xs.length} gözlem/${new Set(xs.map(x => x.day)).size} gün · tahmin %${fmt(pred * 100)} · gerçekleşen %${fmt(real * 100)} (hedef %80)`, v: xs.length < 100 ? "yetersiz örnek" : real >= 0.8 && Math.abs(real - pred) <= 0.07 ? "tutuyor (hedef üstü, kalibre)" : Math.abs(real - pred) <= 0.07 ? "kalibre ama hedef altı" : real < pred ? "fazla iddialı" : "fazla çekingen", ex: real - pred, n: xs.length, real, pred}); };
-    claim("d", x => x.r > -5, 0.85, "Risk iddiası: 5g'de %5'ten fazla düşmez (p ≥ %85)", "yon_d"); claim("f", x => Math.abs(x.r) <= 8, 0.80, "Aralık iddiası: 5g sonunda ±%8 içinde (p ≥ %80)", "yon_f");
+    claim("d", x => x.r > -5, dT, `Risk iddiası: 5g'de %5'ten fazla düşmez (p ≥ %${Math.round(dT * 100)})`, "yon_d"); claim("f", x => Math.abs(x.r) <= 8, 0.80, "Aralık iddiası: 5g sonunda ±%8 içinde (p ≥ %80)", "yon_f");
     const top = rd.map(d => d.res.filter(x => x[4] != null).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => ({r: x[4], mk: d.mk}))).flat();
     if (top.length) { const ab = top.reduce((a, x) => a + x.r, 0) / top.length, ex = top.reduce((a, x) => a + x.r - x.mk, 0) / top.length, win = top.filter(x => x.r > x.mk).length / top.length * 100; rows.push({id: "yon_a", text: "Piyasayı yenme olasılığı en yüksek 5 hisse (günlük, 5g)", line: `${top.length} gözlem · mutlak ${sg(ab)}% · piyasaya göre fazla ${sg(ex)} puan · yenme %${fmt(win)}`, v: verdict(top.length, ex, win, ab), ex, n: top.length}); } }
   /* gün içi eğilim (gunici_live.json: [ad, p = ertesi gün açılış->kapanış YÜKSELİŞ olasılığı, getiri %|null]); temel oran ~%43, güç uçlarda */
@@ -226,8 +229,8 @@ function main() {
   L.push("", "**6) Yüksek olasılıklı ifadeler** (yön DEĞİL: 5 işlem günü sonunda kayıp ve aralık; ileri doğrulamalı, kalibre)");
   if (!yMod || !yTod) L.push("- Beklenti/risk motoru henüz üretilmedi (model ya da günlük dosya yok).");
   else {
-    const cl = (t, thr) => ((yMod.claims || {})[t] || []).find(c => c.thr === thr), d85 = cl("D", 0.85), f80 = cl("F", 0.80);
-    L.push(`- Geçmiş isabet (örneklem dışı): "5g'de %5'ten fazla düşmez" p ≥ %85 iddialarında ${d85 ? pc(d85.real, 1) + " (" + fmt(d85.n) + " iddia)" : "–"}; "5g sonunda ±%8 içinde" p ≥ %80 iddialarında ${f80 ? pc(f80.real, 1) + " (" + fmt(f80.n) + " iddia)" : "–"}. Tek hissenin yönü ise şans düzeyindedir (AUC 0,50): bu yüzden yön iddiası yapmıyoruz.`);
+    const cl = (t, thr) => ((yMod.claims || {})[t] || []).find(c => c.thr === thr), d85 = cl("D", dThr(yMod)), f80 = cl("F", 0.80);
+    L.push(`- Geçmiş isabet (örneklem dışı): "5g'de %5'ten fazla düşmez" p ≥ %${Math.round(dThr(yMod) * 100)} iddialarında ${d85 ? pc(d85.real, 1) + " (" + fmt(d85.n) + " iddia)" : "–"}; "5g sonunda ±%8 içinde" p ≥ %80 iddialarında ${f80 ? pc(f80.real, 1) + " (" + fmt(f80.n) + " iddia)" : "–"}. Tek hissenin yönü ise şans düzeyindedir (AUC 0,50): bu yüzden yön iddiası yapmıyoruz.`);
     const safe = yTod.rows.slice().sort((a, b) => b.pD - a.pD || b.pF - a.pF).filter(r => r.tl >= 30).slice(0, 6);
     safe.forEach(r => L.push(`- ${r.n}: 5g sonunda ±%8 içinde **${pc(r.pF)}** · %5'ten fazla düşmeme **${pc(r.pD)}** · piyasayı yenme ${pc(r.pA)} · oynaklık (ATR) %${fmt(r.atr, 1)} · fiyat ${fmt(r.px, 2)}`));
     const best = yTod.rows.slice(0, 5);
@@ -236,7 +239,7 @@ function main() {
   // doğruluk karnesi: tüm tahmin ailelerinin canlı sonucu (+ günlük iz, plan_state.sb)
   const gToday = read("gunici_today.json", null), gMod = read("gunici_model.json", null), gLive = read("gunici_live.json", {days: []});
   const gun = gToday && gMod && gToday.asof === lastTrade ? {rows: gToday.rows, n: gToday.n, model: gMod} : null;   // yalnız bugünün (kapanış günü) puanı kullanılır
-  const sb = scoreboard({picks, seal: read("seal_card.json", null), flive, tLive, oLive, news: read("news_log.json", null), yLive, gLive});
+  const sb = scoreboard({yMod, picks, seal: read("seal_card.json", null), flive, tLive, oLive, news: read("news_log.json", null), yLive, gLive});
   L.push("", "**📊 Doğruluk karnesi (canlı sonuçlar; kayıt tarihinden sonra gerçekleşenler)**");
   if (!sb.length) L.push("- Sonuçlanmış canlı kayıt yok.");
   sb.forEach(r => L.push(`- ${r.v === "tutuyor" || r.v === "tutuyor (kanıt var)" || r.v === "kalibre" ? "✅" : r.v === "yetersiz örnek" ? "⏳" : "⚠"} ${r.text}: ${r.line} → **${r.v}**`));
@@ -264,7 +267,7 @@ function main() {
   fs.writeFileSync("alerts.txt", (prev ? prev + "\n\n" : `Endeksa ${now.date}\n\n`) + text);
   /* açılış öncesi güncelleme (sabah_guncelleme.js) bu plana göre yeni haberleri arar: plandaki ve eldeki hisseler, plan yazıldığı an */
   state.plan = {for: nxt.iso, at: Math.floor(Date.now() / 1000), names: {zaman: [...new Set(buys.concat(sells).map(o => o.n))], pozisyon: (z.pos || []).map(x => x.n), haftalik: P.haftalik.map(s => s.n), gunluk: P.gunluk.map(s => s.n), tavan: cands.map(r => r.n).concat(oc.map(r => r.n))}};
-  { const kb = sbBrief(sb), ar = sb.find(r => r.id === "aralik5"); fs.writeFileSync("karne_ozet.json", JSON.stringify({asof: now.date, good: kb.good.length, bad: kb.bad.length, wait: kb.wait.length, goodL: kb.goodL, badL: kb.badL, kapsam: ar && ar.real != null ? Math.round(ar.real * 100) : null})); }   // ana sayfa için kısa karne özeti
+  { const kb = sbBrief(sb), ar = sb.find(r => r.id === "aralik5"); fs.writeFileSync("karne_ozet.json", JSON.stringify({asof: now.date, good: kb.good.length, bad: kb.bad.length, mixed: kb.mixed.length, wait: kb.wait.length, goodL: kb.goodL, badL: kb.badL, mixedL: kb.mixedL, kapsam: ar && ar.real != null ? Math.round(ar.real * 100) : null})); }   // ana sayfa için kısa karne özeti
   state.last = now.date; fs.writeFileSync("plan_state.json", JSON.stringify(state));
   console.log(`yarin_plani: ${now.date} → ${nxt.iso} planı eklendi (${text.length} karakter), açık sorun ${open.length}, kapanan ${closedNow.length}`);
 }

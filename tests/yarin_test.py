@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as td:
     st = json.loads((cwd / "plan_state.json").read_text(encoding="utf-8"))
     chk("durum dosyası: son gün ve sorun defteri", st["last"] and isinstance(st["issues"], dict))
     ko = json.loads((cwd / "karne_ozet.json").read_text(encoding="utf-8"))
-    chk("ana sayfa için karne_ozet.json: sayılar ve etiket listeleri tutarlı", all(isinstance(ko[k], int) for k in ("good", "bad", "wait")) and len(ko["goodL"]) == ko["good"] and len(ko["badL"]) == ko["bad"] and ko["asof"])
+    chk("ana sayfa için karne_ozet.json: sayılar ve etiket listeleri tutarlı", all(isinstance(ko[k], int) for k in ("good", "bad", "mixed", "wait")) and len(ko["goodL"]) == ko["good"] and len(ko["badL"]) == ko["bad"] and len(ko["mixedL"]) == ko["mixed"] and ko["asof"])
     # kapanan sorun: sahte açık sorun durumda duruyorsa (koşul yok) 'Kapandı' yazılır ve defterden silinir
     st["issues"]["sahte_sorun"] = {"since": "2020-01-01", "last": "2020-01-02", "text": "sahte sorun metni"}
     (cwd / "plan_state.json").write_text(json.dumps(st), encoding="utf-8")

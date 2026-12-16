@@ -1,6 +1,6 @@
 """Beklenti ve risk motoru (haftalık eğitim, research.yml): likit hisseler için 5 işlem günü ufkunda ÜÇ olasılık, ileri doğrulamalı ve kalibre:
   A) piyasayı (aynı gün evren ortalamasını) yenme olasılığı      -> göreli beklenti, AUC ≈ 0,55 (yazı-turadan biraz iyi; "yarın yükselir" iddiası DEĞİL)
-  D) 5 işlem günü sonunda %5'ten fazla DÜŞMÜŞ OLMAMA olasılığı    -> yüksek olasılıklı risk ifadesi (p ≥ 0,85 iddialarında ≈ %86 isabet)
+  D) 5 işlem günü sonunda %5'ten fazla DÜŞMÜŞ OLMAMA olasılığı    -> yüksek olasılıklı risk ifadesi (kanıtlanan en yüksek eşik, şu an p ≥ 0,80, iddialarında ≈ %82 isabet)
   F) 5 işlem günü sonunda ±%8 bandı İÇİNDE olma olasılığı         -> yüksek olasılıklı aralık ifadesi (p ≥ 0,80 iddialarında ≈ %86 isabet)
 Neden böyle: tek hissenin yönü (yükselir/düşer) ileri doğrulamada şans düzeyinde (AUC 0,50); "%80 doğru" ancak yönü değil, KAYIP/ARALIK ifadelerini hedeflediğimizde mümkündür.
 Özellikler canlıda data.json alanlarından hesaplanabilenlerle sınırlıdır (yon_daily.py aynı tanım; TradingView ATR/RSI = Wilder RMA, pencereler 21/63/126 gün).

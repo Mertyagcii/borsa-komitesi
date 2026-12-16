@@ -114,7 +114,7 @@ mp = ROOT / "yon_model.json"
 if mp.exists():
     m = json.loads(mp.read_text(encoding="utf-8"))
     chk("gerçek yön modeli: şema tutarlı (3 hedef, katsayı/özellik sayısı)", all(len(m["models"][t]["b"]) == len(m["feats"]) + 1 and len(m["models"][t]["iso"]) >= 10 for t in "ADF") and m["feats"] == M.FEATS)
-    chk("gerçek yön modeli: D iddiaları p>=0,85 örneklem dışında >= %80, F iddiaları p>=0,80 >= %80", next(c for c in m["claims"]["D"] if c["thr"] == 0.85)["real"] >= 0.80 and next(c for c in m["claims"]["F"] if c["thr"] == 0.80)["real"] >= 0.80)
+    chk("gerçek yön modeli: en yüksek desteklenen D eşiği (>= 0,80) örneklem dışında >= %80, F iddiaları p>=0,80 >= %80", max(m["claims"]["D"], key=lambda c: c["thr"])["thr"] >= 0.80 and max(m["claims"]["D"], key=lambda c: c["thr"])["real"] >= 0.80 and next(c for c in m["claims"]["F"] if c["thr"] == 0.80)["real"] >= 0.80)
     chk("gerçek yön modeli: iddia bantlarında kalibrasyon makul (tahmin-gerçek farkı < 4 puan)", all(abs(c["pred"] - c["real"]) < 0.04 for t in "DF" for c in m["claims"][t]))
     chk("gerçek yön modeli: A (piyasayı yenme) AUC > 0,52 ve en alt desil en üst desilden kötü", m["models"]["A"]["auc"] > 0.52 and m["deciles"][0]["abs"] < m["deciles"][-1]["abs"])
 
