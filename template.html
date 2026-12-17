@@ -2342,8 +2342,13 @@ let sfNL = false;
 function renderSeffaflik() {
   const el = $("sfView"); if (!el) return; if (!UNIVERSE.length) { el.innerHTML = "<p class='mute'>Veri yükleniyor…</p>"; return; }
   if (!NEWSLOG && !sfNL) { sfNL = true; loadNewsLog().then(() => { if (view === "seffaflik" && NEWSLOG) renderSeffaflik(); }); }
-  el.innerHTML = `<h2>🔍 Şeffaflık Panosu <span class="sub">sistem kendini nasıl sınıyor</span></h2>${sfPrinciples()}<div id="sfToday"><div class="card" style="margin:10px 0"><p class="mute">Bugünün mühürleri hesaplanıyor…</p></div></div>${sfScoreboard()}${sfMisses()}${sfCalib()}${sfObservers()}${sfFresh()}${sfPolice()}${sfLimits()}
-    <p class="note" style="text-align:center">Eğitim amaçlıdır, yatırım tavsiyesi değildir. · <a href="#kokpit" data-go="kokpit">Kokpit'e dön</a></p>`;
+  const dt = (t, b) => `<details class="m-card"><summary style="cursor:pointer;font-weight:700">${t}</summary><div style="margin-top:10px">${b}</div></details>`;
+  el.classList.add("m-page");
+  el.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em">Şeffaflık</h1><span class="m-pill">sistem kendini nasıl sınıyor</span></div>
+    <div id="sfToday"><div class="m-card"><p class="mute">Bugünün mühürleri hesaplanıyor…</p></div></div>
+    <div class="m-card">${sfScoreboard()}</div>
+    ${dt("Kurallarımız", sfPrinciples())}${dt("En büyük hatalarımız", sfMisses())}${dt("Kalibrasyon", sfCalib())}${dt("Gözlemciler", sfObservers())}${dt("Taze veri", sfFresh())}${dt("Denetim", sfPolice())}${dt("Sınırlar", sfLimits())}
+    <p class="m-sub" style="text-align:center">Eğitim amaçlıdır, yatırım tavsiyesi değildir. · <a href="#kokpit" data-go="kokpit">Kokpit'e dön</a></p></div>`;
   setTimeout(() => { if (view === "seffaflik" && $("sfToday")) $("sfToday").innerHTML = sfToday(); }, 30);
 }
 document.addEventListener("click", e => { if (view !== "seffaflik") return; const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); show(g.dataset.go); return; } const k = e.target.closest("[data-kp]"); if (k) { e.preventDefault(); kpSelect(k.dataset.kp); } });
@@ -2573,21 +2578,21 @@ async function renderDefter() {
   const el = $("dfView"); if (!el) return; if (!UNIVERSE.length) { el.innerHTML = ""; return; }
   el.innerHTML = '<h2>📝 Tahmin Defterim</h2><p class="mute">Yükleniyor…</p>'; await loadCandles(); if (view !== "defter") return;
   const list = dfList(), S = dfStats(list), cm = PICKS && PICKS.picks ? arenaStats(PICKS.picks, 10).rows.find(x => x.id === "komite") : null, pct = v => v == null ? "–" : "%" + fmt(v * 100, 0);
-  el.innerHTML = `<h2>📝 Tahmin Defterim <span class="sub">kendi tahminlerin, aynı yöntemle skorlanır</span></h2>
-    <p class="note">Bir hissenin BIST 100'ü <b>yeneceğini (AL)</b> ya da <b>geride kalacağını (SAT)</b> tahmin et; sistem seçtiğin ufukta (5/10/20 iş günü) gerçek sonuçla skorlar. Giriş: tahmin gününe kadarki son kapanış. Tahminlerin yalnızca bu tarayıcıda saklanır. Eğitim amaçlıdır.</p>
-    <div class="card" style="background:var(--panel2);margin:8px 0"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+  const kc = (cls, ic, l, n, sub) => `<div class="m-k ${cls}"><div class="ic">${anSvg(ic, 20)}</div><div class="l">${l}</div><div class="n">${n}</div><div class="m-sub" style="margin-top:6px">${sub}</div></div>`;
+  el.classList.add("m-page");
+  el.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em">Tahmin Defterim</h1><span class="m-pill">AL = piyasayı yener · SAT = geride kalır</span></div>
+    <div class="m-sub">Seçtiğin ufukta (5/10/20 iş günü) gerçek sonuçla skorlanır. Tahminler yalnızca bu tarayıcıda saklanır.</div>
+    <div class="m-card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
       <label>Hisse<input id="dfN" list="tickers" placeholder="THYAO" style="width:100px" autocomplete="off"></label>
       <label>Tahmin<select id="dfDir"><option value="al">AL (piyasayı yener)</option><option value="sat">SAT (piyasanın gerisinde kalır)</option></select></label>
       <label>Ufuk<select id="dfH"><option value="5">5 iş günü</option><option value="10" selected>10 iş günü</option><option value="20">20 iş günü</option></select></label>
       <label>Güvenin % <input id="dfConf" type="number" min="50" max="99" step="1" placeholder="isteğe bağlı" style="width:100px"></label>
       <label>Not<input id="dfNote" placeholder="neden?" style="width:180px"></label><button class="pbtn" data-dfsubmit="1">Deftere ekle</button></div></div>
-    <div class="kpgrid" style="margin:12px 0"><div class="kpcard"><div class="kpl">Sonuçlanan</div><div class="kpbig">${S.n}</div><div class="kps">${S.pending} bekliyor${S.nodata ? " · " + S.nodata + " veri yok" : ""}</div></div>
-      <div class="kpcard"><div class="kpl">İsabetin</div><div class="kpbig">${S.n ? pct(S.rate) : "–"}</div><div class="kps">${S.ci ? `%95 aralık ${pct(S.ci[0])}–${pct(S.ci[1])}` : "ilk sonuç bekleniyor"}${S.n && S.n < 30 ? " · <b>n &lt; 30: gürültü</b>" : ""}</div></div>
-      <div class="kpcard"><div class="kpl">Kıyas</div><div class="kpbig">${cm && cm.n ? pct(cm.rate) : "–"}</div><div class="kps">komite listesi (10 gün, canlı)${cm ? ` · ${cm.statusEff}` : ""}${S.hh.n ? `<br>Aynı hisse-günlerde: sen ${S.hh.you}/${S.hh.n}, mühür ${S.hh.seal}/${S.hh.n}` : ""}</div></div></div>
-    ${S.brier != null ? `<div class="note"><b>Kalibrasyon (Brier):</b> ${fmt(S.brier, 3)} (0,25 = yazı-tura; düşük iyi). ${S.bins.map(b => `%${b.lo}–${b.hi} dediklerinin %${fmt(b.real, 0)}'i tuttu (${b.n})`).join(" · ")}</div>` : ""}
-    <h3 style="margin:12px 0 4px">Tahminlerim (${list.length})</h3>
-    ${list.length ? `<div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Hisse</th><th>Tahmin</th><th>Ufuk</th><th>Tarih</th><th>Güven</th><th>Sonuç (piyasaya göre)</th><th></th></tr></thead><tbody>${S.ev.slice().reverse().map(({e, r}) => `<tr><td style="text-align:left"><b data-kp="${esc(e.n)}" style="cursor:pointer">${esc(e.n)}</b>${e.note ? `<div class="mute" style="font-size:11.5px">${esc(e.note)}</div>` : ""}</td><td class="${e.dir === "al" ? "up" : "down"}">${e.dir === "al" ? "▲ AL" : "▼ SAT"}</td><td>${e.h} gün</td><td>${esc(e.date)}</td><td>${e.conf ? "%" + e.conf : "–"}</td><td>${r.state === "sonuçlandı" ? `<span class="${r.hit ? "up" : "down"}">${r.hit ? "✔ haklı" : "✘ haksız"}</span> <span class="mute">(${r.ex > 0 ? "+" : ""}${fmt(r.ex, 1)} puan, ${esc(r.d1)})</span>` : r.state === "bekliyor" ? `<span class="mute">bekliyor (${r.left} işlem günü)</span>` : '<span class="mute">veri yok</span>'}</td><td><button data-dfdel="${esc(e.id)}">Sil</button></td></tr>`).join("")}</tbody></table></div>` : '<p class="mute">Henüz tahmin yok. İlkini yukarıdan ekle ya da Kokpit\'te bir hissede "Tahminim" düğmesini kullan.</p>'}
-    <p class="note">Sonuç = hisse getirisi − BIST 100 getirisi (puan). AL için pozitif, SAT için negatif fark "haklı" sayılır. Yeterli bir yargı için en az 30 sonuçlanmış tahmin gerekir; ufuklar örtüşüyorsa bağımsız sayı daha azdır.</p>`;
+    <div class="m-kp">${kc("m-lime", "ok", "Sonuçlanan", S.n, `${S.pending} bekliyor${S.nodata ? " · " + S.nodata + " veri yok" : ""}`)}${kc("m-org", "bars", "İsabetin", S.n ? pct(S.rate) : "–", `${S.ci ? `%95 aralık ${pct(S.ci[0])}–${pct(S.ci[1])}` : "ilk sonuç bekleniyor"}${S.n && S.n < 30 ? " · n &lt; 30: gürültü" : ""}`)}${kc("m-vio", "clk", "Kıyas: komite", cm && cm.n ? pct(cm.rate) : "–", `10 gün, canlı${cm ? ` · ${cm.statusEff}` : ""}${S.hh.n ? ` · aynı günlerde sen ${S.hh.you}/${S.hh.n}, mühür ${S.hh.seal}/${S.hh.n}` : ""}`)}</div>
+    ${S.brier != null ? `<div class="m-card m-sub"><b>Kalibrasyon (Brier):</b> ${fmt(S.brier, 3)} (0,25 = yazı-tura; düşük iyi). ${S.bins.map(b => `%${b.lo}–${b.hi} dediklerinin %${fmt(b.real, 0)}'i tuttu (${b.n})`).join(" · ")}</div>` : ""}
+    <div class="m-card"><div class="m-h" style="margin-bottom:10px">Tahminlerim (${list.length})</div>
+    ${list.length ? `<div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Hisse</th><th>Tahmin</th><th>Ufuk</th><th>Tarih</th><th>Güven</th><th>Sonuç (piyasaya göre)</th><th></th></tr></thead><tbody>${S.ev.slice().reverse().map(({e, r}) => `<tr><td style="text-align:left"><b data-kp="${esc(e.n)}" style="cursor:pointer">${esc(e.n)}</b>${e.note ? `<div class="mute" style="font-size:11.5px">${esc(e.note)}</div>` : ""}</td><td class="${e.dir === "al" ? "up" : "down"}">${e.dir === "al" ? "▲ AL" : "▼ SAT"}</td><td>${e.h} gün</td><td>${esc(e.date)}</td><td>${e.conf ? "%" + e.conf : "–"}</td><td>${r.state === "sonuçlandı" ? `<span class="${r.hit ? "up" : "down"}">${r.hit ? "✔ haklı" : "✘ haksız"}</span> <span class="mute">(${r.ex > 0 ? "+" : ""}${fmt(r.ex, 1)} puan, ${esc(r.d1)})</span>` : r.state === "bekliyor" ? `<span class="mute">bekliyor (${r.left} işlem günü)</span>` : '<span class="mute">veri yok</span>'}</td><td><button data-dfdel="${esc(e.id)}">Sil</button></td></tr>`).join("")}</tbody></table></div>` : '<p class="mute">Henüz tahmin yok. İlkini yukarıdan ekle ya da Kokpit\'te bir hissede "Tahminim" düğmesini kullan.</p>'}</div>
+    <details class="m-card"><summary style="cursor:pointer;font-weight:700">Nasıl skorlanır?</summary><p class="note" style="margin-top:10px">Sonuç = hisse getirisi − BIST 100 getirisi (puan). AL için pozitif, SAT için negatif fark "haklı" sayılır. Giriş: tahmin gününe kadarki son kapanış. Yeterli bir yargı için en az 30 sonuçlanmış tahmin gerekir; ufuklar örtüşüyorsa bağımsız sayı daha azdır.</p></details></div>`;
 }
 document.addEventListener("click", e => {
   const add = e.target.closest("[data-dfadd]"); if (add) { e.preventDefault(); if (!kpSym) return; dfAdd({n: kpSym, dir: add.dataset.dfadd, h: 10, conf: null, date: todayTR(), note: "Kokpit"}); toast(`Tahmin deftere eklendi: ${kpSym} ${add.dataset.dfadd === "al" ? "AL" : "SAT"} (10 iş günü)`); return; }
@@ -2904,6 +2909,7 @@ document.addEventListener("click", e => {
     w.document.write(`<!doctype html><meta charset="utf-8"><title>Endeksa ${esc(p.dataset.arpdf)}</title><style>body{font:13px/1.5 Arial,sans-serif;margin:24px;color:#111}table{border-collapse:collapse;font-size:11px}td,th{border:1px solid #bbb;padding:2px 5px}h2{border-bottom:1px solid #ccc}blockquote{border-left:3px solid #c80;margin:6px 0;padding-left:8px;color:#555}:root:not([data-theme=light]) .m-page{background:transparent;border:0;box-shadow:none;padding:4px}
 [data-theme=light] .m-page .m-card,[data-theme=light] .m-page .m-k,[data-theme=light] .m-page .m-st{color:#14181d;background:#fff;border-color:rgba(0,0,0,.1)}
 [data-theme=light] .m-page .m-sub{color:#5b6573}
+.m-page .m-card .card{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
 </style>${h.innerHTML}`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
 });
 
