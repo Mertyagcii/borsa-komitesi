@@ -1657,11 +1657,15 @@ function computeAlerts() {
 }
 function updateAlertBadge() { const n = computeAlerts().filter(a => a.sev >= 2).length, b = $("alertBadge"); if (b) { b.style.display = n ? "" : "none"; b.textContent = n; } }
 function renderAlerts() {
-  const el = $("alView"), A = computeAlerts(), SV = {3: ["Acil", "down"], 2: ["Önemli", ""], 1: ["Bilgi", "mute"]};
-  el.innerHTML = `<h2>Uyarı Merkezi <span class="sub">${A.length} uyarı · ${A.filter(a => a.sev >= 2).length} önemli</span></h2>
-    <p class="note">Pozisyonlarınız (İşlem Günlüğüm + Portföyüm), alarmlarınız, risk limitleriniz, veri/skor sağlığı ve favorileriniz tek yerde. "Gizle" uyarıyı bugünlük kapatır; koşul sürerse yarın yeniden görünür. Sayfa açıkken ve veri her yenilendiğinde güncellenir.</p>
-    ${A.length ? `<div style="margin:6px 0"><button data-alackall="1">Tümünü bugünlük gizle</button></div><div class="nlist">${A.map(a => `<div class="nitem" style="align-items:center"><span class="vt ${SV[a.sev][1]}">${SV[a.sev][0]}</span> <span style="font-size:16px">${a.icon}</span><span style="flex:1;margin-left:6px">${esc(a.text)}</span>${a.n ? `<button data-x="${esc(a.n)}">Aç</button>` : ""} <button data-alack="${esc(a.id)}">Gizle</button></div>`).join("")}</div>` : '<p class="mute">Şu an aktif uyarı yok. 🎉</p>'}
-    <p class="note">Telegram/telefon bildirimi için Telegram kurulumu gerekir (henüz bağlı değil). Tarayıcı bildirimleri Yardım sayfasındaki anahtarla açılır.</p>`;
+  const el = $("alView"), A = computeAlerts(), SV = {3: ["Acil", "#ff4d4f", "#2a0507", "warn"], 2: ["Önemli", "#ff9f1c", "#2a1700", "bars"], 1: ["Bilgi", "#8b5cf6", "#150a33", "clk"]};
+  const cnt = v => A.filter(a => a.sev === v).length, kc = (cls, ic, l, n) => `<div class="m-k ${cls}"><div class="ic">${anSvg(ic, 20)}</div><div class="l">${l}</div><div class="n">${n}</div></div>`;
+  const row = a => { const sv = SV[a.sev] || SV[1]; return `<div class="m-st"><div class="ic" style="background:${sv[1]};color:${sv[2]}">${anSvg(sv[3], 18)}</div><div style="flex:1;min-width:0"><div>${esc(a.text)}</div><div class="m-sub">${sv[0]}</div></div>${a.n ? `<button class="m-pill" data-x="${esc(a.n)}">Aç</button>` : ""}<button class="m-pill" data-alack="${esc(a.id)}">Gizle</button></div>`; };
+  el.classList.add("m-page", "mp2");
+  el.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
+    <div class="mp-hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;width:auto">Uyarı Merkezi</h1><span class="m-pill">${A.length} uyarı</span></div>
+    <div class="m-kp">${kc("m-red", "warn", "Acil", cnt(3))}${kc("m-org", "bars", "Önemli", cnt(2))}${kc("m-vio", "clk", "Bilgi", cnt(1))}</div>
+    ${A.length ? `<div class="m-card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px"><div class="m-h" style="flex:1">Aktif uyarılar</div><button class="m-pill" data-alackall="1">Tümünü bugünlük gizle</button></div>${A.map(row).join("")}</div>` : '<div class="m-card"><p class="mute">Şu an aktif uyarı yok. 🎉</p></div>'}
+    <details class="m-card"><summary style="cursor:pointer;font-weight:700">Nasıl çalışır?</summary><p class="note" style="margin-top:10px">Pozisyonlarınız (İşlem Günlüğüm + Portföyüm), alarmlarınız, risk limitleriniz, veri/skor sağlığı ve favorileriniz tek yerde. "Gizle" uyarıyı bugünlük kapatır; koşul sürerse yarın yeniden görünür. Sayfa açıkken ve veri her yenilendiğinde güncellenir.</p><p class="note">Telegram/telefon bildirimi için Telegram kurulumu gerekir (henüz bağlı değil). Tarayıcı bildirimleri Yardım sayfasındaki anahtarla açılır.</p></details></div>`;
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-alack]"); const all = e.target.closest("[data-alackall]"); if (!a && !all) return;
@@ -2622,8 +2626,8 @@ function polishPage(sec) {
   if (sec.classList.contains("m-page")) return;
   const h = sec.firstElementChild; if (!h || h.tagName !== "H2") return;
   const sub = h.querySelector(".sub"), clone = h.cloneNode(true); clone.querySelectorAll(".sub").forEach(x => x.remove());
-  const title = clone.textContent.trim(), hd = document.createElement("div"); hd.className = "mp-hd";
-  const t = document.createElement("h1"); t.textContent = title; hd.appendChild(t);
+  const title = clone.textContent.trim(), hd = document.createElement("div"); hd.className = "mp-hd"; hd.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px";
+  const t = document.createElement("h1"); t.textContent = title; t.style.cssText = "margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;width:auto"; hd.appendChild(t);
   if (sub) { sub.classList.add("m-pill"); sub.classList.remove("sub"); hd.appendChild(sub); } /* öğe yerinde taşınır: içindeki kimlikler (ör. #count) korunur */
   sec.classList.add("mp2"); h.replaceWith(hd);
   let nx = hd.nextElementSibling, k = 0;
@@ -2937,6 +2941,7 @@ document.addEventListener("click", e => {
 [data-theme=light] .mp2 .mp-hd h1{margin:0;font-size:28px;font-weight:800}
 [data-theme=light] .mp2 .mp-hd .m-pill{background:rgba(0,0,0,.06);color:#14181d}
 .mp2 .mp-hd .m-pill{display:inline-block;margin:0;font-weight:600}
+.mp2 .mp-hd{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px}.mp2 .mp-hd>*{flex:0 0 auto;width:auto!important;margin-top:0!important;margin-bottom:0!important}
 </style>${h.innerHTML}`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
 });
 
