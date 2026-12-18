@@ -412,6 +412,27 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 :root:not([data-theme=light]) body.an .content{padding:0}
 :root:not([data-theme=light]) body.an .side,:root:not([data-theme=light]) body.kp .side{display:none}
 @media(max-width:900px){:root:not([data-theme=light]) .shell{grid-template-columns:minmax(0,1fr)}:root:not([data-theme=light]) .content{padding:14px}:root:not([data-theme=light]) .side{border-right:0}}
+:root:not([data-theme=light]) .m-page{background:transparent;border:0;box-shadow:none;padding:4px}
+[data-theme=light] .m-page .m-card,[data-theme=light] .m-page .m-k,[data-theme=light] .m-page .m-st{color:#14181d;background:#fff;border-color:rgba(0,0,0,.1)}
+[data-theme=light] .m-page .m-sub{color:#5b6573}
+.m-page .m-card .card{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
+:root:not([data-theme=light]) .mp2 .mp-hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.mp2 .mp-hd h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.mp2 .mp-hd .m-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mp2 h2{font-size:18px;font-weight:700}
+.mp2 .mp-more{margin:6px 0 12px;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:8px 14px;background:rgba(255,255,255,.03)}
+.mp2 .mp-more>summary{cursor:pointer;font-weight:600;font-size:13px;color:#a8b0ba}
+[data-theme=light] .mp2 .mp-hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+[data-theme=light] .mp2 .mp-hd h1{margin:0;font-size:28px;font-weight:800}
+[data-theme=light] .mp2 .mp-hd .m-pill{background:rgba(0,0,0,.06);color:#14181d}
+.mp2 .mp-hd .m-pill{display:inline-block;margin:0;font-weight:600}
+.mp2 .mp-hd{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px}.mp2 .mp-hd>*{flex:0 0 auto;width:auto!important;margin-top:0!important;margin-bottom:0!important}
+.cand-sort{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.cand-sort .m-pill{cursor:pointer;border:0;font-size:12.5px;padding:8px 14px}.cand-sort .m-pill.on{background:#c6f432;color:#10170a}
+.cand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cand{display:flex;flex-direction:column;gap:10px;cursor:pointer;padding:16px;color:#f2f4f6}.cand:hover{border-color:rgba(198,244,50,.5)}
+.cand-ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;color:#10170a;flex:none}
+.cand-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cand-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+[data-theme=light] .cand{background:#fff;color:#14181d;border-color:rgba(0,0,0,.1)}
 </style>
 </head>
 <body>
@@ -583,7 +604,9 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
       <section class="card" style="margin-top:16px">
         <h2>Aday Hisseler <span class="sub" id="count"></span></h2>
         <div class="sub" style="margin:4px 0 8px">Bir hisseye tıklayın: sağdan detay paneli açılır. Efsaneler: B Buffett · S Simons · L Livermore · K Kellogg · Ş Şeytanın Avukatı. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</div>
-        <div class="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+        <div id="candSort" class="cand-sort"></div>
+        <div id="candCards" class="cand-grid"></div>
+        <details class="mp-more" style="margin-top:14px"><summary>Tablo görünümü (sütunlara göre sırala)</summary><div class="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div></details>
       </section>
       <section class="card" id="extra" style="margin-top:16px"></section>
     </div>
@@ -958,6 +981,18 @@ function fillSectors() {
   const sel = $("sec"), cur = sel.value, names = [...new Set(UNIVERSE.map(s => trSector(s.sector)))].sort((a, b) => a.localeCompare(b, "tr"));
   sel.innerHTML = '<option value="">Hepsi</option>' + names.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("");
 }
+const CAND_SORT = [["rs", "RS", -1], ["change", "Gün %", -1], ["score", "Komite", -1], ["upside", "Ucuzluk", -1], ["dist52", "Zirveye yakın", -1]];
+const CAND_COL = {strong: "#c6f432", cand: "#9be15d", watch: "#ff9f1c", neutral: "#8b93a0", avoid: "#ff4d4f"};
+function candCards(results) {
+  const box = $("candCards"); if (!box) return;
+  $("candSort").innerHTML = CAND_SORT.map(([k, n, d]) => `<button class="m-pill ${sortKey === k ? "on" : ""}" data-csort="${k}" data-cdir="${d}">${n}${sortKey === k ? (sortDir > 0 ? " ▲" : " ▼") : ""}</button>`).join("");
+  box.innerHTML = results.length ? results.map(([s, r]) => { const lk = labKey(r.score), col = CAND_COL[lk];
+    return `<div class="m-card cand" data-cn="${esc(s.name)}"><div style="display:flex;align-items:center;gap:12px"><div class="cand-ic" style="background:${col}">${esc(s.name.slice(0, 3))}</div><div style="flex:1;min-width:0"><div class="m-h" style="display:flex;align-items:center;gap:6px"><span class="star ${FAVS.has(s.name) ? "on" : ""}" data-fav="${esc(s.name)}" title="Favori">${FAVS.has(s.name) ? "★" : "☆"}</span>${esc(s.name)}</div><div class="m-sub cand-nm">${esc(s.description || "")}</div></div><div style="text-align:right"><div class="m-h">${fmt(s.close)}</div><div class="${sign(s.change)}" style="font-size:13px;font-weight:700">${s.change > 0 ? "+" : ""}${fmt(s.change)}%</div></div></div>
+      <div class="cand-row">${badge(r.score)}<span class="m-pill">RS ${fmt(s.rs, 0)}</span>${cheapBadge(s)}</div>
+      <div class="cand-row">${chipsOf(r)}<span class="m-sub" style="margin-left:auto">${mtfCell(s)}</span></div>
+      <div class="m-sub">52h zirve ${fmt(s.dist52, 1)}% · alt banda ${fmt(s.bbDist)}% · RSI ${fmt(s.rsi, 0)}</div></div>`; }).join("")
+    : '<div class="m-sub" style="padding:18px">Kriterlere uyan hisse yok. Filtreleri gevşetmeyi deneyin.</div>';
+}
 function render() {
   NOW = Date.now(); REGIME = UNIVERSE.length ? computeRegime(UNIVERSE, HIST) : null;
   if (UNIVERSE.length) { rankUniverse(UNIVERSE); computeSectorStats(UNIVERSE); }
@@ -981,6 +1016,7 @@ function render() {
     <td>${fmt(s.close)}</td><td class="${sign(s.change)}">${fmt(s.change)}</td><td><b>${fmt(s.rs, 0)}</b></td><td class="hide-sm">${fmt(s.dist52, 1)}</td><td class="hide-sm">${cheapBadge(s)}</td><td class="hide-sm">${fmt(s.bbDist)}</td><td class="hide-sm">${fmt(s.rsi, 0)}</td>
     <td class="hide-sm" style="text-align:right">${chipsOf(r)}</td><td class="hide-sm">${mtfCell(s)}</td><td>${badge(r.score)}</td></tr>`).join("")
     : `<tr><td colspan="11" class="mute" style="text-align:center;padding:24px">Kriterlere uyan hisse yok. Filtreleri gevşetmeyi deneyin.</td></tr>`;
+  candCards(results);
   $("extra").innerHTML = "<h2>🪑 Efsaneler masaya ek hisse getiriyor</h2><div class='sub'>Listede olmayan ama kendi kriterlerine uyan hisseler. Tıklayarak inceleyin.</div>" +
     extras(current).map(([who, why, arr]) => `<p><b>${who}:</b> <span class="mute">${why}</span><br>${arr.length ?
       arr.map(s => `<span class="pill" data-x="${s.name}">${s.name}</span>`).join("") : "<span class='mute'>Şu an uygun hisse yok.</span>"}</p>`).join("");
@@ -2927,22 +2963,7 @@ async function arOpen(d) {
 document.addEventListener("click", e => {
   const o = e.target.closest("[data-ardoc]"); if (o) { arOpen(o.dataset.ardoc); return; }
   const p = e.target.closest("[data-arpdf]"); if (p) { const h = $("arMd"); if (!h) return; const w = window.open("", "_blank"); if (!w) { toast("Açılır pencere engellendi"); return; }
-    w.document.write(`<!doctype html><meta charset="utf-8"><title>Endeksa ${esc(p.dataset.arpdf)}</title><style>body{font:13px/1.5 Arial,sans-serif;margin:24px;color:#111}table{border-collapse:collapse;font-size:11px}td,th{border:1px solid #bbb;padding:2px 5px}h2{border-bottom:1px solid #ccc}blockquote{border-left:3px solid #c80;margin:6px 0;padding-left:8px;color:#555}:root:not([data-theme=light]) .m-page{background:transparent;border:0;box-shadow:none;padding:4px}
-[data-theme=light] .m-page .m-card,[data-theme=light] .m-page .m-k,[data-theme=light] .m-page .m-st{color:#14181d;background:#fff;border-color:rgba(0,0,0,.1)}
-[data-theme=light] .m-page .m-sub{color:#5b6573}
-.m-page .m-card .card{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
-:root:not([data-theme=light]) .mp2 .mp-hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-.mp2 .mp-hd h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
-.mp2 .mp-hd .m-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.mp2 h2{font-size:18px;font-weight:700}
-.mp2 .mp-more{margin:6px 0 12px;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:8px 14px;background:rgba(255,255,255,.03)}
-.mp2 .mp-more>summary{cursor:pointer;font-weight:600;font-size:13px;color:#a8b0ba}
-[data-theme=light] .mp2 .mp-hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-[data-theme=light] .mp2 .mp-hd h1{margin:0;font-size:28px;font-weight:800}
-[data-theme=light] .mp2 .mp-hd .m-pill{background:rgba(0,0,0,.06);color:#14181d}
-.mp2 .mp-hd .m-pill{display:inline-block;margin:0;font-weight:600}
-.mp2 .mp-hd{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px}.mp2 .mp-hd>*{flex:0 0 auto;width:auto!important;margin-top:0!important;margin-bottom:0!important}
-</style>${h.innerHTML}`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>Endeksa ${esc(p.dataset.arpdf)}</title><style>body{font:13px/1.5 Arial,sans-serif;margin:24px;color:#111}table{border-collapse:collapse;font-size:11px}td,th{border:1px solid #bbb;padding:2px 5px}h2{border-bottom:1px solid #ccc}blockquote{border-left:3px solid #c80;margin:6px 0;padding-left:8px;color:#555}</style>${h.innerHTML}`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
 });
 
 /* ---------- Senaryo / Stres testi: piyasa şoku altında pozisyonlar ---------- */
@@ -5042,6 +5063,11 @@ $("tbl").addEventListener("click", e => {
   const th = e.target.closest("th[data-k]"), tr = e.target.closest("tr[data-n]");
   if (th) { const k = th.dataset.k; sortDir = k === sortKey ? -sortDir : 1; sortKey = k; render(); }
   else if (tr) openDetail(tr.dataset.n);
+});
+$("candCards").addEventListener("click", e => {
+  if (e.target.closest("[data-fav]")) return;
+  const b = e.target.closest("[data-csort]"); if (b) { const k = b.dataset.csort; sortDir = k === sortKey ? -sortDir : +b.dataset.cdir; sortKey = k; render(); return; }
+  const c = e.target.closest("[data-cn]"); if (c) openDetail(c.dataset.cn);
 });
 $("scrim").addEventListener("click", closeDetail);
 $("dClose").addEventListener("click", closeDetail);
