@@ -2617,6 +2617,23 @@ function polishA11y() {
 document.addEventListener("keydown", e => { const t = e.target; if ((e.key === "Enter" || e.key === " ") && t && t.matches && t.matches(A11Y_CLICK) && !/^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName) && !(t.tagName === "A" && t.hasAttribute("href"))) { e.preventDefault(); t.click(); } });
 let a11yT = 0; new MutationObserver(() => { clearTimeout(a11yT); a11yT = setTimeout(polishA11y, 150); }).observe(document.body, {childList: true, subtree: true}); setTimeout(polishA11y, 0);
 
+/* ===== Ortak sayfa düzeni (taslak dili): ilk başlık -> büyük başlık + rozet; uzun açıklama paragrafı -> kapalı bölüm ===== */
+function polishPage(sec) {
+  if (sec.classList.contains("m-page")) return;
+  const h = sec.firstElementChild; if (!h || h.tagName !== "H2") return;
+  const sub = h.querySelector(".sub"), clone = h.cloneNode(true); clone.querySelectorAll(".sub").forEach(x => x.remove());
+  const title = clone.textContent.trim(), hd = document.createElement("div"); hd.className = "mp-hd";
+  const t = document.createElement("h1"); t.textContent = title; hd.appendChild(t);
+  if (sub) { sub.classList.add("m-pill"); sub.classList.remove("sub"); hd.appendChild(sub); } /* öğe yerinde taşınır: içindeki kimlikler (ör. #count) korunur */
+  sec.classList.add("mp2"); h.replaceWith(hd);
+  let nx = hd.nextElementSibling, k = 0;
+  while (nx && k < 2 && nx.matches("p.note, div.note") && nx.textContent.length > 170) {
+    const nn = nx.nextElementSibling, d = document.createElement("details"); d.className = "mp-more"; const sm = document.createElement("summary"); sm.textContent = "Açıklama"; d.appendChild(sm);
+    nx.replaceWith(d); d.appendChild(nx); nx = nn; k++;
+  }
+}
+document.querySelectorAll(".view > section.card").forEach(sec => { polishPage(sec); new MutationObserver(() => polishPage(sec)).observe(sec, {childList: true}); });
+
 /* ---------- Kara kuğu stres testi, Kelly + izleyen stop, tahta derinliği, gölge arena ---------- */
 function stressHtml(s) {
   const st = stressOf(s); if (!st) return `<div class="note">🌪 Kara kuğu stres testi: bu hisse için duyarlılık/bilanço verisi yok (regresyon yalnızca en likit ~130 hisse, borç yükü ise FAVÖK'ü olan finans dışı hisseler için hesaplanır).</div>`;
@@ -2910,6 +2927,16 @@ document.addEventListener("click", e => {
 [data-theme=light] .m-page .m-card,[data-theme=light] .m-page .m-k,[data-theme=light] .m-page .m-st{color:#14181d;background:#fff;border-color:rgba(0,0,0,.1)}
 [data-theme=light] .m-page .m-sub{color:#5b6573}
 .m-page .m-card .card{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
+:root:not([data-theme=light]) .mp2 .mp-hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.mp2 .mp-hd h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.mp2 .mp-hd .m-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mp2 h2{font-size:18px;font-weight:700}
+.mp2 .mp-more{margin:6px 0 12px;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:8px 14px;background:rgba(255,255,255,.03)}
+.mp2 .mp-more>summary{cursor:pointer;font-weight:600;font-size:13px;color:#a8b0ba}
+[data-theme=light] .mp2 .mp-hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+[data-theme=light] .mp2 .mp-hd h1{margin:0;font-size:28px;font-weight:800}
+[data-theme=light] .mp2 .mp-hd .m-pill{background:rgba(0,0,0,.06);color:#14181d}
+.mp2 .mp-hd .m-pill{display:inline-block;margin:0;font-weight:600}
 </style>${h.innerHTML}`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
 });
 
