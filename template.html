@@ -2238,6 +2238,25 @@ function anGateDate(start, n) { // başlangıçtan n işlem günü sonrası (haf
   if (!start) return ""; const d = new Date(start + "T12:00:00"); let k = 1; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k++; } return "~" + d.toLocaleDateString("tr-TR", {day: "numeric", month: "long"});
 }
 function anNextDay() { const d = new Date(); d.setDate(d.getDate() + 1); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1); return d.toLocaleDateString("tr-TR", {weekday: "long", day: "2-digit", month: "2-digit"}); }
+let anPlan = "gunluk";
+const AN_PLAN_TABS = [["gunluk", "Günlük"], ["haftalik", "Haftalık"], ["tavan", "Tavan"], ["onset", "Tavan öncesi"], ["dusmez", "Düşmez"], ["deger", "Ucuz kalmış"]];
+const AN_PLAN_GO = {gunluk: ["plan", "gunluk"], haftalik: ["plan", "haftalik"], tavan: ["plan", "tavan"], onset: ["plan", "tavan"], dusmez: ["plan", "guvenli"], deger: ["plan", "yillik"]};
+function anPlanHtml() { // ana sayfada sekmeli plan kartları: her kart tıklanınca hisse ayrıntısı açılır
+  const card = (n, sub, big, col, why) => `<div class="m-card m-go" data-x="${esc(n)}" style="display:flex;flex-direction:column;gap:6px;padding:14px"><div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:12px;background:${col};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#10170a">${esc(String(n).slice(0, 3))}</div><div style="flex:1;min-width:0"><div class="m-h">${esc(n)}</div><div class="m-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div></div><span style="font-size:19px;font-weight:800;color:${col}">${big}</span></div>${why ? `<div class="m-sub">${why}</div>` : ""}</div>`;
+  const id = anPlan, N = 12; let items = [], note = "";
+  try {
+    if (id === "gunluk" || id === "haftalik") items = planScan(id).slice(0, N).map(s => { const pl = scanPlan(s), ch = s.change;
+      return card(s.name, esc(s.description || ""), `${ch > 0 ? "+" : ""}${fmt(ch, 1)}%`, ch < 0 ? "#ff8a8c" : "#c6f432", `${planWhy(id, s)}${pl.stop ? ` · stop ${fmt(pl.stop, 2)} · hedef ${fmt(pl.target, 2)}` : ""}`); });
+    else if (id === "tavan") items = (TAVT && TAVT.rows ? TAVT.rows.filter(r => r.p >= 0.05).slice(0, N) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.p, 0), "#ff9f1c", `ham ${tavPct(r.pm, 0)}${r.tl < 50 ? " · işlem hacmi küçük" : ""}`));
+    else if (id === "onset") items = (ONST && ONST.rows ? ONST.rows.slice().sort((a, c) => c.p - a.p).slice(0, N) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.p, 0), "#8b5cf6", "3 işlem günü içinde tavan olasılığı"));
+    else if (id === "dusmez") items = (YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD).slice(0, N) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.pD, 0), "#c6f432", "5 günde %5'ten fazla düşmeme olasılığı"));
+    else { const v = valueScreens(UNIVERSE), seen = new Set(); items = [...v.both, ...v.book, ...v.fair].filter(r => !seen.has(r.s.name) && seen.add(r.s.name)).slice(0, N).map(r => card(r.s.name, esc(r.s.description || ""), `%${fmt(r.disc, 0)}`, "#c6f432", `PD/DD ${fmt(r.pb, 2)} · ROE %${fmt(r.roe, 0)} · model değerinin altı`)); note = "Alım sinyali değildir; yön iddiası yok."; }
+  } catch (e) { items = []; }
+  const g = AN_PLAN_GO[id], go = `<a data-go="${g[0]}" data-plan="${g[1]}" style="cursor:pointer;color:var(--mute);font-size:13px">tümü →</a>`;
+  return `<div class="m-card" style="margin-top:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="m-h">Planlar ve listeler</div>${go}</div>
+    <div class="m-tab2" style="margin:10px 0">${AN_PLAN_TABS.map(([k, n]) => `<a data-anplan="${k}" class="${anPlan === k ? "on" : ""}">${n}</a>`).join("")}</div>
+    ${items.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">${items.join("")}</div>${note ? `<div class="m-sub" style="margin-top:8px">${note}</div>` : ""}` : '<div class="m-sub">Şu an bu listede aday yok.</div>'}</div>`;
+}
 function renderAna() {
   const b = $("anaBody"); if (!b) return;
   if (!UNIVERSE.length) { b.innerHTML = '<div class="m-root"><div class="m-main"><div class="m-card">Veri yükleniyor…</div></div></div>'; return; }
@@ -2254,7 +2273,7 @@ function renderAna() {
   const names = rs => rs.map(r => esc(r.n)).join(" · ") || "–", top = rs => rs.length ? tavPct(rs[0].p, 0) : "";
   const lr = (r, p) => `<div class="m-lr" data-x="${esc(r.n)}"><div><span>${esc(r.n)}</span><span>${tavPct(p, 0)}</span></div><div class="m-pb"><i style="width:${Math.max(3, Math.min(100, p * 100))}%"></i></div></div>`;
   const o1 = buys[0];
-  const tabs = [["emir", "Emirler"], ["tavan", "Tavan"], ["dusmez", "Düşmez"], ["karne", "Karne"]];
+  const tabs = [["emir", "Emirler"], ["karne", "Karne"]];
   const stk = (n, sub, right, col = "#ff4d4f") => `<div style="display:flex;align-items:center;gap:12px"><div style="width:46px;height:46px;border-radius:14px;background:${col};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#10170a">${esc(String(n).slice(0, 3))}</div><div style="flex:1"><div class="m-h">${esc(n)}</div><div class="m-sub">${sub}</div></div>${right}</div>`;
   let detail = "";
   if (anTab === "emir") detail = o1 ? `${stk(o1.n, "sanal Zaman Modeli · alış emri", o1.stop ? `<span class="m-pill" style="padding:5px 10px;font-size:12px">stop ${fmt(o1.stop, 2)}</span>` : "", "#c6f432")}<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.1)"><div style="width:62%;height:8px;border-radius:999px;background:linear-gradient(90deg,#ff9f1c,#c6f432);box-shadow:0 0 14px rgba(198,244,50,.5)"></div></div><span style="font-size:20px;font-weight:800;color:#c6f432">${o1.amount ? fmt(o1.amount, 0) + " TL" : ""}</span></div>${buys.length > 1 ? `<div class="m-sub">+${buys.length - 1} emir daha · yön iddiası yok</div>` : '<div class="m-sub">Sanal portföy emri; yön iddiası yok.</div>'}` : '<div class="m-sub">Yarın için alış emri yok.</div>';
@@ -2300,6 +2319,7 @@ function renderAna() {
           ${K && (K.goodL.length || K.badL.length) ? karneItems(K, 3) : `<div class="m-st"><div class="ic" style="background:#c6f432;color:#10170a">${anSvg("ok", 18)}</div><div style="flex:1">Veri: ${esc(DH ? DH.label : "–")}</div></div>`}</div>
       </section>
     </div>
+    ${anPlanHtml()}
     <div class="m-foot">${esc(TAVT && TAVT.asof || "")} kapanış verisi. Eğitim amaçlı, yatırım tavsiyesi değil; renkler kâr/zarar değil kanıt durumunu gösterir.</div>
   </main></div>`;
 }
@@ -2307,6 +2327,7 @@ document.addEventListener("click", e => {
   if (view !== "ana") return;
   const x = e.target.closest("[data-x]"); if (x && x.dataset.x) { e.preventDefault(); e.stopPropagation(); openDetail(x.dataset.x); return; }
   const tb = e.target.closest("[data-antab]"); if (tb) { anTab = tb.dataset.antab; renderAna(); return; }
+  const tp = e.target.closest("[data-anplan]"); if (tp) { anPlan = tp.dataset.anplan; renderAna(); return; }
   if (e.target.closest("#anTheme")) $("theme").click(); if (e.target.closest("#anRef")) loadData(true);
 }, true);
 document.addEventListener("change", e => { if (e.target.id === "anQ") { const n = e.target.value.trim().toUpperCase(); e.target.value = ""; if (UNIVERSE.some(s => s.name === n)) openDetail(n); } });
