@@ -91,6 +91,8 @@ def static_checks():
     check("model kapısı: anlamlı kötüleşme reddedilir, küçük düşüş geçer, bozulma alarmı (sentetik)", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
     r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "deney_test.py")], capture_output=True, text=True, encoding="utf-8")
     check("deney hattı: çoklu test düzeltmesi (BH), sahte umut üretmeyen karar kuralı, deney yükleme", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
+    r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "altin_test.py")], capture_output=True, text=True, encoding="utf-8")
+    check("altın veri regresyonu: eğitim kodu sabit sentetik piyasada beklenen ölçü aralığında (sessiz bozulma yakalanır)", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
     r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "tavan_test.py")], capture_output=True, text=True, encoding="utf-8")
     check("tavan modeli: gelecek sızıntısı yok, kalibrasyon, günlük durum, idempotentlik ve canlı karne skorlaması (sentetik)", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
     r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "ders_test.py")], capture_output=True, text=True, encoding="utf-8")

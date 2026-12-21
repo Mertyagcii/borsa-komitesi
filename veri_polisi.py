@@ -147,6 +147,18 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None):
             add("supheci_karne", "Şüpheci Denetçi isabeti", "tamam", f"henüz ölçülmedi: ileri 5 günü dolan karar günü ret {nr}, onay {no} (her biri için en az 8 gerekir)")
     for a in (kapi or {}).get("alarm", []):
         add(a["id"], "Canlı bozulma: " + ("tavan modeli" if a["id"].startswith("tavan") else "tavan öncesi modeli"), "uyarı" if a["durum"] == "alarm" else "tamam", a["ayr"])
+    bf = (kapi or {}).get("basarisiz") or []
+    if kapi:
+        add("egitim_adimlari", "Eğitim adımları çalıştı mı", "uyarı" if bf else "tamam", ("BU ÇALIŞMADA BAŞARISIZ: " + ", ".join(bf) + " (model eski kalmış olabilir)") if bf else "pull_wide, tavan, yön, gün içi ve tavan öncesi adımları hatasız tamamlandı")
+        old = []
+        for k in kapi.get("kartlar", []):
+            try:
+                dt = datetime.strptime(k["dataTo"], "%Y-%m-%d").date()
+                if bdays_between(dt, (today or date.today())) > 6:
+                    old.append(f"{k['model']} ({k['dataTo']})")
+            except Exception:
+                pass
+        add("model_tazelik", "Modeller güncel veriyle mi eğitildi", "uyarı" if old else "tamam", ("6 iş gününden eski veriyle eğitilmiş: " + ", ".join(old)) if old else "tüm modellerin son eğitim verisi 6 iş gününden yeni")
     held = [k for k in (kapi or {}).get("kapi", []) if k["karar"] == "korundu"]
     if kapi:
         add("model_kapisi", "Yeni model kapısı", "uyarı" if held else "tamam", ("YENİ MODEL REDDEDİLDİ, önceki korundu: " + "; ".join(f"{k['model']} ({k['neden']})" for k in held)) if held else "bu çalışmada anlamlı kötüleşen model yok")

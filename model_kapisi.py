@@ -45,6 +45,7 @@ def metr(j):
 
 def snapshot():
     CH.mkdir(parents=True, exist_ok=True)
+    (HERE / "cache").mkdir(exist_ok=True); (HERE / "cache" / "basarisiz.txt").write_text("", encoding="utf-8")   # bu çalışmanın başarısız adımları sıfırlanır
     for n in MODELS:
         p = HERE / (n + ".json")
         if p.exists():
@@ -106,10 +107,16 @@ def compare():
         print(n, karar, "-", why)
     hist["rows"] = hist["rows"][-800:]
     (HERE / "model_gecmis.json").write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    bf = HERE / "cache" / "basarisiz.txt"
+    failed = sorted(set(x.strip() for x in bf.read_text(encoding="utf-8").splitlines() if x.strip())) if bf.exists() else []
+    kart = []
+    for n in MODELS:
+        j = rd(HERE / (n + ".json")) or {}; mm = metr(j) or {}
+        kart.append({"model": n, "dataTo": j.get("dataTo"), "stocks": j.get("stocks"), "days": j.get("days"), "source": j.get("source"), "auc": mm.get("auc"), "n": mm.get("n")})
     al = [drift(rd(HERE / "tavan_live.json"), 0.20, "tavan_bozulma"), drift(rd(HERE / "tavan_onset_live.json"), 0.12, "onset_bozulma")]
     for a in al:
         print(a["id"], a["durum"], a["ayr"])
-    (HERE / "model_kapisi.json").write_text(json.dumps({"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "kapi": out, "alarm": al}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (HERE / "model_kapisi.json").write_text(json.dumps({"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "kapi": out, "alarm": al, "basarisiz": failed, "kartlar": kart}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 if __name__ == "__main__":
