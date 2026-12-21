@@ -440,6 +440,42 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .m-it-b{padding:0 14px 14px 62px;font-size:13px;line-height:1.5;color:#c9d0d8}
 .kp-wrap .kp-brand,.kp-wrap #kpRefresh,.kp-wrap #kpTheme,.kp-wrap .kp-ib[data-go="dashboard"]{display:none}
 [data-theme=light] .m-it{background:#f4f6f8}[data-theme=light] .m-it-b{color:#3a424d}
+
+/* ===== Kalan sayfalar: taslak dili (kartlar, hap sekmeler, yuvarlak tablolar) ===== */
+.view>section.card.mp2{background:none;border:0;box-shadow:none;padding:0}
+.mp2 .card:not(.m-card){border-radius:22px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:none;padding:16px;margin:12px 0}
+.mp2 h3{font-size:17px;font-weight:800;letter-spacing:-.01em;margin:22px 0 10px}
+.mp2 .tabs{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:6px 0 14px;padding:0}
+.mp2 .tabs .tab,.mp2 .tabs button{border-radius:999px;border:0;padding:9px 15px;background:rgba(255,255,255,.07);color:#f2f4f6;font-size:13px;font-weight:600;cursor:pointer}
+.mp2 .tabs .tab.on,.mp2 .tabs .tab.active,.mp2 .tabs button.on,.mp2 .tabs button.active{background:#c6f432;color:#10170a}
+.mp2 .tw{border-radius:20px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.22);overflow:auto}
+.mp2 .tw table{border-collapse:separate;border-spacing:0}
+.mp2 .tw th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:#a8b0ba;font-weight:700;background:rgba(255,255,255,.04)}
+.mp2 .tw tbody tr:hover td{background:rgba(198,244,50,.06)}
+.mp2 details:not(.mp-more){border-radius:18px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);padding:8px 14px;margin:8px 0}
+.mp2 details>summary{cursor:pointer;font-weight:700}
+.mp2 .pill{border-radius:999px}
+.mp2 button:not(.tab):not(.m-pill):not(.kp-ib){border-radius:999px}
+.mp2 input:not([type=checkbox]):not([type=radio]):not([type=range]),.mp2 select{border-radius:14px}
+[data-theme=light] .mp2 .card:not(.m-card){border-color:rgba(0,0,0,.1);background:#fff}
+[data-theme=light] .mp2 .tabs .tab,[data-theme=light] .mp2 .tabs button{background:rgba(0,0,0,.06);color:#14181d}
+[data-theme=light] .mp2 .tabs .tab.on,[data-theme=light] .mp2 .tabs .tab.active{background:#14181d;color:#c6f432}
+[data-theme=light] .mp2 .tw{border-color:rgba(0,0,0,.1);background:#fff}
+[data-theme=light] .mp2 .tw th{background:rgba(0,0,0,.04);color:#4a5360}
+[data-theme=light] .mp2 details:not(.mp-more){border-color:rgba(0,0,0,.1);background:#fff}
+.mp2 input[type=range]{accent-color:#c6f432}
+.mp2 .tw{max-height:none!important;overflow-y:visible!important;overflow-x:auto}
+.mp2 .tw td,.mp2 .tw th{padding-top:10px;padding-bottom:10px}
+.mp2 .row,.mp2 .fb{gap:10px 14px;flex-wrap:wrap;align-items:flex-end}
+.mp2 .note{max-width:78ch;color:#a8b0ba}
+.mp2 .empty,.mp2 .mute.empty{padding:28px;text-align:center;border-radius:22px;background:rgba(255,255,255,.04)}
+.mp2 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),.mp2 select{min-height:38px;border-radius:999px;padding:0 14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:inherit}
+.mp2 textarea{border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:inherit;padding:10px 14px}
+.mp2 label{display:inline-flex;flex-direction:column;gap:4px;font-size:12.5px;color:#a8b0ba}
+.mp2 .tw td{vertical-align:middle}
+.mp2 .tw td .pill{white-space:nowrap}
+.mp2 .tw th{position:sticky;top:0;z-index:1}
+[data-theme=light] .mp2 input:not([type=checkbox]):not([type=radio]):not([type=range]),[data-theme=light] .mp2 select,[data-theme=light] .mp2 textarea{background:#fff;border-color:rgba(0,0,0,.15)}
 </style>
 </head>
 <body>
@@ -2270,7 +2306,7 @@ function renderAna() {
   const K = KARNE && typeof KARNE.good === "number" ? KARNE : null, nTot = K ? K.good + K.bad + (K.mixed || 0) + K.wait : 0;
   const g = GKAR && GKAR.ozet ? GKAR : null, gd = g ? g.ozet.gun : 0, gt = g ? g.muhur.gun : 30;
   const reg = REGIME ? ({bull: "Boğa", bear: "Ayı"}[REGIME.trend] || REGIME.label) : "–", regCol = REGIME && REGIME.trend === "bull" ? "#c6f432" : REGIME && REGIME.trend === "bear" ? "#ff6b6d" : "#ff9f1c";
-  const names = rs => rs.map(r => esc(r.n)).join(" · ") || "–", top = rs => rs.length ? tavPct(rs[0].p, 0) : "";
+  const names = rs => rs.slice(0, 2).map(r => esc(r.n)).join(" · ") + (rs.length > 2 ? " +" + (rs.length - 2) : "") || "–", top = rs => rs.length ? tavPct(rs[0].p, 0) : "";
   const lr = (r, p) => `<div class="m-lr" data-x="${esc(r.n)}"><div><span>${esc(r.n)}</span><span>${tavPct(p, 0)}</span></div><div class="m-pb"><i style="width:${Math.max(3, Math.min(100, p * 100))}%"></i></div></div>`;
   const o1 = buys[0];
   const tabs = [["emir", "Emirler"], ["karne", "Karne"]];
