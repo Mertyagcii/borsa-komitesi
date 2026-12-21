@@ -75,13 +75,14 @@ const daysOpen = since => Math.round((Date.parse(now.date) - Date.parse(since)) 
 const dThr = yMod => { const ts = (((yMod || {}).claims || {}).D || []).map(c => c.thr); return ts.length ? Math.max(...ts) : 0.85; };
 const SB_LAB = {komite5: "Komite 5g", komite10: "Komite 10g", simons10: "Simons 10g", buffett10: "Buffett 10g", livermore10: "Livermore 10g", uzak_dur: "\"Uzak dur\" etiketi", haber5: "Haber olayları 5g", haber10: "Haber olayları 10g", aralik5: "5g fiyat aralığı", tavan_devam: "Tavan devamı", tavan_onset: "Tavan öncesi", yon_d: "Düşmez iddiası (≥%85)", yon_f: "Aralık iddiası (≥%80)", yon_a: "Piyasayı yenme olasılığı en yüksek 5", gunici_dusuk: "Gün içi zayıf görünüm (p≤%40)", gunici_fark: "Gün içi en güçlü 5 − en zayıf 5"};
 function sbBrief(sb) {
-  const good = [], bad = [], mixed = [], wait = [], mv = v => /^ayırt etmiyor|MUTLAK ZARARDA|fazla çekingen/.test(v), gv = v => v === "tutuyor" || v === "tutuyor (kanıt var)" || v === "kalibre" || v === "tutuyor (hedef üstü, kalibre)";
+  const good = [], bad = [], mixed = [], wait = [], items = [], mv = v => /^ayırt etmiyor|MUTLAK ZARARDA|fazla çekingen/.test(v), gv = v => v === "tutuyor" || v === "tutuyor (kanıt var)" || v === "kalibre" || v === "tutuyor (hedef üstü, kalibre)";
   for (const r of sb) {
     const lab = SB_LAB[r.id] || r.text, m = r.real != null && r.pred != null ? `gerçek %${fmt(r.real * 100)} / iddia %${fmt(r.pred * 100)}` : r.id === "aralik5" ? `kapsama %${fmt(r.real * 100)} / hedef %80` : r.id === "uzak_dur" ? `isabet %${fmt(r.real * 100)}` : `${r.ex > 0 ? "+" : "−"}${fmt(Math.abs(r.ex), 1)} puan`;
-    (r.v === "yetersiz örnek" || /^yetersiz/.test(r.v) ? wait : gv(r.v) ? good : mv(r.v) ? mixed : bad).push(`${lab} (${m}, n=${r.n})`);
+    const grp = r.v === "yetersiz örnek" || /^yetersiz/.test(r.v) ? "wait" : gv(r.v) ? "good" : mv(r.v) ? "mixed" : "bad";
+    ({wait, good, mixed, bad})[grp].push(`${lab} (${m}, n=${r.n})`); items.push({id: r.id, lab, c: grp, v: r.v, line: r.line || ""});
   }
   const lab = a => a.map(x => x.replace(/ \(.*$/, ""));
-  return {good, bad, mixed, wait, goodL: lab(good), badL: lab(bad), mixedL: lab(mixed)};   // karışık: fark yok / göreli üstün ama mutlak zararda / çekingen: ne tuttu ne tutmadı
+  return {good, bad, mixed, wait, items, goodL: lab(good), badL: lab(bad), mixedL: lab(mixed)};   // karışık: fark yok / göreli üstün ama mutlak zararda / çekingen: ne tuttu ne tutmadı
 }
 /* Emir için olasılıklı fiyat senaryosu (5 işlem günü): yükseliş olasılığı, medyan ve %80 aralık FİYAT olarak, eşik olasılıkları, stop mesafesi.
    Yön olasılığı tüm hisselerde ortak yön oranından geldiği için 45-55 bandında "yön avantajı kanıtsız" yazılır: kullanıcı sayıyı fikir sanmasın. */
@@ -267,7 +268,7 @@ function main() {
   fs.writeFileSync("alerts.txt", (prev ? prev + "\n\n" : `Endeksa ${now.date}\n\n`) + text);
   /* açılış öncesi güncelleme (sabah_guncelleme.js) bu plana göre yeni haberleri arar: plandaki ve eldeki hisseler, plan yazıldığı an */
   state.plan = {for: nxt.iso, at: Math.floor(Date.now() / 1000), names: {zaman: [...new Set(buys.concat(sells).map(o => o.n))], pozisyon: (z.pos || []).map(x => x.n), haftalik: P.haftalik.map(s => s.n), gunluk: P.gunluk.map(s => s.n), tavan: cands.map(r => r.n).concat(oc.map(r => r.n))}};
-  { const kb = sbBrief(sb), ar = sb.find(r => r.id === "aralik5"); fs.writeFileSync("karne_ozet.json", JSON.stringify({asof: now.date, good: kb.good.length, bad: kb.bad.length, mixed: kb.mixed.length, wait: kb.wait.length, goodL: kb.goodL, badL: kb.badL, mixedL: kb.mixedL, kapsam: ar && ar.real != null ? Math.round(ar.real * 100) : null})); }   // ana sayfa için kısa karne özeti
+  { const kb = sbBrief(sb), ar = sb.find(r => r.id === "aralik5"); fs.writeFileSync("karne_ozet.json", JSON.stringify({asof: now.date, good: kb.good.length, bad: kb.bad.length, mixed: kb.mixed.length, wait: kb.wait.length, goodL: kb.goodL, badL: kb.badL, mixedL: kb.mixedL, items: kb.items, kapsam: ar && ar.real != null ? Math.round(ar.real * 100) : null})); }   // ana sayfa için kısa karne özeti
   state.last = now.date; fs.writeFileSync("plan_state.json", JSON.stringify(state));
   console.log(`yarin_plani: ${now.date} → ${nxt.iso} planı eklendi (${text.length} karakter), açık sorun ${open.length}, kapanan ${closedNow.length}`);
 }

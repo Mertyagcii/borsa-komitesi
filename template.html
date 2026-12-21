@@ -433,6 +433,13 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .cand-ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;color:#10170a;flex:none}
 .cand-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cand-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 [data-theme=light] .cand{background:#fff;color:#14181d;border-color:rgba(0,0,0,.1)}
+.m-root.flat{display:block;min-height:0;background:none}.m-root.flat .m-main{padding:0}
+.m-go{cursor:pointer;transition:transform .15s,border-color .15s}.m-go:hover{transform:translateY(-2px);border-color:rgba(198,244,50,.55)}
+.m-it{border-radius:18px;background:rgba(0,0,0,.3)}.m-it>summary{list-style:none;cursor:pointer;background:none}.m-it>summary::-webkit-details-marker{display:none}
+.m-chev{font-size:22px;color:#a8b0ba;transition:transform .15s}.m-it[open] .m-chev{transform:rotate(90deg)}
+.m-it-b{padding:0 14px 14px 62px;font-size:13px;line-height:1.5;color:#c9d0d8}
+.kp-wrap .kp-brand,.kp-wrap #kpRefresh,.kp-wrap #kpTheme,.kp-wrap .kp-ib[data-go="dashboard"]{display:none}
+[data-theme=light] .m-it{background:#f4f6f8}[data-theme=light] .m-it-b{color:#3a424d}
 </style>
 </head>
 <body>
@@ -522,7 +529,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
     <!-- GENEL BAKIŞ -->
     <div class="view" id="v-ana"><div id="anaBody"></div></div>
     <!-- KOKPİT: tek ekran -->
-    <div class="view" id="v-kokpit"><div class="kp-wrap">
+    <div class="view" id="v-kokpit"><div class="mp-hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;width:auto">Hisse kokpiti</h1></div><div class="kp-wrap">
       <div class="kp-top"><span class="kp-brand"><span class="logo" style="width:30px;height:30px;border-radius:9px"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="#fff"><ellipse cx="11" cy="12" rx="7.6" ry="4.1"/></g></svg></span>Endeksa</span>
         <label class="kp-search"><span class="mute">🔎</span><input id="kpIn" list="tickers" placeholder="Hisse kodu ya da şirket adı (ör. THYAO)" autocomplete="off" spellcheck="false"></label>
         <button class="kp-ib" id="palBtn" title="Komut paleti (Ctrl+K)">⌘K</button><button class="kp-ib" id="kpRefresh" title="Veriyi yenile">↻</button><button class="kp-ib" id="kpTheme" title="Tema">◐</button><button class="kp-ib" data-go="dashboard" title="Tüm sayfalar ve ayrıntılı tablolar">☰ Tüm sayfalar</button></div>
@@ -2193,6 +2200,35 @@ const AN_ICO = {
   doc: '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/>', ok: '<path d="M5 12l5 5L20 7"/>', clk: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   star: '<path d="M12 3l2.5 6.5L21 10l-5 4.5L17.5 21 12 17.5 6.5 21 8 14.5 3 10l6.5-.5z"/>', warn: '<path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'};
 const anSvg = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AN_ICO[k]}</svg>`;
+const KARNE_WHY = {
+  komite5: "Komite oyları trend ve güç sinyallerini topluyor. Düşen piyasada bu hisseler de piyasa gibi düşmüş olabilir; oylar hangisinin daha az düşeceğini ayırt edememiş olabilir. Gözlemler birbiriyle örtüştüğü için örnek büyük görünür.",
+  komite10: "Kısa ufuktaki fark 10 günde büyümüş: erken sinyaller ufuk uzadıkça kaybolmuş olabilir. Komite listesi o dönemin yükselen hisselerini değil, ortalama hisseyi seçmiş olabilir.",
+  simons10: "Simons ekranı kısa vadeli istatistiksel örüntülere dayanıyor. Tek yönlü düşen bir piyasada bu örüntüler çalışmamış olabilir.",
+  buffett10: "Kaliteli ve ucuz görünen hisseler ortalamada piyasadan iyi, ama yarıdan azı piyasayı yendi: birkaç büyük kazanç ortalamayı çekiyor olabilir. Yani kural ayırt edici değil, şansa bağlı olabilir.",
+  livermore10: "Trend takipçisi hisseler piyasayı yendi ama mutlak zararda: düşen piyasada daha az kaybetmek kazanç sayılmaz.",
+  uzak_dur: "Zayıf görünümlü hisseler gerçekten piyasanın altında kaldı. Şu an en sağlam kanıtımız bu; çok sayıda gözlem ve çoklu test düzeltmesinden geçti.",
+  haber5: "Haber ve KAP olayı sonrası hisseler piyasayı yenmedi. Haber çoğu zaman fiyata önceden yansımış olabilir ya da başlıktan yön okunamıyor olabilir.",
+  haber10: "10 günde de haber sonrası fark negatif. Haber etkisi hızla sönüyor olabilir; olay ile getiri arasında yön ilişkisi bulunamadı.",
+  aralik5: "Fiyat aralığı iddiası yalnızca birkaç başlangıç gününden ölçüldü; hüküm vermek için erken. Hedef: gerçekleşen getirinin %80'inin aralığın içinde kalması.",
+  tavan_devam: "Tavan olasılığı gerçekleşenden yüksek: aynı gün çok sayıda hissenin aday çıkması, düşen piyasada tavan sıklığının azalması ve modelin eski dönemin tavan sıklığını öğrenmiş olması bu farkı açıklayabilir.",
+  tavan_onset: "Yüksek bantta iddia tuttu, düşük bantta (%12–22) aşırı iddialı. Küçük olasılıkları olduğundan büyük gösterme eğilimi olabilir.",
+  yon_d: "İddia henüz az günde ölçüldü ve hisseler aynı günlerde birlikte hareket ediyor; birkaç sert düşüş günü sonucu tek başına bozabilir. Daha çok gün birikince netleşir.",
+  yon_f: "Aralık iddiası beklenenden iyi tutuyor: model temkinli konuşuyor, gerçekleşen sapmalar öngörülenden küçük kalıyor.",
+  yon_a: "Piyasayı yenme olasılığı modelin en zayıf hedefi (ayırt etme gücü yazı-tura düzeyine yakın) ve örnek az. Bu iddiaya güvenmiyoruz.",
+  gunici_dusuk: "Zayıf görünen hisseler açılıştan kapanışa beklenenden çok yükseldi. Model bu dilimde ters yönde yanılıyor olabilir; 30 günlük karar kapısı dolana kadar sonuç verilmez.",
+  gunici_fark: "Güçlü 5 hisse zayıf 5 hisseden daha iyi: yön doğru. Ama gün sayısı az, hata payı büyük; karar kapısı dolana kadar kanıt sayılmaz."
+};
+const KARNE_ICON = {good: ["#c6f432", "#10170a", "ok"], mixed: ["#ff9f1c", "#2a1700", "bars"], bad: ["#ff4d4f", "#2a0507", "x"], wait: ["#8b5cf6", "#150a33", "clk"]};
+const KARNE_CLS = {good: "tutuyor", mixed: "karışık", bad: "tutmuyor", wait: "bekliyor"};
+function karneItems(K, limit, order) { // tıklanınca açılan iddia kartları: sonuç satırı + olası neden
+  if (!K) return "";
+  let L = K.items && K.items.length ? K.items.slice() : [...K.goodL.map(x => ({lab: x, c: "good"})), ...(K.mixedL || []).map(x => ({lab: x, c: "mixed"})), ...K.badL.map(x => ({lab: x, c: "bad"}))];
+  const rank = {good: 0, mixed: 1, bad: 2, wait: 3}; if (order !== false) L.sort((a, b) => rank[a.c] - rank[b.c]);
+  if (limit) L = L.filter(x => x.c !== "wait").slice(0, limit);
+  return L.map(x => { const ic = KARNE_ICON[x.c] || KARNE_ICON.wait, why = KARNE_WHY[x.id];
+    return `<details class="m-it"><summary class="m-st"><div class="ic" style="background:${ic[0]};color:${ic[1]}">${anSvg(ic[2], 18)}</div><div style="flex:1;min-width:0">${esc(x.lab)}<div class="m-sub">${KARNE_CLS[x.c] || ""}</div></div><span class="m-chev">›</span></summary>
+      <div class="m-it-b">${x.line ? `<div><b>Sonuç:</b> ${esc(x.line)}</div>` : ""}${x.v ? `<div><b>Hüküm:</b> ${esc(x.v)}</div>` : ""}${why ? `<div style="margin-top:6px"><b>Olası neden:</b> ${esc(why)}</div>` : '<div class="m-sub" style="margin-top:6px">Ayrıntı bir sonraki günlük güncellemeyle gelir.</div>'}</div></details>`; }).join("");
+}
 const AN_NAV = [["ana", "home", "Ana sayfa"], ["gunici", "cal", "Yarının planı"], ["analiz", "srch", "Hisseler"], ["tahmin", "bars", "Tahmin ve kanıt"], ["portfoyum", "wal", "Portföy"], ["rapor", "doc", "Raporlar ve ayar"]];
 function anGaugeArcs(parts) { // yarım daire: [[değer, renk], ...]
   const tot = parts.reduce((a, x) => a + x[0], 0); if (!tot) return ""; const cx = 200, cy = 187, r = 150, gap = 0.035; let th = Math.PI; const pt = a => [(cx + r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)];
@@ -2224,7 +2260,7 @@ function renderAna() {
   if (anTab === "emir") detail = o1 ? `${stk(o1.n, "sanal Zaman Modeli · alış emri", o1.stop ? `<span class="m-pill" style="padding:5px 10px;font-size:12px">stop ${fmt(o1.stop, 2)}</span>` : "", "#c6f432")}<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.1)"><div style="width:62%;height:8px;border-radius:999px;background:linear-gradient(90deg,#ff9f1c,#c6f432);box-shadow:0 0 14px rgba(198,244,50,.5)"></div></div><span style="font-size:20px;font-weight:800;color:#c6f432">${o1.amount ? fmt(o1.amount, 0) + " TL" : ""}</span></div>${buys.length > 1 ? `<div class="m-sub">+${buys.length - 1} emir daha · yön iddiası yok</div>` : '<div class="m-sub">Sanal portföy emri; yön iddiası yok.</div>'}` : '<div class="m-sub">Yarın için alış emri yok.</div>';
   else if (anTab === "tavan") detail = tav.length ? tav.map(r => stk(r.n, `tavan olasılığı · ${tavPct(r.pm, 0)} ham`, `<span style="font-size:20px;font-weight:800;color:#ff9f1c">${tavPct(r.p, 0)}</span>`, "#ff9f1c")).join("") : '<div class="m-sub">Aday yok.</div>';
   else if (anTab === "dusmez") detail = safe.length ? safe.map(r => stk(r.n, "5 günde %5'ten fazla düşmez", `<span style="font-size:20px;font-weight:800;color:#c6f432">${tavPct(r.pD, 0)}</span>`, "#c6f432")).join("") : '<div class="m-sub">Henüz tahmin yok.</div>';
-  else detail = K ? [...K.goodL.slice(0, 3).map(x => `<div class="m-st"><div class="ic" style="background:#c6f432;color:#10170a">${anSvg("ok", 18)}</div><div style="flex:1">${esc(x)}</div></div>`), ...K.badL.slice(0, 3).map(x => `<div class="m-st"><div class="ic" style="background:#ff4d4f;color:#2a0507">${anSvg("x", 18)}</div><div style="flex:1">${esc(x)}</div></div>`)].join("") || '<div class="m-sub">Sonuçlanan kayıt yok.</div>' : '<div class="m-sub">Karne özeti yarınki güncellemeyle gelir.</div>';
+  else detail = K ? karneItems(K, 6) || '<div class="m-sub">Sonuçlanan kayıt yok.</div>' : '<div class="m-sub">Karne özeti yarınki güncellemeyle gelir.</div>';
   // yükseliş/kalibrasyon eğrisi: canlı bantlar (iddia → gerçek)
   const bins = (tl && tl.rows || []).filter(r => r.n >= 5), W = 300, H = 150;
   const mx = Math.max(0.1, ...bins.map(r => Math.max(r.pred, r.k / r.n))), X = i => bins.length > 1 ? i * W / (bins.length - 1) : W / 2, Y = v => H - 15 - v / mx * (H - 40);
@@ -2235,27 +2271,24 @@ function renderAna() {
     <path d="${smooth(pts)} L ${W} ${H} L 0 ${H} Z" fill="url(#anfl)"/><path d="${smooth(pts)}" fill="none" stroke="url(#anln)" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 8px rgba(198,244,50,.6))"/>
     ${pts.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6" fill="#0b0e12" stroke="#c6f432" stroke-width="3"/>`).join("")}</svg><div style="display:flex;justify-content:space-between" class="m-sub"><span>düşük olasılık dilimi</span><span>yüksek dilim</span></div>` : '<div class="m-sub" style="margin-top:8px">Canlı kayıt toplanıyor.</div>';
   const cal = (cls, lbl, c, lbl2) => `<div class="m-k ${cls}"><div class="l">${lbl}</div><div class="n" style="font-size:26px;margin-top:0">${c ? tavPct(c.pred, 0) : "–"}</div><div class="l" style="margin-top:0">${c ? "gerçek " + tavPct(c.real, 0) : "kayıt toplanıyor"}</div></div>`;
-  b.innerHTML = `<div class="m-root">
-  <nav class="m-rail" aria-label="Ana menü"><div class="m-logo">E</div>${AN_NAV.map(([v, ic, t]) => `<button class="m-ri ${v === "ana" ? "on" : ""}" data-go="${v}" title="${t}" aria-label="${t}">${anSvg(ic)}</button>`).join("")}</nav>
+  b.innerHTML = `<div class="m-root flat">
   <main class="m-main">
-    <header class="m-head"><h1>Endeksa</h1><label class="m-search">${anSvg("srch", 18)}<input id="anQ" list="tickers" placeholder="Hisse ara" autocomplete="off" spellcheck="false"></label>
-      <div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="m-pill">Piyasa: <span style="color:${regCol}">${esc(reg)}</span></span><span class="m-pill">Yarın: ${esc(anNextDay())}</span><button class="m-pill" id="anTheme" title="Tema">◐</button><button class="m-plus" id="anRef" title="Veriyi yenile">↻</button></div></header>
-    <div class="m-tabs"><a class="on" data-go="ana">✦ Bugün</a><a data-go="analiz">Hisseler</a><a data-go="tahmin">Tahmin ve kanıt</a><a data-go="portfoyum">Portföy</a><a data-go="rapor">Raporlar ve ayar</a></div>
+    <div class="mp-hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:4px"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;width:auto">Ana sayfa</h1><span class="m-pill">Piyasa: <span style="color:${regCol}">${esc(reg)}</span></span><span class="m-pill">Yarın: ${esc(anNextDay())}</span></div>
     <div class="m-cols">
       <section class="m-col m-c1">
         <div class="m-kp">
-          <div class="m-k m-lime"><div class="ic">${anSvg("ok", 20)}</div><div class="l">Yarının emri</div><div class="n">${buys.length ? buys.length + " AL" : "Yok"}</div></div>
-          ${K && K.kapsam != null ? `<div class="m-k m-org"><div class="ic">${anSvg("bars", 20)}</div><div class="l">Kapsam (aralık)</div><div class="n">%${K.kapsam}</div></div>` : `<div class="m-k m-org"><div class="ic">${anSvg("bars", 20)}</div><div class="l">Düşmez (≥%80)</div><div class="n">${safeAll.filter(r => r.pD >= 0.80).length}</div></div>`}
-          <div class="m-k m-red"><div class="ic">${anSvg("warn", 20)}</div><div class="l">Tutmayan</div><div class="n">${K ? K.bad : "–"}</div></div>
+          <div class="m-k m-lime m-go" data-go="portfoyler"><div class="ic">${anSvg("ok", 20)}</div><div class="l">Yarının emri</div><div class="n">${buys.length ? buys.length + " AL" : "Yok"}</div></div>
+          ${K && K.kapsam != null ? `<div class="m-k m-org m-go" data-go="tahmin"><div class="ic">${anSvg("bars", 20)}</div><div class="l">Kapsam (aralık)</div><div class="n">%${K.kapsam}</div></div>` : `<div class="m-k m-org m-go" data-go="plan"><div class="ic">${anSvg("bars", 20)}</div><div class="l">Düşmez (≥%80)</div><div class="n">${safeAll.filter(r => r.pD >= 0.80).length}</div></div>`}
+          <div class="m-k m-red m-go" data-go="karne"><div class="ic">${anSvg("warn", 20)}</div><div class="l">Tutmayan</div><div class="n">${K ? K.bad : "–"}</div></div>
         </div>
         <div class="m-card"><div class="m-h">Karne dağılımı</div>${K && nTot ? `<div style="position:relative;margin-top:6px"><svg viewBox="0 0 400 215" style="width:100%;height:auto;display:block" role="img" aria-label="Karne: ${K.good} tutuyor, ${K.bad} tutmuyor, ${K.mixed || 0} karışık, ${K.wait} sonuç bekliyor">${anGaugeArcs([[K.good, "#c6f432"], [K.mixed || 0, "#ff9f1c"], [K.bad, "#ff4d4f"], [K.wait, "#8b5cf6"]])}</svg><div style="position:absolute;left:0;right:0;bottom:6px;text-align:center"><div style="font-size:38px;font-weight:800;line-height:1">${K.good} / ${nTot}</div><div class="m-sub" style="font-size:13px;margin-top:4px">iddia tutuyor</div></div></div>
           <div class="m-chips"><span style="background:rgba(198,244,50,.16);color:#c6f432">✓ tutuyor ${K.good}</span><span style="background:rgba(255,159,28,.2);color:#ffc266">◐ karışık ${K.mixed || 0}</span><span style="background:rgba(255,77,79,.18);color:#ff8a8c">✕ tutmuyor ${K.bad}</span><span style="background:rgba(139,92,246,.22);color:#c4b0ff">… bekliyor ${K.wait}</span></div>` : '<div class="m-sub" style="margin-top:8px">Karne özeti bir sonraki günlük güncellemeyle gelir.</div>'}</div>
         <div class="m-card" style="display:flex;flex-direction:column;gap:14px"><div class="m-h">Düşmez: en güvenli 3</div>${safe.length ? safe.map(r => lr(r, r.pD)).join("") : '<div class="m-sub">Henüz tahmin yok.</div>'}</div>
       </section>
       <section class="m-col m-c2">
-        <div class="m-bar m-lime"><div class="ic">${anSvg("clk", 24)}</div><div class="t"><small style="color:#d7e8a0">Karar kapısı</small><b style="font-size:28px">${gd} / ${gt} <span style="font-size:14px;font-weight:600;color:#d7e8a0">gün</span></b></div><span style="padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.35);font-size:12px;font-weight:700;color:#c6f432">${esc(g && g.karar ? ({tuttu: "Tuttu", tutmadi: "Tutmadı", uzat: "Uzatıldı"}[g.karar] || g.karar) : anGateDate(g && g.baslangic, gt))}</span></div>
-        <div class="m-bar m-org"><div class="ic">${anSvg("bolt", 24)}</div><div class="t"><small style="color:#ffd9a0">Tavan adayı (yarın)</small><b>${names(tav)}</b></div><span class="v">${top(tav)}</span></div>
-        <div class="m-bar m-vio"><div class="ic">${anSvg("star", 24)}</div><div class="t"><small style="color:#d8ccff">Tavan öncesi (3 gün)</small><b>${names(ons)}</b></div><span class="v">${top(ons)}</span></div>
+        <div class="m-bar m-lime m-go" data-go="gunici"><div class="ic">${anSvg("clk", 24)}</div><div class="t"><small style="color:#d7e8a0">Karar kapısı</small><b style="font-size:28px">${gd} / ${gt} <span style="font-size:14px;font-weight:600;color:#d7e8a0">gün</span></b></div><span style="padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.35);font-size:12px;font-weight:700;color:#c6f432">${esc(g && g.karar ? ({tuttu: "Tuttu", tutmadi: "Tutmadı", uzat: "Uzatıldı"}[g.karar] || g.karar) : anGateDate(g && g.baslangic, gt))}</span></div>
+        <div class="m-bar m-org m-go" data-go="plan" data-plan="tavan"><div class="ic">${anSvg("bolt", 24)}</div><div class="t"><small style="color:#ffd9a0">Tavan adayı (yarın)</small><b>${names(tav)}</b></div><span class="v">${top(tav)}</span></div>
+        <div class="m-bar m-vio m-go" data-go="plan" data-plan="tavan"><div class="ic">${anSvg("star", 24)}</div><div class="t"><small style="color:#d8ccff">Tavan öncesi (3 gün)</small><b>${names(ons)}</b></div><span class="v">${top(ons)}</span></div>
         <div class="m-tab2">${tabs.map(([k, n]) => `<a data-antab="${k}" class="${anTab === k ? "on" : ""}">${n}</a>`).join("")}</div>
         <div class="m-card" style="display:flex;flex-direction:column;gap:14px">${detail}</div>
       </section>
@@ -2264,7 +2297,7 @@ function renderAna() {
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${cal("m-lime", "Tavan iddiası", tc)}${cal("m-red", "Öncesi iddiası", oc)}</div></div>
         <div class="m-card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="m-h">İddia ve gerçek: dilime göre</div><span class="m-sub">kesikli: iddia</span></div>${chart}</div>
         <div class="m-card" style="display:flex;flex-direction:column;gap:12px"><div class="m-h">Son durum</div>
-          ${K && (K.goodL.length || K.badL.length) ? [...K.goodL.slice(0, 1).map(x => `<div class="m-st"><div class="ic" style="background:#c6f432;color:#10170a">${anSvg("ok", 18)}</div><div style="flex:1">${esc(x)} tuttu</div><span style="color:#c6f432">✓</span></div>`), ...K.badL.slice(0, 2).map(x => `<div class="m-st"><div class="ic" style="background:#ff4d4f;color:#2a0507">${anSvg("x", 18)}</div><div style="flex:1">${esc(x)} tutmadı</div><span style="color:#ff8a8c">✕</span></div>`)].join("") : `<div class="m-st"><div class="ic" style="background:#c6f432;color:#10170a">${anSvg("ok", 18)}</div><div style="flex:1">Veri: ${esc(DH ? DH.label : "–")}</div></div>`}</div>
+          ${K && (K.goodL.length || K.badL.length) ? karneItems(K, 3) : `<div class="m-st"><div class="ic" style="background:#c6f432;color:#10170a">${anSvg("ok", 18)}</div><div style="flex:1">Veri: ${esc(DH ? DH.label : "–")}</div></div>`}</div>
       </section>
     </div>
     <div class="m-foot">${esc(TAVT && TAVT.asof || "")} kapanış verisi. Eğitim amaçlı, yatırım tavsiyesi değil; renkler kâr/zarar değil kanıt durumunu gösterir.</div>
@@ -4378,7 +4411,7 @@ async function renderKarne() {
   const kp = (cls, ic, lbl, n) => `<div class="m-k ${cls}"><div class="ic">${anSvg(ic, 20)}</div><div class="l">${lbl}</div><div class="n">${n}</div></div>`;
   const kpis = K ? `<div class="m-kp">${kp("m-lime", "ok", "Tutuyor", K.good)}${kp("m-org", "bars", "Karışık", K.mixed || 0)}${kp("m-red", "x", "Tutmuyor", K.bad)}${kp("m-vio", "clk", "Bekliyor", K.wait)}</div>` : "";
   const row = (col, fg, ic, t) => `<div class="m-st"><div class="ic" style="background:${col};color:${fg}">${anSvg(ic, 18)}</div><div style="flex:1">${esc(t)}</div></div>`;
-  const claims = K ? [...K.goodL.map(t => row("#c6f432", "#10170a", "ok", t)), ...(K.mixedL || []).map(t => row("#ff9f1c", "#2a1700", "bars", t)), ...K.badL.map(t => row("#ff4d4f", "#2a0507", "x", t))].join("") : "";
+  const claims = K ? karneItems(K) : "";
   const rows = PORT ? perfRows().filter(r => r.all != null).sort((a, b) => b.all - a.all) : [], mxp = Math.max(1, ...rows.map(r => Math.abs(r.all)));
   const xu = rows.find(r => r.bench && /BIST|XU/i.test(r.name));
   const pbar = r => `<div class="m-lr" ${r.bench ? "" : `data-pk="${r.k}"`}><div><span>${esc(r.name)}${r.bench ? " ·  kıyas" : ""}</span><span class="${r.all >= 0 ? "up" : "down"}">${r.all > 0 ? "+" : ""}${fmt(r.all, 1)}%</span></div><div class="m-pb"><i style="width:${Math.max(3, Math.abs(r.all) / mxp * 100)}%;background:${r.bench ? "#8b93a0" : r.all >= 0 ? "#c6f432" : "#ff6b6d"};box-shadow:none"></i></div></div>`;
@@ -4866,7 +4899,7 @@ function closeDetail() { selected = null; $("drawer").classList.remove("open"); 
 function show(v) {
   $("favonly").checked = v === "favoriler";
   if (v === "favoriler") v = "adaylar";
-  view = v; document.body.classList.toggle("kp", v === "kokpit"); document.body.classList.toggle("an", v === "ana");
+  view = v; /* tüm sayfalar aynı kabukta (kenar çubuğu + üst çubuk) açılır */
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("show", el.id === "v-" + v));
   const activeKey = v === "adaylar" && $("favonly").checked ? "favoriler" : v;
   document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("active", a.dataset.view === activeKey));

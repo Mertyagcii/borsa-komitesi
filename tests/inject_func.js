@@ -96,7 +96,7 @@ setTimeout(async function () {
     closeDetail();
     /* ---- Kokpit ---- */
     var kpS = UNIVERSE.filter(function (s) { return s.ok && s.tl >= 20; })[0]; store.set("kpOpen", []); kpOpen.clear(); kpSym = null; show("kokpit"); await new Promise(function (r) { setTimeout(r, 200); });
-    ok("kokpit_govde_sinifi", document.body.classList.contains("kp") && $("kpIn") != null && $("kpMarket").innerHTML.indexOf("kb") >= 0); ok("kokpit_ana_ekran_onerileri", $("kpBody").innerHTML.indexOf("kpchip") >= 0 || $("kpBody").innerHTML.indexOf("Bir hisse se") >= 0);
+    ok("kokpit_govde_sinifi", !document.body.classList.contains("kp") && !document.body.classList.contains("an") && $("kpIn") != null && $("kpMarket").innerHTML.indexOf("kb") >= 0); ok("kokpit_ana_ekran_onerileri", $("kpBody").innerHTML.indexOf("kpchip") >= 0 || $("kpBody").innerHTML.indexOf("Bir hisse se") >= 0);
     kpSelect(kpS.name); var kh = $("kpBody").innerHTML; ok("kokpit_mühür", kh.indexOf("kpseal") >= 0 && /(G\u00dc\u00c7L\u00dc AL|N\u00d6TR|OYNAK|UZAK DUR|K\u0130L\u0130TL\u0130|>AL<)/.test(kh));
     ok("kokpit_agirlikli_karar", kh.indexOf("Boğa") >= 0 && kh.indexOf("Ayı") >= 0 && kh.indexOf("dbt") >= 0); ok("kokpit_kelly_ve_stop", kh.indexOf("Kelly") >= 0 && kh.indexOf("ATR") >= 0);
     var accs = $("kpBody").querySelectorAll("details.kpacc"); ok("kokpit_dort_kart", accs.length === 4 && Array.prototype.every.call(accs, function (d) { return !d.open; })); ok("kokpit_kart_basliklari", kh.indexOf("Efsaneler") >= 0 && kh.indexOf("Tahta Derinli") >= 0 && kh.indexOf("Kara Ku") >= 0 && kh.indexOf("KAP") >= 0);
