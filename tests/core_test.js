@@ -411,12 +411,12 @@ if (ap0d.v === 1) { DEPTH_USER = {SYNDP: dBlk}; DEPTH_GATE = false; const apI = 
   DEPTH_GATE = true; const apG = akilliP(synDP); if (apG.v !== 0) errs.push("derinlik kapısı Akıllı Para para-girişi oyunu kapatmadı"); }
 else stat.akilliDepthSkipped = 1; DEPTH_USER = null; DEPTH_GATE = false;
 // --- Kokpit karar mührü ---
-const SEALS = ["KİLİTLİ", "RİSKLİ", "GÜÇLÜ AL", "AL", "UZAK DUR", "NÖTR"], sealCnt = {};
+const SEALS = ["KİLİTLİ", "OYNAK", "GÜÇLÜ AL", "AL", "UZAK DUR", "NÖTR"], sealCnt = {};
 for (const x of UNI.filter(y => y.ok && y.tl >= 10).slice(0, 260)) { const rr = committee(x), sl = kokpitSeal(x, rr); sealCnt[sl.label] = (sealCnt[sl.label] || 0) + 1;
   if (!SEALS.includes(sl.label) || !sl.why.length || !sl.cls) errs.push("mühür bozuk: " + x.name);
   if (sl.f.locked && sl.label !== "KİLİTLİ") errs.push("kilitli rapor KİLİTLİ mühür almadı: " + x.name);
-  if (!sl.f.locked && rr.veto && sl.label !== "RİSKLİ") errs.push("vetolu hisse RİSKLİ değil: " + x.name);
-  if (!sl.f.locked && !rr.veto && rr.veto2 && sl.label !== "RİSKLİ") errs.push("uzman itirazlı hisse RİSKLİ değil: " + x.name);
+  if (!sl.f.locked && rr.veto && sl.label !== "OYNAK") errs.push("vetolu hisse OYNAK değil: " + x.name);
+  if (!sl.f.locked && !rr.veto && rr.veto2 && sl.label !== "OYNAK") errs.push("uzman itirazlı hisse OYNAK değil: " + x.name);
   if (sl.label === "GÜÇLÜ AL" && !(rr.score >= 3 && !rr.veto && !rr.veto2 && sl.hc.ok)) errs.push("GÜÇLÜ AL koşulları ihlal: " + x.name);
   if (sl.label === "AL" && !(rr.score >= 2 && sl.d.al >= 40)) errs.push("AL koşulları ihlal: " + x.name);
   if (sl.label === "UZAK DUR" && !(rr.score <= -2 || sl.d.sat >= 50)) errs.push("UZAK DUR koşulları ihlal: " + x.name);
@@ -469,9 +469,9 @@ const lkS = current[0], lkR = lkS.rsi; lkS.rsi = lkR > 50 ? 5 : 95; fcReset(); c
   if (k0 && !(k2c.pCal == null && k2c.pWin === k2c.pModel)) errs.push("kelly: yetersiz kalibrasyon uygulandı");
   // otomatik düzeltme: yalnızca 10 günlük 'ters kanıt' AL/GÜÇLÜ AL'i NÖTR'e düşürür; diğer her durumda mühür dokunulmaz
   const mkSl = l => ({label: l, cls: "buy", why: ["x"], d: {}, hc: {}, f: {}}), ev = (v, nEff) => ({h: {10: {rows: {"AL+GÜÇLÜ AL": {verdict: v, mean: -1.2, p: 0.01, nEff: nEff || 40}}}}});
-  const g1 = sealGateApply(mkSl("AL"), ev("ters kanıt")), g2 = sealGateApply(mkSl("GÜÇLÜ AL"), ev("ters kanıt")), g3 = sealGateApply(mkSl("AL"), ev("kanıt yok")), g4 = sealGateApply(mkSl("AL"), ev("yetersiz veri")), g5 = sealGateApply(mkSl("RİSKLİ"), ev("ters kanıt")), g6 = sealGateApply(mkSl("AL"), null);
+  const g1 = sealGateApply(mkSl("AL"), ev("ters kanıt")), g2 = sealGateApply(mkSl("GÜÇLÜ AL"), ev("ters kanıt")), g3 = sealGateApply(mkSl("AL"), ev("kanıt yok")), g4 = sealGateApply(mkSl("AL"), ev("yetersiz veri")), g5 = sealGateApply(mkSl("OYNAK"), ev("ters kanıt")), g6 = sealGateApply(mkSl("AL"), null);
   if (!(g1.label === "NÖTR" && g1.gated && g1.rawLabel === "AL" && g1.why[0].indexOf("Canlı karne") === 0 && g2.label === "NÖTR")) errs.push("mühür düzeltmesi: ters kanıtta AL düşmedi");
-  if (!(g3.label === "AL" && g4.label === "AL" && g5.label === "RİSKLİ" && g6.label === "AL" && !g3.gated)) errs.push("mühür düzeltmesi: kanıt yokken mühür değişti");
+  if (!(g3.label === "AL" && g4.label === "AL" && g5.label === "OYNAK" && g6.label === "AL" && !g3.gated)) errs.push("mühür düzeltmesi: kanıt yokken mühür değişti");
   R.sealGate = 0; const g7 = sealGateApply(mkSl("AL"), ev("ters kanıt")); delete R.sealGate; if (g7.label !== "AL") errs.push("mühür düzeltmesi: R.sealGate = 0 kapatmadı");
   // haftalık lider kuralı: yalnızca (haftalık lider pozitif kanıt) VE (AL grubu pozitif değil) iken haftalık lider OLMAYAN AL düşer
   const evH = (hv, bv) => ({h: {10: {rows: {"H:lider": {verdict: hv, mean: 2.1, p: 0.01, nEff: 40}, "AL+GÜÇLÜ AL": {verdict: bv, mean: 0.1, p: 0.6, nEff: 40}}}}}), mkL = (l, lead) => Object.assign(mkSl(l), {lead});
@@ -497,16 +497,16 @@ const lkS = current[0], lkR = lkS.rsi; lkS.rsi = lkR > 50 ? 5 : 95; fcReset(); c
   const rs0 = RESEARCH; RESEARCH = {signals: [{id: "a", h10: {t: 5}}, {id: "b", h10: {t: 2.1}}].concat(Array.from({length: 18}, (_, i) => ({id: "n" + i, h10: {t: 0.3}}))), factors: []};
   const au = researchAudit(); RESEARCH = rs0;
   if (!(au.tests === 20 && au.naive.length === 2 && au.bh.length === 1 && au.bh[0] === "a" && au.bonf.length === 1 && Math.abs(au.expectedFalse - 1) < 1e-9)) errs.push("researchAudit hatalı: " + JSON.stringify(au));
-  // Risk Hakemi: RİSKLİ (si=1) hisseleri daha oynak/derin düşüyorsa risk öngörüsü doğrulanmalı; aynıysa fark yok; daha sakinse ters
+  // Risk Hakemi: OYNAK (si=1) hisseleri daha oynak/derin düşüyorsa risk öngörüsü doğrulanmalı; aynıysa fark yok; daha sakinse ters
   const rng2 = sealRng(4242), g2 = () => { let u = 0; for (let i = 0; i < 6; i++) u += rng2(); return (u - 3) * 1.41; };
   const mkRisk = (vm, nd) => { const names = Array.from({length: 120}, (_, i) => "R" + i), px = Object.fromEntries(names.map(n => [n, 100])), days = []; let d = new Date("2026-01-05T12:00:00Z");
     for (let k = 0; k < nd; k++) { while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1); const mkt = g2() * 0.6;
       days.push({d: d.toISOString().slice(0, 10), v: SEAL_VER, r: names.map((n, i) => { const si = i < 40 ? 1 : 5; if (k > 0) px[n] *= 1 + (mkt + g2() * (si === 1 ? vm : 1)) / 100; return [n, Math.round(px[n] * 100) / 100, si, 0, 40, 2, 50, null]; })}); d.setUTCDate(d.getUTCDate() + 1); } return days; };
-  const rkA = sealCard(mkRisk(2.5, 70)).h[5].rows["RİSKLİ"], rkB = sealCard(mkRisk(1, 70)).h[5].rows["RİSKLİ"], rkC = sealCard(mkRisk(0.35, 70)).h[5].rows["RİSKLİ"];
+  const rkA = sealCard(mkRisk(2.5, 70)).h[5].rows["OYNAK"], rkB = sealCard(mkRisk(1, 70)).h[5].rows["OYNAK"], rkC = sealCard(mkRisk(0.35, 70)).h[5].rows["OYNAK"];
   if (!(rkA.risk && rkA.risk.mae < -0.5 && rkA.risk.stop > 5 && rkA.risk.verdict === "risk öngörüsü doğrulandı" && rkA.risk.fdr === true)) errs.push("risk karnesi: gerçekten daha riskli grup doğrulanmadı: " + JSON.stringify(rkA.risk));
   if (!(rkB.risk && rkB.risk.verdict === "risk farkı yok")) errs.push("risk karnesi: farksız grup şans eseri anlamlı çıktı: " + JSON.stringify(rkB.risk));
   if (!(rkC.risk && rkC.risk.mae > 0.3 && rkC.risk.verdict === "risk öngörüsü ters (daha az düşüş)")) errs.push("risk karnesi: daha sakin 'riskli' grup ters çıkmadı: " + JSON.stringify(rkC.risk));
-  if (!(sealCard(mkRisk(2.5, 9)).h[5].rows["RİSKLİ"].risk.verdict === "yetersiz veri")) errs.push("risk karnesi: kısa kayıtta hüküm verildi");
+  if (!(sealCard(mkRisk(2.5, 9)).h[5].rows["OYNAK"].risk.verdict === "yetersiz veri")) errs.push("risk karnesi: kısa kayıtta hüküm verildi");
   // PIT sıralama gücü (icCard): alan ileri getiriyi gerçekten öngörüyorsa pozitif, rastgeleyse kanıt yok
   const mkPit = (nd) => { const names = Array.from({length: 100}, (_, i) => "P" + i), px = Object.fromEntries(names.map(n => [n, 100])), days = []; let d = new Date("2026-01-05T12:00:00Z");
     for (let k = 0; k < nd; k++) { while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1); const mkt = g2() * 0.6;
@@ -591,14 +591,14 @@ const lkS = current[0], lkR = lkS.rsi; lkS.rsi = lkR > 50 ? 5 : 95; fcReset(); c
   ANALYST = {d: "x", cols, rows: [["BASKA", 1, 1.3, 8, 0, 40, 30]]}; if (analystVote(os) !== null) errs.push("analist oyu: verisi olmayan hissede oy üretildi");
   ANALYST_CARD = null; ANALYST = {d: "x", cols, rows: [[os.name, os.close, 1.3, 8, 0, 40, 30]]}; if (analystVote(os) !== null || debate(os, rr).voters.length !== d0) errs.push("analist oyu: terfi yokken oy üretildi ya da debate değişti");
   ANALYST = an0; ANALYST_CARD = ac0;
-  const riskCard = (verdict, fdr, nEff) => ({h: {10: {rows: {"RİSKLİ": {risk: {mae: -0.9, maeP: 0.01, nEff: nEff || 40, verdict, fdr}}}}}});
+  const riskCard = (verdict, fdr, nEff) => ({h: {10: {rows: {"OYNAK": {risk: {mae: -0.9, maeP: 0.01, nEff: nEff || 40, verdict, fdr}}}}}});
   SEALCARD = riskCard("risk öngörüsü doğrulandı", true); const t1 = observerStatus().risk;
   SEALCARD = riskCard("risk öngörüsü ters (daha az düşüş)", true); const t2 = observerStatus().risk;
   SEALCARD = riskCard("risk farkı yok", undefined); const t3 = observerStatus().risk;
   SEALCARD = riskCard("yetersiz veri", undefined, 7); const t4 = observerStatus().risk;
   if (!(t1.state === "oy hakkı kazandı" && t2.state === "yetki sorgulanıyor" && t3.state === "aday" && t4.state === "gözlemci" && t4.progress.have === 7)) errs.push("terfi motoru: Thorp durumları hatalı: " + [t1.state, t2.state, t3.state, t4.state]);
-  const mkSl2 = () => ({label: "RİSKLİ", cls: "risk", why: ["x"], d: {}, hc: {}, f: {}}), ga = sealGateApply(mkSl2(), riskCard("risk öngörüsü ters (daha az düşüş)", true)), gb = sealGateApply(mkSl2(), riskCard("risk öngörüsü doğrulandı", true)), gc = sealGateApply(mkSl2(), riskCard("risk öngörüsü ters (daha az düşüş)", false));
-  if (!(ga.label === "RİSKLİ" && ga.riskDoubt === true && ga.why.length === 2 && gb.label === "RİSKLİ" && gb.riskOk === true && gc.why.length === 1 && gc.riskDoubt !== true)) errs.push("risk hakemi: mühür notu/etiket hatalı: " + JSON.stringify([ga.label, ga.why.length, gb.riskOk, gc.why.length]));
+  const mkSl2 = () => ({label: "OYNAK", cls: "risk", why: ["x"], d: {}, hc: {}, f: {}}), ga = sealGateApply(mkSl2(), riskCard("risk öngörüsü ters (daha az düşüş)", true)), gb = sealGateApply(mkSl2(), riskCard("risk öngörüsü doğrulandı", true)), gc = sealGateApply(mkSl2(), riskCard("risk öngörüsü ters (daha az düşüş)", false));
+  if (!(ga.label === "OYNAK" && ga.riskDoubt === true && ga.why.length === 2 && gb.label === "OYNAK" && gb.riskOk === true && gc.why.length === 1 && gc.riskDoubt !== true)) errs.push("risk hakemi: mühür notu/etiket hatalı: " + JSON.stringify([ga.label, ga.why.length, gb.riskOk, gc.why.length]));
   SEALCARD = sc0;
   CALRES = {base: 0.1, tests: [{id: "wd3", label: "Çarşamba", mean: -0.4, t: -3.9, h1: -0.6, h2: -0.2, fdr: true}, {id: "wd4", label: "Perşembe", mean: 0.5, t: 4, h1: 0.8, h2: 0.07, fdr: true}]};
   const wedLog = (n, r, m) => ({days: Array.from({length: n}, (_, i) => { const dd = new Date("2026-01-07T12:00:00Z"); dd.setUTCDate(dd.getUTCDate() + 7 * i); return {d: dd.toISOString().slice(0, 10), r}; }).concat(Array.from({length: m == null ? 40 : m}, (_, i) => { const dd = new Date("2026-01-08T12:00:00Z"); dd.setUTCDate(dd.getUTCDate() + 7 * i); return {d: dd.toISOString().slice(0, 10), r: 0.2 + (i % 4) * 0.2}; }))});
@@ -646,7 +646,7 @@ const lkS = current[0], lkR = lkS.rsi; lkS.rsi = lkR > 50 ? 5 : 95; fcReset(); c
   TECHSEAL = ts0; SEALCARD = sc0;
   // en büyük hatalar
   const wm = worstMisses({names: SEAL_NAMES, stocks: {A: [["2026-10-01", 3, 2, -9.5], ["2026-10-02", 3, 1, 4.0]], B: [["2026-10-01", 4, null, 12.2], ["2026-10-02", 4, -3, null]], C: [["2026-10-01", 5, 20, 20], ["2026-10-02", 3, null, null]], D: [["2026-10-03", 1, -1, 1.5]]}}, 5);
-  if (!(wm.n === 5 && wm.hit === 2 && wm.miss === 3 && wm.top[0].name === "B" && wm.top[0].bad === 12.2 && wm.top[1].name === "A" && wm.top[1].ex === -9.5 && wm.top[1].h === 10 && wm.top[2].name === "D" && wm.top.length === 3)) errs.push("worstMisses hatalı: " + JSON.stringify(wm));
+  if (!(wm.n === 4 && wm.hit === 2 && wm.miss === 2 && wm.top[0].name === "B" && wm.top[0].bad === 12.2 && wm.top[1].name === "A" && wm.top[1].ex === -9.5 && wm.top[1].h === 10 && wm.top.length === 2 && !wm.top.some(x => x.name === "D"))) errs.push("worstMisses hatalı (OYNAK yön iddiası sayılmaz): " + JSON.stringify(wm));
   if (!(worstMisses(null).n === 0 && worstMisses({stocks: {}}, 3).top.length === 0)) errs.push("worstMisses boş girdi hatalı");
   const rp = reliabilityPts({calib: {bins: [{lo: 40, hi: 50, n: 30, pred: 0.45, real: 0.5}]}}); if (!(rp.length === 1 && Math.abs(rp[0].x - 45) < 1e-9 && Math.abs(rp[0].y - 50) < 1e-9 && reliabilityPts(null).length === 0)) errs.push("reliabilityPts hatalı");
 }

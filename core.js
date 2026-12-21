@@ -1835,14 +1835,14 @@ function setPaper(st) { return PAPER_W = paperWeights(st); }
 
 /* =====================================================================================
    KOKPİT KARAR MÜHRÜ (Baş Denetçi): tek bakışta okunan sonuç. Sıra önemlidir (üstteki kural alttakini ezer):
-   KİLİTLİ (Hata Avcısı: rakamlar ham veriyle çelişiyor) > RİSKLİ (Şeytanın Avukatı vetosu ya da kara kuğu stres testi/uzman itirazı) > GÜÇLÜ AL (tüm filtreleri geçen
+   KİLİTLİ (Hata Avcısı: rakamlar ham veriyle çelişiyor) > OYNAK (Şeytanın Avukatı vetosu ya da kara kuğu stres testi/uzman itirazı) > GÜÇLÜ AL (tüm filtreleri geçen
    yüksek güvenilirlikli sinyal) > AL (masa skoru ≥ 2 ve ağırlıklı kararda ≥ %40 Al) > UZAK DUR (masa skoru ≤ −2 ya da ≥ %50 Sat) > NÖTR.
    "AL" bir tavsiye değil, ajanların oy özetidir; tahmin kazanç garantisi vermez (BIST'te ölçülen en iyi isabet ≈ %53). */
 function kokpitSealRaw(s, r) {
   const f = factCheck(s, r), d = debate(s, r), hc = highConfidence(s, r), why = [];
   if (f.locked) return {label: "KİLİTLİ", cls: "lock", why: ["Hata Avcısı: rakamlar ham veriyle çelişiyor, düzeltme bekleniyor"].concat(f.issues.map(i => i.msg)), d, hc, f};
-  if (r.veto) { r.l.seytan.severe.forEach(x => why.push("Şeytanın Avukatı: " + x)); return {label: "RİSKLİ", cls: "risk", why, d, hc, f}; }
-  if (r.veto2) { if (r.k2.makro.veto) why.push("Makro Risk Uzmanı onay vermiyor"); why.push(`Yeni uzmanların net oyu ${r.net2}`); return {label: "RİSKLİ", cls: "risk", why, d, hc, f}; }
+  if (r.veto) { r.l.seytan.severe.forEach(x => why.push("Şeytanın Avukatı: " + x)); return {label: "OYNAK", cls: "risk", why, d, hc, f}; }
+  if (r.veto2) { if (r.k2.makro.veto) why.push("Makro Risk Uzmanı onay vermiyor"); why.push(`Yeni uzmanların net oyu ${r.net2}`); return {label: "OYNAK", cls: "risk", why, d, hc, f}; }
   if (hc.ok) return {label: "GÜÇLÜ AL", cls: "strong", why: ["Masa ≥ 3, veto yok, haftalık lider, stop riski düşük, rakamlar doğrulandı"], d, hc, f};
   if (r.score >= 2 && d.al >= 40) return {label: "AL", cls: "buy", why: [`Masa skoru ${r.score}, ağırlıklı karar ${d.text}`], d, hc, f};
   if (r.score <= -2 || d.sat >= 50) return {label: "UZAK DUR", cls: "avoid", why: [`Masa skoru ${r.score}, ağırlıklı karar ${d.text}`], d, hc, f};
@@ -1862,9 +1862,9 @@ function kokpitSeal(s, r, opt) { const sl = kokpitSealRaw(s, r), t = mtfTier(s);
            haftalık lider OLMAYAN AL'lar NÖTR'e düşer. İlk canlı ölçümde (12 gün, tek ayı rejimi) haftalık skor ayrım yaptı, komite skoru yapmadı; bu kural o gözlemi
            yeterli kanıt oluşunca (≥ 30 bağımsız gözlem, 3 çakışmayan pencere) otomatik uygular, şimdi elle uygulamaz.
    · Kelly kalibrasyonu: modelin "hedefe stop'tan önce ulaşma" olasılığı, günlük kapanışlarla gerçekleşen sonuçla karşılaştırılır (tam gözlenmiş pencereler; gün içi dokunuşlar görünmez). ≥ 30 bağımsız sonuçta ortalama sapma Kelly olasılığına eklenir. */
-const SEAL_VER = 1, SEAL_NAMES = ["KİLİTLİ", "RİSKLİ", "GÜÇLÜ AL", "AL", "UZAK DUR", "NÖTR"], SEAL_BUY = "AL+GÜÇLÜ AL";
+const SEAL_VER = 1, SEAL_NAMES = ["KİLİTLİ", "OYNAK", "GÜÇLÜ AL", "AL", "UZAK DUR", "NÖTR"], SEAL_BUY = "AL+GÜÇLÜ AL";
 const SEAL_TIERS = ["uyumlu", "hlider", "notr", "zayif", "toparlanan"]; // çok zamanlı skor kurulumları (mtfTier.id)
-const SEAL_DIR = {"KİLİTLİ": -1, "RİSKLİ": -1, "GÜÇLÜ AL": 1, "AL": 1, "AL+GÜÇLÜ AL": 1, "UZAK DUR": -1, "NÖTR": 0, "H:lider": 1, "H:uyumlu": 1, "H:hlider": 1, "H:zayif": -1, "H:notr": 0, "H:toparlanan": 0};
+const SEAL_DIR = {"KİLİTLİ": -1, "OYNAK": 0, "GÜÇLÜ AL": 1, "AL": 1, "AL+GÜÇLÜ AL": 1, "UZAK DUR": -1, "NÖTR": 0, "H:lider": 1, "H:uyumlu": 1, "H:hlider": 1, "H:zayif": -1, "H:notr": 0, "H:toparlanan": 0};
 let SEALCARD = null; // seal_card.json
 function sealRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function sealRecord(s, r) {
@@ -1913,13 +1913,13 @@ function sealCard(days, opt) {
       let risk = null;
       if (a.rn) { const rEff = Math.floor(a.rn / h), enough = rEff >= 30 && riskDays >= 3 * h, maeMean = a.rsum / a.rn, stopMean = a.sn ? a.ssum / a.sn * 100 : null;
         const maeP = enough ? sealPerm(a.rdays, a.rn, maeMean, M, h * 1000 + bi * 17 + 2) : null, stopP = enough && a.sn ? sealPerm(a.sdays, a.sn, a.ssum / a.sn, M, h * 1000 + bi * 17 + 3) : null;
-        risk = {n: a.rn, nEff: rEff, mae: maeMean, maeP, stop: stopMean, stopRate: a.sn ? a.sraw / a.sn * 100 : null, stopP, verdict: !enough ? "yetersiz veri" : dir >= 0 ? "izleme" : maeP < 0.05 ? (maeMean < 0 ? "risk öngörüsü doğrulandı" : "risk öngörüsü ters (daha az düşüş)") : "risk farkı yok"}; }
+        risk = {n: a.rn, nEff: rEff, mae: maeMean, maeP, stop: stopMean, stopRate: a.sn ? a.sraw / a.sn * 100 : null, stopP, verdict: !enough ? "yetersiz veri" : (dir >= 0 && b !== "OYNAK") ? "izleme" : maeP < 0.05 ? (maeMean < 0 ? "risk öngörüsü doğrulandı" : "risk öngörüsü ters (daha az düşüş)") : "risk farkı yok"}; }
       rowsOut[b] = {n, nEff, days: a.days.length, mean, rate: good / n, ci, p, verdict, dir, risk};
     });
     { // çoklu test düzeltmesi (Benjamini-Hochberg %5): getiri hükümleri ve risk hükümleri ayrı ailelerde; düzeltme sonrası ayakta kalmayan "kanıt yok" olur
       const t = Object.entries(rowsOut).filter(([, r]) => r.p != null && r.dir !== 0), keep = bhSurvive(t.map(([, r]) => r.p));
       t.forEach(([, r], j) => { r.fdr = keep.has(j); if (!r.fdr && (r.verdict === "pozitif kanıt" || r.verdict === "ters kanıt")) r.verdict = "kanıt yok"; });
-      const rt = Object.entries(rowsOut).filter(([, r]) => r.risk && r.risk.maeP != null && r.dir < 0), rkeep = bhSurvive(rt.map(([, r]) => r.risk.maeP));
+      const rt = Object.entries(rowsOut).filter(([k, r]) => r.risk && r.risk.maeP != null && (r.dir < 0 || k === "OYNAK")), rkeep = bhSurvive(rt.map(([, r]) => r.risk.maeP));
       rt.forEach(([, r], j) => { r.risk.fdr = rkeep.has(j); if (!r.risk.fdr && r.risk.verdict !== "risk farkı yok") r.risk.verdict = "risk farkı yok"; });
     }
     card.h[h] = {outDays, riskDays, mkt: outDays ? mk / outDays : null, rows: rowsOut, ic: {sc: icSummary(ic.sc, h), al: icSummary(ic.al, h)}};
@@ -1945,10 +1945,10 @@ function sealGateApply(sl, card) {
     const e = rows[SEAL_BUY]; sl.gated = true; sl.why = [`Canlı karne: AL/GÜÇLÜ AL mühürleri 10 iş gününde piyasanın anlamlı biçimde gerisinde kaldı (ort. ${fmt(e.mean, 2)} puan, p = ${fmt(e.p, 3)}, ${e.nEff} bağımsız gözlem); kanıt düzelene kadar NÖTR gösterilir`].concat(sl.why);
     sl.label = "NÖTR"; sl.cls = "neutral";
   }
-  const rk = rows && rows["RİSKLİ"] && rows["RİSKLİ"].risk;
-  if (sl.label === "RİSKLİ" && rk && rk.fdr !== false) { // Ed Thorp / Risk Hakemi: veto riski gerçekten öngörüyor mu? Etiket değişmez (güvenlik ağı kanıtsız kaldırılmaz), yalnızca bilgi eklenir
-    if (rk.verdict === "risk öngörüsü ters (daha az düşüş)") { sl.riskDoubt = true; sl.why = [`Canlı risk karnesi: RİSKLİ mühürlü hisseler 10 günde piyasadan DAHA AZ düştü (${fmt(rk.mae, 2)} puan, p = ${fmt(rk.maeP, 3)}); bu etiketin riski öngördüğü doğrulanamadı, bilgi amaçlıdır`].concat(sl.why); }
-    else if (rk.verdict === "risk öngörüsü doğrulandı") { sl.riskOk = true; sl.why = [`Canlı risk karnesi: RİSKLİ mühürlü hisseler piyasadan gerçekten daha derin düştü (${fmt(rk.mae, 2)} puan, p = ${fmt(rk.maeP, 3)})`].concat(sl.why); }
+  const rk = rows && rows["OYNAK"] && rows["OYNAK"].risk;
+  if (sl.label === "OYNAK" && rk && rk.fdr !== false) { // Ed Thorp / Risk Hakemi: veto riski gerçekten öngörüyor mu? Etiket değişmez (güvenlik ağı kanıtsız kaldırılmaz), yalnızca bilgi eklenir
+    if (rk.verdict === "risk öngörüsü ters (daha az düşüş)") { sl.riskDoubt = true; sl.why = [`Canlı risk karnesi: OYNAK mühürlü hisseler 10 günde piyasadan DAHA AZ düştü (${fmt(rk.mae, 2)} puan, p = ${fmt(rk.maeP, 3)}); bu etiketin riski öngördüğü doğrulanamadı, bilgi amaçlıdır`].concat(sl.why); }
+    else if (rk.verdict === "risk öngörüsü doğrulandı") { sl.riskOk = true; sl.why = [`Canlı risk karnesi: OYNAK mühürlü hisseler piyasadan gerçekten daha derin düştü (${fmt(rk.mae, 2)} puan, p = ${fmt(rk.maeP, 3)})`].concat(sl.why); }
   }
   const hl = rows && rows["H:lider"], buy = rows && rows[SEAL_BUY];
   if ((R.sealGate ?? 1) && sl.label === "AL" && sl.lead === false && hl && hl.verdict === "pozitif kanıt" && !(buy && buy.verdict === "pozitif kanıt")) {
@@ -2062,9 +2062,9 @@ function observerCadre(s) {
     const a = researchAudit(), card = SEALCARD && SEALCARD.h && SEALCARD.h[10] ? SEALCARD.h[10].rows : null, fail = card ? Object.entries(card).filter(([, r]) => r.p != null && r.fdr === false && r.p < 0.05).map(([b]) => b) : [];
     return `${a ? `Araştırmada ${a.tests} test var; şansla ≈ ${a.expectedFalse.toFixed(1)} yanlış pozitif beklenir. |t| ≥ 2 geçen ${a.naive.length} bulgudan çoklu test düzeltmesi (BH %5) sonrası ${a.bh.length} tanesi ayakta kalıyor, sıkı düzeltmeyle (Bonferroni) ${a.bonf.length}: ${a.bonf.join(", ") || "yok"}.` : "Araştırma verisi yüklenmedi."} Canlı mühür karnesinde de aynı düzeltme uygulanır${fail.length ? `; şu an çoklu test sonrası kanıtını yitiren: ${fail.join(", ")}` : ""}. Yeni test eklendikçe eşik sıkılaşır.${(() => { const s2 = techSealSummary(); return s2 ? " " + s2 : ""; })()}`; });
   add("risk", "Ed Thorp", "Risk Hakemi", () => {
-    const rs = SEALCARD && SEALCARD.h && SEALCARD.h[10] ? SEALCARD.h[10].rows : null, rk = rs && rs["RİSKLİ"] && rs["RİSKLİ"].risk, mc = monteCarlo(s);
+    const rs = SEALCARD && SEALCARD.h && SEALCARD.h[10] ? SEALCARD.h[10].rows : null, rk = rs && rs["OYNAK"] && rs["OYNAK"].risk, mc = monteCarlo(s);
     const own = mc ? `Bu hissede ${mc.days} günde %${mc.stop} stop olasılığı %${fmt(mc.probStop, 0)}, CVaR %5: ${fmt(mc.cvar5, 1)}%.` : "";
-    const live = rk && rk.verdict !== "yetersiz veri" ? `RİSKLİ mührünün canlı riski: piyasaya göre ortalama en kötü düşüş ${rk.mae > 0 ? "+" : ""}${fmt(rk.mae, 2)} puan, stop oranı farkı ${rk.stop > 0 ? "+" : ""}${fmt(rk.stop, 1)} puan → ${rk.verdict}.` : rk ? `RİSKLİ mührünün risk karnesi: ${rk.verdict} (${rk.nEff} bağımsız gözlem).` : "RİSKLİ mührünün risk karnesi henüz sonuçlanmadı (10 iş günü sonra başlar).";
+    const live = rk && rk.verdict !== "yetersiz veri" ? `OYNAK mührünün canlı riski: piyasaya göre ortalama en kötü düşüş ${rk.mae > 0 ? "+" : ""}${fmt(rk.mae, 2)} puan, stop oranı farkı ${rk.stop > 0 ? "+" : ""}${fmt(rk.stop, 1)} puan → ${rk.verdict}.` : rk ? `OYNAK mührünün risk karnesi: ${rk.verdict} (${rk.nEff} bağımsız gözlem).` : "OYNAK mührünün risk karnesi henüz sonuçlanmadı (10 iş günü sonra başlar).";
     return `${own} ${live} Veto getiriyi değil riski öngörmeli; bu yüzden riskle ölçülür (en kötü düşüş ve 2×ATR stop'a değme).`; });
   add("takvim", "Yale Hirsch", "Takvim ve Mevsimsellik", () => { const c = calendarContext(); return c ? c.text : "Takvim araştırması yüklenmedi (calendar_research.json)."; });
   add("analist", "Peter Lynch", "Analist ve Kurumsal Olaylar", () => {
@@ -2123,11 +2123,11 @@ function observerStatus() {
     st.analist = win.length ? {state: "oy hakkı kazandı", cols: win.map(o => o.c), progress: {have: best, need: 8, unit: "bağımsız pencere"}, why: `Beklenen yönde anlamlı sıralama gücü: ${win.map(o => o.c).join(", ")}.`}
       : {state: best >= 3 ? "aday" : "gözlemci", cols: [], progress: {have: best, need: 8, unit: "bağımsız pencere"}, why: best ? `${best} bağımsız pencere biriktirdi; ≥ 8 pencere, |t| ≥ 3 ve çoklu test sonrası beklenen yönde olmalı.` : "Kayıt başladı, henüz sonuçlanan pencere yok."};
   }
-  { // Ed Thorp: RİSKLİ mührünün riski öngörmesi (canlı risk karnesi, 10 gün)
-    const rk = SEALCARD && SEALCARD.h && SEALCARD.h[10] && SEALCARD.h[10].rows && SEALCARD.h[10].rows["RİSKLİ"] ? SEALCARD.h[10].rows["RİSKLİ"].risk : null;
+  { // Ed Thorp: OYNAK mührünün riski öngörmesi (canlı risk karnesi, 10 gün)
+    const rk = SEALCARD && SEALCARD.h && SEALCARD.h[10] && SEALCARD.h[10].rows && SEALCARD.h[10].rows["OYNAK"] ? SEALCARD.h[10].rows["OYNAK"].risk : null;
     if (!rk) st.risk = {state: "gözlemci", progress: {have: 0, need: 30, unit: "bağımsız gözlem"}, why: "Risk karnesi henüz sonuçlanmadı."};
-    else if (rk.verdict === "risk öngörüsü doğrulandı" && rk.fdr !== false) st.risk = {state: "oy hakkı kazandı", progress: {have: rk.nEff, need: 30, unit: "bağımsız gözlem"}, why: "RİSKLİ mührü riski gerçekten öngörüyor (daha derin düşüş, çoklu test sonrası)."};
-    else if (rk.verdict.indexOf("risk öngörüsü ters") === 0 && rk.fdr !== false) st.risk = {state: "yetki sorgulanıyor", progress: {have: rk.nEff, need: 30, unit: "bağımsız gözlem"}, why: "RİSKLİ mührü piyasadan daha az düştü: veto riski öngörmüyor (etiket güvenlik için korunur, bilgi notu eklenir)."};
+    else if (rk.verdict === "risk öngörüsü doğrulandı" && rk.fdr !== false) st.risk = {state: "oy hakkı kazandı", progress: {have: rk.nEff, need: 30, unit: "bağımsız gözlem"}, why: "OYNAK mührü riski gerçekten öngörüyor (daha derin düşüş, çoklu test sonrası)."};
+    else if (rk.verdict.indexOf("risk öngörüsü ters") === 0 && rk.fdr !== false) st.risk = {state: "yetki sorgulanıyor", progress: {have: rk.nEff, need: 30, unit: "bağımsız gözlem"}, why: "OYNAK mührü piyasadan daha az düştü: veto riski öngörmüyor (etiket güvenlik için korunur, bilgi notu eklenir)."};
     else st.risk = {state: rk.verdict === "yetersiz veri" ? "gözlemci" : "aday", progress: {have: rk.nEff, need: 30, unit: "bağımsız gözlem"}, why: rk.verdict === "yetersiz veri" ? "Yeterli sonuç yok." : "Yeterli veriyle risk farkı bulunmadı."};
   }
   { // Yale Hirsch: haftanın günü etkisinin canlı doğrulaması (piyasa zamanlaması rozeti; hisse oyu yok)
@@ -2169,8 +2169,8 @@ function sealPath(s, r) {
   const add = (id, title, pass, detail, ends) => steps.push({id, title, pass, detail, ends: !!ends});
   if (f.locked) { add("kilit", "Hata Avcısı: rakamlar ham veriyle tutarlı mı?", false, "Çelişki var: " + f.issues.map(i => i.msg).join("; "), true); done = "KİLİTLİ"; }
   else add("kilit", "Hata Avcısı: rakamlar ham veriyle tutarlı mı?", true, f.stale ? "Ham veri eski ya da yok: kıyaslanamadı, kilit yok" : `${f.checked} rakam kontrol edildi, çelişki yok`);
-  if (!done) { if (r.veto) { add("veto", "Şeytanın Avukatı: ağır bir itirazı (veto) var mı?", false, r.l.seytan.severe.join("; ") || "veto", true); done = "RİSKLİ"; } else add("veto", "Şeytanın Avukatı: ağır bir itirazı (veto) var mı?", true, "Ağır itiraz yok"); }
-  if (!done) { if (r.veto2) { add("veto2", "Yeni uzmanlar: onay engeli var mı?", false, (r.k2.makro.veto ? "Makro Risk Uzmanı onay vermiyor; " : "") + `net oy ${r.net2}`, true); done = "RİSKLİ"; } else add("veto2", "Yeni uzmanlar: onay engeli var mı?", true, "Engel yok"); }
+  if (!done) { if (r.veto) { add("veto", "Şeytanın Avukatı: ağır bir itirazı (veto) var mı?", false, r.l.seytan.severe.join("; ") || "veto", true); done = "OYNAK"; } else add("veto", "Şeytanın Avukatı: ağır bir itirazı (veto) var mı?", true, "Ağır itiraz yok"); }
+  if (!done) { if (r.veto2) { add("veto2", "Yeni uzmanlar: onay engeli var mı?", false, (r.k2.makro.veto ? "Makro Risk Uzmanı onay vermiyor; " : "") + `net oy ${r.net2}`, true); done = "OYNAK"; } else add("veto2", "Yeni uzmanlar: onay engeli var mı?", true, "Engel yok"); }
   if (!done) { if (hc.ok) { add("guclu", "GÜÇLÜ AL: tüm filtreler geçildi mi?", true, "Masa ≥ 3, veto yok, haftalık lider, stop riski düşük, rakamlar doğrulandı", true); done = "GÜÇLÜ AL"; } else add("guclu", "GÜÇLÜ AL: tüm filtreler geçildi mi?", false, "Takılan: " + hc.why.join(", ")); }
   if (!done) { if (r.score >= 2 && d.al >= 40) { add("al", "AL: masa skoru ≥ 2 ve Boğa ≥ %40 mı?", true, `Masa skoru ${r.score}, Boğa %${d.al}`, true); done = "AL"; } else add("al", "AL: masa skoru ≥ 2 ve Boğa ≥ %40 mı?", false, `Masa skoru ${r.score}, Boğa %${d.al}`); }
   if (!done) { if (r.score <= -2 || d.sat >= 50) { add("uzak", "UZAK DUR: masa skoru ≤ −2 ya da Ayı ≥ %50 mi?", true, `Masa skoru ${r.score}, Ayı %${d.sat}`, true); done = "UZAK DUR"; } else add("uzak", "UZAK DUR: masa skoru ≤ −2 ya da Ayı ≥ %50 mi?", false, `Masa skoru ${r.score}, Ayı %${d.sat}`); }
@@ -2204,7 +2204,7 @@ function sealConfidence(sl, s) {
   return {level, basis, dir, text: level === "ölçülmedi" ? "Bu mührün geçmişte ne kadar tuttuğu henüz ölçülmedi." : `Güven: ${level}.`};
 }
 
-/* En büyük hatalarımız: yönlü mühürler (AL/GÜÇLÜ AL: piyasanın gerisinde kaldı; UZAK DUR/RİSKLİ/KİLİTLİ: piyasanın önüne geçti). 10 gün sonucu, yoksa 5 gün. */
+/* En büyük hatalarımız: yönlü mühürler (AL/GÜÇLÜ AL: piyasanın gerisinde kaldı; UZAK DUR/KİLİTLİ: piyasanın önüne geçti; OYNAK yön iddiası değil risk etiketidir, yalnız risk karnesiyle ölçülür). 10 gün sonucu, yoksa 5 gün. */
 function worstMisses(hist, n) {
   const out = []; let hit = 0, miss = 0; const nm = hist && hist.names ? hist.names : SEAL_NAMES;
   Object.entries((hist && hist.stocks) || {}).forEach(([name, rows]) => rows.forEach(r => { const dir = SEAL_DIR[nm[r[1]]] || 0, ex = r[3] != null ? r[3] : r[2], h = r[3] != null ? 10 : 5; if (!dir || ex == null) return;
