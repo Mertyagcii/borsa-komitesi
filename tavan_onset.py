@@ -36,7 +36,7 @@ def stock_frame(name, df):
     f["rv1"] = np.log1p((v / v.rolling(30).mean()).clip(0, 30))
     pc = c.shift()
     tr = pd.concat([h - l, (h - pc).abs(), (l - pc).abs()], axis=1).max(axis=1)
-    f["atrp"] = np.log((tr.rolling(14).mean() / c * 100).clip(lower=0.05))
+    f["atrp"] = np.log((tr.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean() / c * 100).clip(lower=0.05))   # Wilder (RMA): canlıda kullanılan TradingView ATR(14) ile aynı tanım
     f["ret1"] = ret.clip(-0.11, 0.11) * 100
     f["ret5"] = (c / c.shift(5) - 1).clip(-0.5, 0.8) * 100
     f["ret20"] = (c / c.shift(20) - 1).clip(-0.7, 1.5) * 100

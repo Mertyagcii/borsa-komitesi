@@ -126,7 +126,7 @@ t = 380
 c, h, l, v = (dfo[x].astype(float) for x in ("close", "high", "low", "volume"))
 pc_ = c.shift(); tr_ = pd.concat([h - l, (h - pc_).abs(), (l - pc_).abs()], axis=1).max(axis=1)
 tavflag = ((c / c.shift() - 1 >= 0.095) & (c >= h * 0.999)).astype(int).to_numpy()
-live_s = {"name": "S", "close": c.iloc[t], "hi": h.iloc[t], "lo": l.iloc[t], "volume": v.iloc[t], "av30": v.iloc[t - 29:t + 1].mean(), "h52": h.iloc[t - 249:t + 1].max(), "atr": tr_.iloc[t - 13:t + 1].mean(),
+live_s = {"name": "S", "close": c.iloc[t], "hi": h.iloc[t], "lo": l.iloc[t], "volume": v.iloc[t], "av30": v.iloc[t - 29:t + 1].mean(), "h52": h.iloc[t - 249:t + 1].max(), "atr": tr_.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean().iloc[t],
           "change": (c.iloc[t] / c.iloc[t - 1] - 1) * 100, "pw": (c.iloc[t] / c.iloc[t - 5] - 1) * 100, "p1m": (c.iloc[t] / c.iloc[t - 20] - 1) * 100, "h1m": h.iloc[t - 19:t + 1].max(),
           "sma20": c.iloc[t - 19:t + 1].mean(), "sma50": c.iloc[t - 49:t + 1].mean()}
 days_o = [{"d": str(i), "t": ["S"] if tavflag[i] else []} for i in range(t - 59, t + 1)]

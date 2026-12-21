@@ -55,7 +55,7 @@ def stock_frame(name, df, start_cut):
     f["ret5"] = (c / c.shift(5) - 1).clip(-0.5, 0.8) * 100
     pc = c.shift()
     tr = pd.concat([h - l, (h - pc).abs(), (l - pc).abs()], axis=1).max(axis=1)
-    f["atrp"] = np.log((tr.rolling(14).mean() / c * 100).clip(lower=0.05))   # canlıda: log(ATR/fiyat*100)
+    f["atrp"] = np.log((tr.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean() / c * 100).clip(lower=0.05))   # Wilder (RMA): canlıda kullanılan TradingView ATR(14) ile aynı tanım
     first = df.index[0]
     f["ipo"] = ((np.arange(len(df)) < 60) & (first > start_cut)).astype(float)   # veri başlangıcından sonra listelenen ve ilk 60 işlem gününde
     f["y"] = tav.shift(-1)
@@ -66,7 +66,7 @@ def stock_frame(name, df, start_cut):
     f["taban"] = ((c.shift(-1) / c - 1 <= -0.095) & (c.shift(-1) <= l.shift(-1) * 1.001)).astype(float)
     f["name"] = name
     f["close"] = c
-    f["ok"] = (np.arange(len(df)) >= 60)
+    f["ok"] = (np.arange(len(df)) >= 60) & ((c * v.rolling(30).mean()) >= MIN_TL).to_numpy()   # o günkü likidite (yalnız geçmiş): evren bugünün hacmine göre seçildiği için sönmüş dönemler eğitimden çıkar, canlıdaki ≥5 mn TL kuralıyla aynı
     return f
 
 
@@ -134,7 +134,7 @@ def walk_forward(A, feats, block=40, min_train=250):
         Xtr, Xte = np.clip(tr[feats].to_numpy(), lo, hi), np.clip(te[feats].to_numpy(), lo, hi)
         mu, sd = Xtr.mean(axis=0), np.where(Xtr.std(axis=0) == 0, 1, Xtr.std(axis=0))
         b = fit_logit((Xtr - mu) / sd, tr.y.to_numpy())
-        te = te.copy(); te["p"] = predict(b, (Xte - mu) / sd)
+        te = te.copy(); te["p"] = predict(b, (Xte - mu) / sd); te["blk"] = i
         oos.append(te)
     return pd.concat(oos) if oos else None
 
@@ -192,8 +192,19 @@ def main(argv=None):
     O_s2 = walk_forward(A, ["streak", "ret1", "pos"])
     simple = {"streakOnly": round(auc(O_s.y, O_s.p), 4), "streak_ret_pos": round(auc(O_s2.y, O_s2.p), 4)}
     # Kalibrasyon: ham olasılık yüksek bantlarda fazla iddialı çıkıyor (örn. ham %59 → gerçek %46): örneklem dışı tahminlerden izotonik düzeltme öğrenilir ve GÖSTERİLEN olasılık düzeltilmiştir.
-    iso = pav_calibration(O.p.to_numpy(), O.y.to_numpy())
-    O = O.copy(); O["raw"] = O.p; O["p"] = apply_iso(iso, O.raw.to_numpy())
+    iso = pav_calibration(O.p.to_numpy(), O.y.to_numpy())      # yayındaki model: tüm örneklem dışı tahminlerden öğrenilir
+    O = O.copy(); O["raw"] = O.p
+    # DÜRÜST ÖLÇÜM (iç içe kalibrasyon): rapor edilen kalibre olasılık, düzeltmeyi YALNIZ önceki bloklardan öğrenir; böylece bantlar kendi üzerinde ayarlanıp "mükemmel" görünmez.
+    nest = []
+    for blk in sorted(O.blk.unique()):
+        prev, cur = O[O.blk < blk], O[O.blk == blk].copy()
+        if len(prev) < 5000 or prev.y.sum() < 50:
+            continue
+        cur["p"] = apply_iso(pav_calibration(prev.raw.to_numpy(), prev.y.to_numpy()), cur.raw.to_numpy()); nest.append(cur)
+    if nest:
+        O = pd.concat(nest); m["calNested"] = True; m["nNested"] = int(len(O)); m["aucRawNested"] = round(auc(O.y, O.raw), 4); m["brierRawNested"] = round(float(np.mean((O.raw - O.y) ** 2)), 5); m["brierBase"] = round(float(np.mean((O.y.mean() - O.y) ** 2)), 5)
+    else:
+        O["p"] = apply_iso(iso, O.raw.to_numpy()); m["calNested"] = False
     m["brierCal"] = round(float(np.mean((O.p - O.y) ** 2)), 5)
     m["brierSkillCal"] = round(1 - m["brierCal"] / m["brierBase"], 4)
     bands = []
