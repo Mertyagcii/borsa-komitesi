@@ -480,6 +480,9 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .m-xp{display:none;margin-top:10px;font-size:12.5px;line-height:1.5;font-weight:500;color:#d7dde4;text-align:left;white-space:normal;width:100%;flex-basis:100%}.m-go.open .m-xp{display:block}.m-go[data-xk]{cursor:pointer}.m-bar.m-go{flex-wrap:wrap}
 .m-pc>summary::-webkit-details-marker{display:none}.m-pc[open]{grid-column:1/-1}.m-xp2{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.55;display:flex;flex-direction:column;gap:6px;color:#d7dde4}
 [data-theme=light] .m-xp,[data-theme=light] .m-xp2{color:#2a3139}
+.cand .cand-xp{display:none;margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.55;flex-direction:column;gap:6px;color:#d7dde4}.cand.open .cand-xp{display:flex}.cand{cursor:pointer}.cand.open{grid-column:1/-1}
+[data-theme=light] .cand .cand-xp{color:#2a3139}
+.m-lr[data-xk].open .m-xp{display:block}.m-lr .m-xp{font-size:12.5px}.pgk .m-k.m-go{cursor:pointer}
 </style>
 </head>
 <body>
@@ -650,7 +653,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
       </section>
       <section class="card" style="margin-top:16px">
         <h2>Aday Hisseler <span class="sub" id="count"></span></h2>
-        <div class="sub" style="margin:4px 0 8px">Bir hisseye tıklayın: sağdan detay paneli açılır. Efsaneler: B Buffett · S Simons · L Livermore · K Kellogg · Ş Şeytanın Avukatı. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</div>
+        <div class="sub" style="margin:4px 0 8px">Karta basınca özet aynı yerde açılır (neden, plan, senaryo); ayrıntı için kartın içindeki bağlantı. Efsaneler: B Buffett · S Simons · L Livermore · K Kellogg · Ş Şeytanın Avukatı. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</div>
         <div id="candSort" class="cand-sort"></div>
         <div id="candCards" class="cand-grid"></div>
         <details class="mp-more" style="margin-top:14px"><summary>Tablo görünümü (sütunlara göre sırala)</summary><div class="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div></details>
@@ -1030,6 +1033,10 @@ function fillSectors() {
 }
 const CAND_SORT = [["rs", "RS", -1], ["change", "Gün %", -1], ["score", "Komite", -1], ["upside", "Ucuzluk", -1], ["dist52", "Zirveye yakın", -1]];
 const CAND_COL = {strong: "#c6f432", cand: "#9be15d", watch: "#ff9f1c", neutral: "#8b93a0", avoid: "#ff4d4f"};
+function candXp(s, r) { // karta basınca aynı yerde açılan özet: komite oyları, plan ve senaryo
+  const pos = PERSONAS.filter(([k]) => r.l[k].v > 0).map(([, n]) => n), neg = PERSONAS.filter(([k]) => r.l[k].v < 0).map(([, n]) => n), pl = scanPlan(s);
+  return `<div class="cand-xp"><div><b>Neden bu etiket:</b> komite toplam oy ${r.score > 0 ? "+" : ""}${r.score} (${LABELS[labKey(r.score)]}). Olumlu: ${pos.length ? esc(pos.join(", ")) : "yok"}. Olumsuz: ${neg.length ? esc(neg.join(", ")) : "yok"}.</div>${pl.stop ? `<div><b>Plan:</b> giriş ${fmt(pl.entry, 2)} · stop ${fmt(pl.stop, 2)} · hedef ${fmt(pl.target, 2)} (risk 1R, hedef 2R)</div>` : ""}${planScen(s, 5)}<div class="m-sub">Oylar geçmişte piyasayı yenme kanıtı vermedi (Komite Karnesi); alım sinyali değildir.</div><div><a data-cx="${esc(s.name)}" style="cursor:pointer;color:#c6f432;font-weight:700">Hisse ayrıntısını aç →</a></div></div>`;
+}
 function candCards(results) {
   const box = $("candCards"); if (!box) return;
   $("candSort").innerHTML = CAND_SORT.map(([k, n, d]) => `<button class="m-pill ${sortKey === k ? "on" : ""}" data-csort="${k}" data-cdir="${d}">${n}${sortKey === k ? (sortDir > 0 ? " ▲" : " ▼") : ""}</button>`).join("");
@@ -1037,7 +1044,7 @@ function candCards(results) {
     return `<div class="m-card cand" data-cn="${esc(s.name)}"><div style="display:flex;align-items:center;gap:12px"><div class="cand-ic" style="background:${col}">${esc(s.name.slice(0, 3))}</div><div style="flex:1;min-width:0"><div class="m-h" style="display:flex;align-items:center;gap:6px"><span class="star ${FAVS.has(s.name) ? "on" : ""}" data-fav="${esc(s.name)}" title="Favori">${FAVS.has(s.name) ? "★" : "☆"}</span>${esc(s.name)}</div><div class="m-sub cand-nm">${esc(s.description || "")}</div></div><div style="text-align:right"><div class="m-h">${fmt(s.close)}</div><div class="${sign(s.change)}" style="font-size:13px;font-weight:700">${s.change > 0 ? "+" : ""}${fmt(s.change)}%</div></div></div>
       <div class="cand-row">${badge(r.score)}<span class="m-pill">RS ${fmt(s.rs, 0)}</span>${cheapBadge(s)}</div>
       <div class="cand-row">${chipsOf(r)}<span class="m-sub" style="margin-left:auto">${mtfCell(s)}</span></div>
-      <div class="m-sub">52h zirve ${fmt(s.dist52, 1)}% · alt banda ${fmt(s.bbDist)}% · RSI ${fmt(s.rsi, 0)}</div></div>`; }).join("")
+      <div class="m-sub">52h zirve ${fmt(s.dist52, 1)}% · alt banda ${fmt(s.bbDist)}% · RSI ${fmt(s.rsi, 0)}</div>${candXp(s, r)}</div>`; }).join("")
     : '<div class="m-sub" style="padding:18px">Kriterlere uyan hisse yok. Filtreleri gevşetmeyi deneyin.</div>';
 }
 function render() {
@@ -1078,11 +1085,55 @@ function render() {
 /* Sayfa üstü 3'lü KPI kartları (taslak dili): pgKpi([[renk, etiket, değer, ikon?, goKey?], ...]) */
 const pgN = (v, d = 0) => v == null || typeof v !== "number" || !Number.isFinite(v) ? "–" : fmt(v, d);
 const pgS = (v, d = 1) => v == null || typeof v !== "number" || !Number.isFinite(v) ? "–" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
+const PGK_XP = {
+  "Hisse": "Bu sayfada ölçülen ya da listelenen hisse sayısı (likit olanlar; çok az işlem gören hisseler dışarıda bırakılır).",
+  "Alt banda değen sinyal": "Geçmişte fiyat Bollinger alt bandına değdiğinde oluşan sinyal sayısı. Sayı büyüdükçe sonuçların güvenilirliği artar; küçükse tesadüf payı yüksektir.",
+  "20 gün kazanma": "Sinyalden 20 işlem günü sonra hisseyi alıp tutmuş olsaydınız kazanç görme oranı. %50 yazı-tura demektir; piyasa yükselirken bu oran yapay olarak yüksek çıkabilir.",
+  "Toplam": "Akıştaki toplam haber/KAP kaydı sayısı.",
+  "Seçili": "Seçili etiket ve süzgece uyan haber sayısı.",
+  "Bugün": "Bugün düşen haber sayısı. Haberler hızla fiyatlanır; geçmiş testlerde haber sonrası getiri piyasayı yenmedi.",
+  "Kazanma oranı": "Kapattığınız işlemlerin kârla bitenlerin oranı. Tek başına anlamsızdır: ortalama kazanç ve kayıpla birlikte okunur.",
+  "Beklenti / işlem": "İşlem başına ortalama kazanç (kazanma oranı × ortalama kazanç − kayıp oranı × ortalama kayıp). Pozitifse yöntem uzun vadede para kazandırır; az işlemle güvenilmez.",
+  "Açık risk": "Açık pozisyonların stop'a gelirse toplam kaybı, sermayenin yüzdesi olarak. Limitin altında kalmalı.",
+  "Yatırım oranı": "Sermayenin ne kadarının hisseye yatırıldığı. Yüksekse piyasa düşüşüne daha açıksınız.",
+  "Aday": "Tarama eşiklerini geçen hisse sayısı. Az olması hatalı değil: ayı piyasasında eşikleri çok az hisse geçer.",
+  "Huni girişi": "Taramanın başladığı evren: sonraki her adımda hisseler elenir.",
+  "Yaklaşan": "Tek bir şartı eksik kalan hisseler; yarın ya da gelecek hafta listeye girebilirler.",
+  "Yeni halka arz": "Takipteki yeni halka arz sayısı. Yeni arzlar ilk günlerde oynak olur ve tavan serileri yapabilir.",
+  "Arz fiyatı medyanı": "Halka arz fiyatına göre güncel fiyatın medyan değişimi. Negatifse çoğu arz, arz fiyatının altında.",
+  "Arz altı": "Halka arz fiyatının altında işlem gören arz sayısı / toplam.",
+  "En yüksek kalite": "Listedeki en yüksek bilanço kalite skoru (0-100): kârlılık, borç ve nakit akışından hesaplanır.",
+  "Temiz bilanço": "Bilanço denetimi temiz çıkan hisse sayısı (uyarı bayrağı yok).",
+  "Hesaplanan model": "En az iki bağımsız yöntemle adil değeri hesaplanabilen hisse sayısı. Model değeri geçmişte doğrulanamadı; bağlam olarak okuyun.",
+  "En yüksek fark": "Model değerine göre en büyük iskonto. Büyük iskonto çoğu zaman ucuzluk değil, modelin hatasıdır (değer tuzağı).",
+  "Not": "Eklenen yorumcu notu sayısı.",
+  "Yorumcu": "Not eklenen farklı yorumcu sayısı.",
+  "Ölçülen": "Sonucu ölçülebilmiş not sayısı. Az sayıda not üzerinden yorumcu başarısı hakkında hüküm verilemez.",
+  "Ölçülen oy": "Ajanların sonucu ölçülen oy sayısı. Ağırlıklar yalnızca yeterli örnekte (en az 30) değişir.",
+  "En iyi ajan": "En az 30 ölçümü olan ajanlar içinde isabet oranı en yüksek olan. Küçük örnekte şansa bağlı olabilir.",
+  "Kayıt günü": "Ajan oylarının kaydedildiği gün sayısı.",
+  "Skor sağlığı": "Skorun canlı sonuçlarının beklentiye uyup uymadığı. DİKKAT ise skor gerçekte beklenenden daha az kazandırıyor.",
+  "Bu ay kapalı işlem": "Bu ay kapanan işlem sayısı.",
+  "Lider kurulum": "Bugün güçlü görünen kurulum (setup) sayısı.",
+  "Bilanço": "Yaklaşan bilanço açıklaması sayısı. Bilanço öncesi pozisyon açmak sürpriz riski taşır.",
+  "Temettü": "Yaklaşan temettü tarihi sayısı.",
+  "Önümüzdeki 7 gün": "Önümüzdeki 7 günde gerçekleşecek olay sayısı.",
+  "Karşılaştırılan": "Karşılaştırmaya eklediğiniz hisse sayısı (en fazla 3).",
+  "En yüksek komite": "Karşılaştırılan hisseler içinde en yüksek komite skoru. Komite oyları geçmişte piyasayı yenme kanıtı vermedi.",
+  "En iyi 1 ay": "Karşılaştırılan hisseler içinde son 1 ayda en iyi performans.",
+  "Sektör": "Ölçülen sektör sayısı.",
+  "İvme kazanan": "Göreli gücü son günlerde en çok artan sektör (rotasyon). Kısa vadeli sinyaldir, kalıcılığı kanıtlı değildir.",
+  "İvme kaybeden": "Göreli gücü son günlerde en çok azalan sektör.",
+  "Kanıtlı": "Gerçek veride, çoklu test düzeltmesinden sonra da geçerli çıkan sinyal sayısı.",
+  "Ters kanıt": "Beklenenin tersine çalıştığı kanıtlanan sinyal sayısı: bu sinyallere güvenmeyin.",
+  "Uyarı": "Araştırmada eskiyen ya da bozulan sinyal uyarısı sayısı."
+};
 function pgKpi(a) {
   try {
-    return `<div class="m-kp pgk">${(a || []).map(([c, l, v, ic, go]) => { const t = esc(v == null || v === "" ? "–" : v), k = String(c || "lime").replace(/^m-/, ""); return `<div class="m-k m-${esc(k)}${go ? " m-go" : ""}"${go ? ` data-go="${esc(go)}"` : ""}>${ic && typeof AN_ICO !== "undefined" && AN_ICO[ic] ? `<div class="ic">${anSvg(ic, 20)}</div>` : ""}<div class="l">${esc(l)}</div><div class="n"${t.length > 7 ? ` style="font-size:${t.length > 12 ? 16 : 20}px"` : ""}>${t}</div></div>`; }).join("")}</div>`;
+    return `<div class="m-kp pgk">${(a || []).map(([c, l, v, ic, go]) => { const t = esc(v == null || v === "" ? "–" : v), k = String(c || "lime").replace(/^m-/, ""), xp = PGK_XP[l]; return `<div class="m-k m-${esc(k)} m-go" data-xk="1">${ic && typeof AN_ICO !== "undefined" && AN_ICO[ic] ? `<div class="ic">${anSvg(ic, 20)}</div>` : ""}<div class="l">${esc(l)}</div><div class="n"${t.length > 7 ? ` style="font-size:${t.length > 12 ? 16 : 20}px"` : ""}>${t}</div>${xp ? `<div class="m-xp">${esc(xp)}</div>` : ""}</div>`; }).join("")}</div>`;
   } catch (e) { return ""; }
 }
+document.addEventListener("click", e => { const k = e.target.closest(".pgk [data-xk]"); if (k) k.classList.toggle("open"); });
 function renderBacktest() {
   if (!HIST) { $("backtest").innerHTML = "<h2>Geri test</h2><p class='mute'>Fiyat geçmişi henüz yüklenmedi.</p>"; return; }
   const P = HIST.pooled, row = o => ["h5", "h10", "h20"].map(h => o[h] ? `<td>%${fmt(o[h].win, 0)} / ${fmt(o[h].mean, 1)}%</td>` : "<td>–</td>").join("");
@@ -2286,14 +2337,16 @@ function anGateDate(start, n) { // başlangıçtan n işlem günü sonrası (haf
   if (!start) return ""; const d = new Date(start + "T12:00:00"); let k = 1; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k++; } return "~" + d.toLocaleDateString("tr-TR", {day: "numeric", month: "long"});
 }
 function anNextDay() { const d = new Date(); d.setDate(d.getDate() + 1); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1); return d.toLocaleDateString("tr-TR", {weekday: "long", day: "2-digit", month: "2-digit"}); }
+function planScen(s0, hz) { const r = FORECAST && FORECAST.s && FORECAST.s[s0.name], F = r && r.f && r.f[hz]; if (!F) return "<div><b>Senaryo:</b> bu hisse için olasılık konisi yok; yalnızca stop/hedef planı geçerli.</div>"; const P = i => ogPrice(ogP(r.p, F[i])), G = i => ogSg(F[i]) + "%";
+  return `<div><b>Beklenen (${OG_S[hz]}):</b> ortanca ${P(2)} (${G(2)}) · %80 aralık ${P(0)} – ${P(4)}</div><div><span class="up">▲ Yükseliş senaryosu</span> (%10 olasılık): ${P(4)} üstü · <span class="down">▼ Düşüş senaryosu</span> (%10): ${P(0)} altı</div><div class="m-sub">%10'dan çok kayıp olasılığı ${ogPct(F[5])}. Bu bir fiyat hedefi değil, geçmiş oynaklığa dayalı olasılık aralığıdır.</div>`;
+}
 let anPlan = "gunluk";
 const lblTav = r => ((r.why || []).map(k => (TAVM && TAVM.labels && TAVM.labels[k]) || k).join(", ")) || "birden çok işaretin birleşimi";
 const AN_PLAN_TABS = [["gunluk", "Günlük"], ["haftalik", "Haftalık"], ["tavan", "Tavan"], ["onset", "Tavan öncesi"], ["dusmez", "Düşmez"], ["deger", "Ucuz kalmış"]];
 const AN_PLAN_GO = {gunluk: ["plan", "gunluk"], haftalik: ["plan", "haftalik"], tavan: ["plan", "tavan"], onset: ["plan", "tavan"], dusmez: ["plan", "guvenli"], deger: ["plan", "yillik"]};
 function anPlanHtml() { // ana sayfada sekmeli plan kartları: her kart tıklanınca hisse ayrıntısı açılır
   const card = (n, sub, big, col, why, more) => `<details class="m-card m-pc" style="padding:14px"><summary style="list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:12px;background:${col};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#10170a">${esc(String(n).slice(0, 3))}</div><div style="flex:1;min-width:0"><div class="m-h">${esc(n)}</div><div class="m-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div></div><span style="font-size:19px;font-weight:800;color:${col}">${big}</span></div>${why ? `<div class="m-sub">${why}</div>` : ""}</summary><div class="m-xp2">${more || ""}<div style="margin-top:8px"><a data-x="${esc(n)}" style="cursor:pointer;color:#c6f432;font-weight:700">Hisse ayrıntısını aç →</a></div></div></details>`;
-  const scen = (s0, hz) => { const r = FORECAST && FORECAST.s && FORECAST.s[s0.name], F = r && r.f && r.f[hz]; if (!F) return "<div><b>Senaryo:</b> bu hisse için olasılık konisi yok; yalnızca stop/hedef planı geçerli.</div>"; const P = i => ogPrice(ogP(r.p, F[i])), G = i => ogSg(F[i]) + "%";
-    return `<div><b>Beklenen (${OG_S[hz]}):</b> ortanca ${P(2)} (${G(2)}) · %80 aralık ${P(0)} – ${P(4)}</div><div><span class="up">▲ Yükseliş senaryosu</span> (%10 olasılık): ${P(4)} üstü · <span class="down">▼ Düşüş senaryosu</span> (%10): ${P(0)} altı</div><div class="m-sub">%10'dan çok kayıp olasılığı ${ogPct(F[5])}. Bu bir fiyat hedefi değil, geçmiş oynaklığa dayalı olasılık aralığıdır.</div>`; };
+  const scen = planScen;
   const id = anPlan, N = 12; let items = [], note = "";
   try {
     if (id === "gunluk" || id === "haftalik") items = planScan(id).slice(0, N).map(s => { const pl = scanPlan(s), ch = s.change;
@@ -2322,7 +2375,7 @@ function renderAna() {
   const g = GKAR && GKAR.ozet ? GKAR : null, gd = g ? g.ozet.gun : 0, gt = g ? g.muhur.gun : 30;
   const reg = REGIME ? ({bull: "Boğa", bear: "Ayı"}[REGIME.trend] || REGIME.label) : "–", regCol = REGIME && REGIME.trend === "bull" ? "#c6f432" : REGIME && REGIME.trend === "bear" ? "#ff6b6d" : "#ff9f1c";
   const names = rs => rs.slice(0, 2).map(r => esc(r.n)).join(" · ") + (rs.length > 2 ? " +" + (rs.length - 2) : "") || "–", top = rs => rs.length ? tavPct(rs[0].p, 0) : "";
-  const lr = (r, p) => `<div class="m-lr" data-x="${esc(r.n)}"><div><span>${esc(r.n)}</span><span>${tavPct(p, 0)}</span></div><div class="m-pb"><i style="width:${Math.max(3, Math.min(100, p * 100))}%"></i></div></div>`;
+  const lr = (r, p) => `<div class="m-lr" data-xk="1" style="cursor:pointer"><div><span>${esc(r.n)}</span><span>${tavPct(p, 0)}</span></div><div class="m-pb"><i style="width:${Math.max(3, Math.min(100, p * 100))}%"></i></div><div class="m-xp"><b>Neden:</b> 5 günde %5'ten fazla düşmeme olasılığı %${Math.round(p * 100)}; hisse likit ve oynaklığı düşük, modelin risk özellikleri büyük kayıp ihtimalini düşük görüyor.${r.pF != null ? ` Senaryo: 5 gün sonunda ±%8 içinde kalma olasılığı ${tavPct(r.pF, 0)}.` : ""}<br>Bu "yükselir" demek değildir; yalnızca büyük düşüş ihtimalinin düşük olduğunu söyler. <a data-x="${esc(r.n)}" style="cursor:pointer;color:#c6f432;font-weight:700">Hisse ayrıntısını aç →</a></div></div>`;
   const o1 = buys[0];
   const lblT = r => ((r.why || []).map(k => (TAVM && TAVM.labels && TAVM.labels[k]) || k).slice(0, 3).join(", ")) || "–";
   const xpc = h => `<div class="m-xp">${h}</div>`, cc = (c, nm) => c ? `Canlı kayıtta (${nm}) iddia %${Math.round(c.pred * 100)}, gerçekleşen %${Math.round(c.real * 100)} (${c.n} gözlem).` : "Canlı kayıt toplanıyor.";
@@ -5186,7 +5239,8 @@ $("tbl").addEventListener("click", e => {
 $("candCards").addEventListener("click", e => {
   if (e.target.closest("[data-fav]")) return;
   const b = e.target.closest("[data-csort]"); if (b) { const k = b.dataset.csort; sortDir = k === sortKey ? -sortDir : +b.dataset.cdir; sortKey = k; render(); return; }
-  const c = e.target.closest("[data-cn]"); if (c) openDetail(c.dataset.cn);
+  const x = e.target.closest("[data-cx]"); if (x) { openDetail(x.dataset.cx); return; }
+  const c = e.target.closest("[data-cn]"); if (c) c.classList.toggle("open");
 });
 $("scrim").addEventListener("click", closeDetail);
 $("dClose").addEventListener("click", closeDetail);
