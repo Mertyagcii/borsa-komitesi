@@ -77,7 +77,7 @@ def welch_t(a, b):
     return (sum(a) / len(a) - sum(b) / len(b)) / se if se > 0 else None
 
 
-def checks(oh, long, fc, live, today=None, ports=None, macro=None):
+def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None):
     today = today or datetime.now(TR).date()
     out = []
 
@@ -145,6 +145,11 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None):
         else:
             nr = (ret or (0, 0))[1]; no = (onay or (0, 0))[1]
             add("supheci_karne", "Şüpheci Denetçi isabeti", "tamam", f"henüz ölçülmedi: ileri 5 günü dolan karar günü ret {nr}, onay {no} (her biri için en az 8 gerekir)")
+    for a in (kapi or {}).get("alarm", []):
+        add(a["id"], "Canlı bozulma: " + ("tavan modeli" if a["id"].startswith("tavan") else "tavan öncesi modeli"), "uyarı" if a["durum"] == "alarm" else "tamam", a["ayr"])
+    held = [k for k in (kapi or {}).get("kapi", []) if k["karar"] == "korundu"]
+    if kapi:
+        add("model_kapisi", "Yeni model kapısı", "uyarı" if held else "tamam", ("YENİ MODEL REDDEDİLDİ, önceki korundu: " + "; ".join(f"{k['model']} ({k['neden']})" for k in held)) if held else "bu çalışmada anlamlı kötüleşen model yok")
     rk = (macro or {}).get("risk")
     if rk:
         sup = rk.get("vol_t") is not None and rk["vol_t"] >= 1.64 and rk.get("vol_fark", 0) > 0
@@ -159,7 +164,7 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None):
 
 def main():
     oh, long, fc, live = rd("ohlcv.json"), rd("ohlcv_long.json"), rd("forecast.json"), rd("forecast_live.json")
-    cs = checks(oh, long, fc, live, ports=rd("portfolios.json"), macro=rd("macro_research.json"))
+    cs = checks(oh, long, fc, live, ports=rd("portfolios.json"), macro=rd("macro_research.json"), kapi=rd("model_kapisi.json"))
     warn = [c for c in cs if c["durum"] == "uyarı"]
     res = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "durum": "uyarı" if warn else "tamam", "uyari": len(warn), "checks": cs}
     (HERE / "veri_polisi.json").write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
