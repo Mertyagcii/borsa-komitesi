@@ -476,6 +476,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .mp2 .tw td .pill{white-space:nowrap}
 .mp2 .tw th{position:sticky;top:0;z-index:1}
 [data-theme=light] .mp2 input:not([type=checkbox]):not([type=radio]):not([type=range]),[data-theme=light] .mp2 select,[data-theme=light] .mp2 textarea{background:#fff;border-color:rgba(0,0,0,.15)}
+.pgk{margin:6px 0 16px;color:#f2f4f6}.pgk .m-k .n{font-size:26px}[data-theme=light] .pgk{color:#14181d}[data-theme=light] .pgk .m-k{color:#14181d;background:#fff;border-color:rgba(0,0,0,.1)}[data-theme=light] .pgk .m-k .l{color:#5b6573}
 </style>
 </head>
 <body>
@@ -1071,10 +1072,18 @@ function render() {
   try { renderCrit(); } catch (e) {}
   refreshView();
 }
+/* Sayfa üstü 3'lü KPI kartları (taslak dili): pgKpi([[renk, etiket, değer, ikon?, goKey?], ...]) */
+const pgN = (v, d = 0) => v == null || typeof v !== "number" || !Number.isFinite(v) ? "–" : fmt(v, d);
+const pgS = (v, d = 1) => v == null || typeof v !== "number" || !Number.isFinite(v) ? "–" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
+function pgKpi(a) {
+  try {
+    return `<div class="m-kp pgk">${(a || []).map(([c, l, v, ic, go]) => { const t = esc(v == null || v === "" ? "–" : v), k = String(c || "lime").replace(/^m-/, ""); return `<div class="m-k m-${esc(k)}${go ? " m-go" : ""}"${go ? ` data-go="${esc(go)}"` : ""}>${ic && typeof AN_ICO !== "undefined" && AN_ICO[ic] ? `<div class="ic">${anSvg(ic, 20)}</div>` : ""}<div class="l">${esc(l)}</div><div class="n"${t.length > 7 ? ` style="font-size:${t.length > 12 ? 16 : 20}px"` : ""}>${t}</div></div>`; }).join("")}</div>`;
+  } catch (e) { return ""; }
+}
 function renderBacktest() {
   if (!HIST) { $("backtest").innerHTML = "<h2>Geri test</h2><p class='mute'>Fiyat geçmişi henüz yüklenmedi.</p>"; return; }
   const P = HIST.pooled, row = o => ["h5", "h10", "h20"].map(h => o[h] ? `<td>%${fmt(o[h].win, 0)} / ${fmt(o[h].mean, 1)}%</td>` : "<td>–</td>").join("");
-  $("backtest").innerHTML = `<h2>📊 Gerçek geri test özeti <span class="sub">(${Object.keys(HIST.stocks).length} likit hisse, ~${fmt(HIST.bars / 250, 1)} yıl günlük veri)</span></h2>
+  $("backtest").innerHTML = `<h2>📊 Gerçek geri test özeti <span class="sub">(${Object.keys(HIST.stocks).length} likit hisse, ~${fmt(HIST.bars / 250, 1)} yıl günlük veri)</span></h2>${pgKpi([["lime", "Hisse", Object.keys(HIST.stocks).length, "bars"], ["org", "Alt banda değen sinyal", P.A ? P.A.n : "–", "bolt"], ["vio", "20 gün kazanma", P.A && P.A.h20 ? "%" + pgN(P.A.h20.win, 0) : "–", "ok"]])}
     <table class="bt" style="margin-top:8px"><thead><tr><th>Sinyal</th><th>Adet</th><th>5 gün</th><th>10 gün</th><th>20 gün</th></tr></thead><tbody>
     <tr><td>A: Alt banda değdi</td><td>${P.A.n}</td>${row(P.A)}</tr>
     <tr><td>B: A + SMA50 altı (düşen bıçak)</td><td>${P.B.n}</td>${row(P.B)}</tr>
@@ -1093,8 +1102,8 @@ function renderNews() {
   const items = [];
   Object.entries(NEWS).forEach(([tk, n]) => (n.items || []).forEach(i => items.push({...i, tk})));
   const seen = new Set(), all = items.sort((a, b) => b.ts - a.ts).filter(i => !seen.has(i.t) && seen.add(i.t));
-  const list = all.filter(i => !newsTag || tagsOf(i.t).some(([n]) => n === newsTag)).slice(0, 80);
-  $("newsView").innerHTML = `<h2>Son haberler <span class="sub">(likit hisseler, TradingView/KAP akışı)</span></h2>
+  const selAll = all.filter(i => !newsTag || tagsOf(i.t).some(([n]) => n === newsTag)), list = selAll.slice(0, 80), td0 = new Date().toDateString();
+  $("newsView").innerHTML = `<h2>Son haberler <span class="sub">(likit hisseler, TradingView/KAP akışı)</span></h2>${pgKpi([["lime", "Toplam", all.length, "doc"], ["org", "Seçili", selAll.length, "srch"], ["vio", "Bugün", all.filter(i => new Date(i.ts * 1000).toDateString() === td0).length, "clk"]])}
     <div class="tabs">${[["", "Hepsi"], ...NEWS_TAGS.map(([n]) => [n, n])].map(([k, n]) => `<button class="tab ${newsTag === k ? "on" : ""}" data-ntag="${k}">${n}</button>`).join("")}</div>` + (list.length ?
     `<div class="nlist">${list.map(i => `<div class="nitem"><span class="pill tk" data-x="${esc(i.tk)}">${esc(i.tk)}</span>
       <span>${tagHtml(i.t)}<span class="${i.s > 0 ? "up" : i.s < 0 ? "down" : ""}">${esc(i.t)}</span></span><span class="mute" style="margin-left:auto;white-space:nowrap">${esc(i.src)} · ${new Date(i.ts * 1000).toLocaleDateString("tr-TR")}</span></div>`).join("")}</div>`
@@ -1368,7 +1377,7 @@ function renderJournal() {
   const live = n => UNIVERSE.find(s => s.name === n), tags = ["Zaman Modeli", "Haftalık lider", "Kendi analizim", "Haber / olay", "Diğer"];
   const byTag = Object.entries(closed.reduce((m, x) => { (m[x.tag || "Diğer"] = m[x.tag || "Diğer"] || []).push(x); return m; }, {})).map(([k, a]) => [k, jStats(a)]);
   const today = new Date().toISOString().slice(0, 10);
-  el.innerHTML = `<h2>İşlem Günlüğüm <span class="sub">kendi işlemlerinin karnesi · bu tarayıcıda saklanır</span></h2>
+  el.innerHTML = `<h2>İşlem Günlüğüm <span class="sub">kendi işlemlerinin karnesi · bu tarayıcıda saklanır</span></h2>${pgKpi([["lime", "Kazanma oranı", S.n ? "%" + pgN(S.win, 0) : "–", "ok"], ["org", "Beklenti / işlem", S.n ? pgS(S.exp, 2) : "–", "bars"], [S.n && S.tot < 0 ? "red" : "vio", "Toplam K/Z", S.n ? pgN(S.tot, 0) + " TL" : "–", "wal"]])}
     <p class="note">Kendi alım-satımlarını kaydet; sistem kazanma oranını, beklentini, risk/getiri oranını (R) ve tutma süreni çıkarsın. En hızlı öğrenme yolu kendi sonuçlarına bakmaktır. Maliyet (gidiş-dönüş) <input id="jCost" type="number" step="0.05" value="${jCostPct()}" style="width:70px"> % varsayılır. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</p>
     <div class="card" style="background:var(--panel2);margin:8px 0"><b>Yeni işlem</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">
       <label>Hisse<input id="jN" list="tickers" style="width:100px" placeholder="THYAO"></label><label>Adet<input id="jQ" type="number" min="1" style="width:90px"></label><label>Giriş fiyatı<input id="jP" type="number" step="any" style="width:100px"></label>
@@ -1427,7 +1436,7 @@ function renderRisk() {
   const el = $("rkView"), K = riskCalc(), {cap, dayLim, perRisk, totLim, inclMy, P, val, risk, noStop, dayPnl, sec, big, co, beta, earn, bear, invPct, riskPct, dayPct} = K;
   const L = (ok, name, val, hint) => `<tr><td style="text-align:left">${ok === 1 ? "🟢" : ok === 0 ? "🟡" : "🔴"} <b>${name}</b></td><td>${val}</td><td class="mute" style="text-align:left;white-space:normal">${hint}</td></tr>`;
   const maxPct = big ? big.val / cap * 100 : 0, top = Object.entries(sec).sort((a, b) => b[1] - a[1]);
-  el.innerHTML = `<h2>Risk Paneli <span class="sub">toplam risk, yoğunlaşma, korelasyon, günlük kayıp bütçesi</span></h2>
+  el.innerHTML = `<h2>Risk Paneli <span class="sub">toplam risk, yoğunlaşma, korelasyon, günlük kayıp bütçesi</span></h2>${pgKpi([["org", "Açık risk", P.length ? "%" + pgN(riskPct, 2) : "–", "warn"], ["lime", "Yatırım oranı", P.length ? "%" + pgN(invPct, 0) : "–", "wal"], [P.length && dayPct < 0 ? "red" : "vio", "Bugünkü K/Z", P.length ? pgS(dayPct, 2) : "–", "clk"]])}
     <p class="note">Açık pozisyonların (İşlem Günlüğüm${inclMy ? " + Portföyüm" : ""}) portföy düzeyi riskini ölçer. Pozisyon boyutu tek hisse için Karar Kartı'nda hesaplanır; burada hepsi birlikte değerlendirilir. Ayarlar bu tarayıcıda saklanır.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0"><label>Sermaye (TL)<input id="rkCap" type="number" value="${cap}" style="width:120px"></label><label>Günlük azami kayıp %<input id="rkDay" type="number" step="0.25" value="${dayLim}" style="width:90px"></label><label>İşlem başı risk %<input id="rkPer" type="number" step="0.25" value="${perRisk}" style="width:90px"></label><label>Toplam açık risk limiti %<input id="rkTot" type="number" step="0.5" value="${totLim}" style="width:90px"></label><label style="display:flex;gap:6px;align-items:center"><input id="rkMy" type="checkbox" ${inclMy ? "checked" : ""}> Portföyüm'ü de say</label></div>
     ${P.length ? `<div class="tw"><table><thead><tr><th style="text-align:left">Kontrol</th><th>Değer</th><th style="text-align:left">Yorum</th></tr></thead><tbody>
@@ -1480,7 +1489,7 @@ function renderScan() {
   if (scanTab === "nasil") { el.innerHTML = `<h2>Tarama Senaryoları</h2>${tabs}${scanHowHtml()}`; return; }
   const id = scanTab, M = SCAN_META[id], P = scanP(id), R_ = runScan(id, P, {trace: false}), list = R_.list, near = scanNearMiss(id, P, 20), n0 = R_.steps[0].n_out;
   const head = `<th>#</th><th style="text-align:left">Hisse</th><th>Fiyat</th><th>Gün %</th><th title="Günlük · Haftalık · Aylık skor">G·H·A</th><th>Değer</th>${id === "bebek" ? '<th title="Borç/özsermaye">B/Ö</th><th title="Özsermaye yıl sonuna göre">Özsermaye</th><th title="Son 8 çeyrekte kârlı çeyrek">Kârlı Ç.</th><th>Satış büyüme</th><th>6 ay</th><th>Zirveden</th>' : id === "halkaarz" ? '<th>Yaş (gün)</th><th>Arz fiyatı</th><th>Zirveden</th><th>1 ay</th><th>Float</th>' : ""}<th title="Giriş / stop (2,5×ATR) / hedef (2R)">Plan</th><th>Komite</th><th title="Olası fiyat aralığı (%80), fiyat hedefi değil">Olası %80 aralık (${OG_S[SCAN_HZ[id] || 21]})</th><th title="Tüm hisseler için aynı ortak oran; hisseye özel yön iddiası değil">Yukarı olasılığı (ortak)</th><th title="Bu hissenin geçmiş pencerelerinde gerçekleşen getiri %80 aralığın içinde kaldı mı? Hedef %80">Bu hissede geçmişte tuttu</th>`;
-  el.innerHTML = `<h2>Tarama Senaryoları <span class="sub">potansiyelli hisseleri adım adım eleyerek bulma</span></h2>${tabs}
+  el.innerHTML = `<h2>Tarama Senaryoları <span class="sub">potansiyelli hisseleri adım adım eleyerek bulma</span></h2>${pgKpi([["lime", "Aday", list.length, "ok"], ["org", "Huni girişi", n0, "bars"], ["vio", "Yaklaşan", near.length, "clk"]])}${tabs}
     <div class="card" style="background:var(--panel2);margin:8px 0"><b>${M.name}</b> <span class="mute">· ufuk: ${M.ufuk}</span><p class="note" style="margin:6px 0 0">${esc(M.amac)}</p></div>
     ${id === "halkaarz" ? `<p class="note">Halka arz taraması hisseleri ve geçmiş davranışı <a href="#halkaarz" data-go="halkaarz" style="color:var(--accent2)">Halka Arz</a> sayfasında da görebilirsiniz.</p>` : ""}
     <details ${store.get("scanParOpen", false) ? "open" : ""} id="scanParams"><summary><b>Eşikler</b> (kendinize göre ayarlayın; değişiklikler kaydedilir)</summary>${scanParamsHtml(id, P)}</details>
@@ -1655,7 +1664,7 @@ function renderIpo() {
   const sc = runScan("halkaarz", scanP("halkaarz"), {skipLazy: true}).list;
   const pr = IPOR && IPOR.profile, ts = IPOR && IPOR.tavan_serisi, IS = (IPOR && IPOR.stocks) || {};
   const sectors = [...new Set(UNIVERSE.map(s => trSector(s.sector)))].sort((a, b) => a.localeCompare(b, "tr"));
-  el.innerHTML = `<h2>Halka Arz <span class="sub">yeni halka arzlar · yaklaşan halka arzlar · geçmiş davranış</span></h2>
+  el.innerHTML = `<h2>Halka Arz <span class="sub">yeni halka arzlar · yaklaşan halka arzlar · geçmiş davranış</span></h2>${pgKpi([["lime", "Yeni halka arz", listed.length, "star"], ["org", "Arz fiyatı medyanı", pgS(med, 1), "bars"], ["red", "Arz altı", perfs.length ? below + " / " + perfs.length : "–", "warn"]])}
     <p class="note">Bu sayfadaki <b>yeni halka arzlar</b> TradingView verisinden otomatik gelir. <b>Yaklaşan halka arzlar</b> için resmi bir veri akışı olmadığından takvimi siz ekleyin (aşağıdaki kaynaklardan doğrulayın); uygulama geri sayım, durum ve değerlendirme hesabını yapar. Eğitim amaçlıdır, yatırım tavsiyesi değildir; halka arzlarda lot dağıtımı, tavan serisi ve çözülme riskleri vardır.</p>
     <h3 style="margin:12px 0 4px">1) Yaklaşan halka arzlar <span class="mute" style="font-weight:400">(sizin takvim listeniz)</span></h3>
     <div style="margin:4px 0">Kaynaklar: ${IPO_LINKS.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" style="color:var(--accent2)">${n} ↗</a>`).join(" · ")}</div>
@@ -1762,7 +1771,7 @@ document.addEventListener("click", e => {
 let qdP = store.get("qdP", {minQual: 55, p1m: -8, dd52: -25});
 function renderQualityDip() {
   const el = $("qdView"), L = qualityDipList(UNIVERSE, qdP);
-  el.innerHTML = `<h2>Kaliteli ama Düşüşte <span class="sub">${L.length} hisse · izleme listesi, alım sinyali değil</span></h2>
+  el.innerHTML = `<h2>Kaliteli ama Düşüşte <span class="sub">${L.length} hisse · izleme listesi, alım sinyali değil</span></h2>${pgKpi([["lime", "Aday", L.length, "bars"], ["org", "En yüksek kalite", L.length ? pgN(L[0].qual, 0) : "–", "star"], ["vio", "Temiz bilanço", L.filter(x => x.audit === "TEMİZ").length, "ok"]])}
     <p class="note"><b>Ne arıyor?</b> Buffett kalite ölçütlerini (büyüklük, kârlılık, reel ROE, marj, borç, nakit akışı, büyüme) geçen, bilanço denetimi "zayıf" olmayan, ama fiyatı SMA50'nin altında ve ya son 1 ayda belirgin düşmüş ya da 52 hafta zirvesinden uzaklaşmış hisseler. <b>Uyarı:</b> araştırmamız düşen bıçağın (aşırı düşüş, panik satışı) geçmişte çoğu zaman devam ettiğini gösterdi; bu liste "ucuzladı, al" demez. Toparlanma işaretleri ve uyarılar yanında gösterilir, karar için trendin dönmesi (Livermore pivot/haftalık trend) ve para girişi beklenir. Bedelsiz/bölünme kaynaklı sahte düşüşler (1 ay &lt; −%60 ya da zirveden &lt; −%70) elenir. Likidite ortalama 30 günlük hacimle ölçülür (gün içi saatten bağımsız).</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0">
       <label>Min. kalite (0-100)<input id="qdQ" type="number" min="0" max="100" step="5" value="${qdP.minQual}" style="width:80px"></label>
@@ -2000,7 +2009,7 @@ function dtRows() {
 function renderDegerleme() {
   const el = $("dtView"), all = dtRows(), L = all.slice(0, dtP.lim);
   const th = (k, n, tip) => `<th data-dts="${k}" title="${esc(tip || "")}" style="cursor:pointer;${k === "name" ? "text-align:left" : ""}">${n}${dtP.sort === k ? (dtP.dir > 0 ? " ▲" : " ▼") : ""}</th>`;
-  el.innerHTML = `<h2>Değerleme Tablosu <span class="sub">${all.length} hisse · model değeri + 4 derece</span></h2>
+  el.innerHTML = `<h2>Değerleme Tablosu <span class="sub">${all.length} hisse · model değeri + 4 derece</span></h2>${pgKpi([["lime", "Hisse", all.length, "bars"], ["org", "Hesaplanan model", all.filter(x => x.v && x.v.fair != null).length, "ok"], ["vio", "En yüksek fark", pgS(Math.max(...all.map(x => x.v && x.v.upside).filter(u => u != null && Number.isFinite(u) && Math.abs(u) <= DT_MAXUP), -Infinity) === -Infinity ? null : Math.max(...all.map(x => x.v && x.v.upside).filter(u => u != null && Number.isFinite(u) && Math.abs(u) <= DT_MAXUP)), 0), "star"]])}
     <p class="note"><b>Fark</b> = modelin hesapladığı değere göre fiyatın uzaklığı (+ = fiyat model değerinin altında). <b>Model değeri</b> en az 2 bağımsız yöntemin (kazanç, nakit akışı, ROE'li PD/DD) ortancasıdır; 2 yöntem yoksa "–" yazılır. <b>Dereceler</b> şirketin kendi rakamlarından açık eşiklerle hesaplanır (Zayıf → Adil → İyi → Çok iyi → Mükemmel): <b>Mali durum</b> (cari oran, borç/özsermaye, net borç/FAVÖK), <b>Nakit akışı</b> (serbest nakit akışı verimi, son 4 çeyrekte pozitif sayısı), <b>Büyüme</b> (reel satış ve kazanç büyümesi), <b>Kârlılık</b> (reel ROE, net marj, son 8 çeyrekte kârlı sayısı). Hücrenin üstüne gelince puan görünür. <b>Uyarı:</b> hem model değeri hem dereceler geçmiş getiriyle henüz doğrulanmadı; "ucuz" görünen çoğu zaman düşük kaliteli ya da veri hatasıdır, bu liste karar değil ilk süzgeçtir. Finans şirketlerinde mali durum ve nakit akışı hesaplanmaz. Analist hedef fiyatı verimiz yok, bu yüzden o sütun yok.</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0">
       <label>Ara<input id="dtQ" type="search" placeholder="hisse kodu / ad" value="${esc(dtP.q || "")}" style="width:150px"></label>
@@ -2045,7 +2054,7 @@ async function renderCommentators() {
   el.innerHTML = `<h2>Yorumcu Notları <span class="sub">kendi girdiğiniz yorumlar · isabetleri ölçülür</span></h2><p class="mute">Yükleniyor…</p>`;
   await loadOhlc(); if (view !== "yorumcu") return;
   const S = OHLC ? commentStats(list, OHLC, cmH) : {rows: []}, pct = v => v == null ? "–" : "%" + fmt(v * 100, 0);
-  el.innerHTML = `<h2>Yorumcu Notları <span class="sub">kendi girdiğiniz yorumlar · isabetleri ölçülür</span></h2>
+  el.innerHTML = `<h2>Yorumcu Notları <span class="sub">kendi girdiğiniz yorumlar · isabetleri ölçülür</span></h2>${pgKpi([["lime", "Not", list.length, "doc"], ["org", "Yorumcu", who.length, "srch"], ["vio", "Ölçülen", (S.rows || []).reduce((a, r) => a + (r.n || 0), 0), "ok"]])}
     <div class="note" style="border-left:3px solid var(--warn);padding-left:10px;margin:8px 0"><b>Neden otomatik çekmiyoruz?</b> X'in (Twitter) ücretsiz bir API'si yok ve hesapların taranması hizmet koşullarına aykırı; ayrıca bir kişiyi "tahtacı" gibi nitelemek doğrulanamayan, hukuken riskli bir iddiadır. Bunun yerine takip ettiğiniz kişi, hesap, kurum ya da birimin yorumunu <b>siz girersiniz</b> (veriler yalnızca bu tarayıcıda saklanır). Sistem yorumun yönünü (al/sat) kaydeder ve sonradan BIST 100'e göre fazla getiriyle ölçer: yorumcu ünlü olduğu için değil, <b>isabetli olduğu ölçüde</b> ağırlık kazanır. TradingView'deki kurum yazıları ve KAP bildirimleri ise otomatik çekilir (hisse detayında).</div>
     <div class="card" style="background:var(--panel2);margin:8px 0"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
       <label>Yorumcu<input id="cmWho" list="cmWhoList" placeholder="@hesap / kişi / kurum" style="width:170px"></label><datalist id="cmWhoList">${who.map(w => `<option value="${esc(w)}">`).join("")}</datalist>
@@ -2757,6 +2766,7 @@ function polishPage(sec) {
   if (sub) { sub.classList.add("m-pill"); sub.classList.remove("sub"); hd.appendChild(sub); } /* öğe yerinde taşınır: içindeki kimlikler (ör. #count) korunur */
   sec.classList.add("mp2"); h.replaceWith(hd);
   let nx = hd.nextElementSibling, k = 0;
+  if (nx && nx.classList.contains("pgk")) nx = nx.nextElementSibling;
   while (nx && k < 2 && nx.matches("p.note, div.note") && nx.textContent.length > 170) {
     const nn = nx.nextElementSibling, d = document.createElement("details"); d.className = "mp-more"; const sm = document.createElement("summary"); sm.textContent = "Açıklama"; d.appendChild(sm);
     nx.replaceWith(d); d.appendChild(nx); nx = nn; k++;
@@ -2953,7 +2963,7 @@ async function renderArena() {
   const W = memWeights(), BR = arenaByRegime(all, arenaH, RM), cur = REGIME ? REGIME.trend : null;
   let rank = 0;
   const wRows = Object.entries(W).map(([k, o]) => `<tr><td style="text-align:left"><b>${esc(ARENA_NAMES[k])}</b></td><td class="${o.w > 1 ? "up" : o.w < 1 ? "down" : ""}"><b>×${fmt(o.w, 2)}</b></td><td>${o.src === "rejim" ? "bu rejimin isabeti" : o.src === "genel" ? "genel isabet" : "eşit (yetersiz örnek)"}</td><td>${o.n}</td><td>${o.rate == null ? "–" : pct(o.rate)}</td><td>${o.paper ? `×${fmt(o.paper.w, 2)} <span class="mute">(${esc(o.paper.status)})</span>` : "–"}</td></tr>`).join("");
-  el.innerHTML = head + `<p class="note">Her ajanın <b>olumlu</b> oyu hisse piyasa ortalamasını yenerse, <b>olumsuz</b> oyu piyasanın gerisinde kalırsa isabet sayılır; ölçüm ${arenaH} iş günü sonra yapılır. Sıralama, şansa karşı dayanıklı <b>%95 güven aralığının alt sınırına</b> göredir. <b>Gerçekçi beklenti:</b> BIST'te tek tahminin tutma olasılığı %50-55 civarıdır; %80 gibi bir oran beklenmemeli (araştırmamızda en iyi grup bile ≈%53). Kayıtlar ${A.days} günlük; ardışık günler örtüştüğü için gerçek bağımsız örnek, n'den azdır.</p>
+  el.innerHTML = head + pgKpi([["lime", "Ölçülen oy", A.measured, "ok"], ["org", "En iyi ajan", (A.rows.find(r => r.n >= 30) || {}).name || "–", "star"], ["vio", "Kayıt günü", A.days, "cal"]]) + `<p class="note">Her ajanın <b>olumlu</b> oyu hisse piyasa ortalamasını yenerse, <b>olumsuz</b> oyu piyasanın gerisinde kalırsa isabet sayılır; ölçüm ${arenaH} iş günü sonra yapılır. Sıralama, şansa karşı dayanıklı <b>%95 güven aralığının alt sınırına</b> göredir. <b>Gerçekçi beklenti:</b> BIST'te tek tahminin tutma olasılığı %50-55 civarıdır; %80 gibi bir oran beklenmemeli (araştırmamızda en iyi grup bile ≈%53). Kayıtlar ${A.days} günlük; ardışık günler örtüştüğü için gerçek bağımsız örnek, n'den azdır.</p>
     <h3 style="margin:10px 0 4px">Dinamik denetçi: oy ağırlıkları <span class="sub">şu anki rejim: <b>${cur ? REG_LABEL[cur] : "–"}</b></span></h3>
     <div class="tw"><table class="arena"><thead><tr><th style="text-align:left">Ajan</th><th>Ağırlık</th><th>Kaynak</th><th>Ölçülen oy</th><th>İsabet</th><th>Sanal işlem çarpanı</th></tr></thead><tbody>${wRows}</tbody></table></div>
     <p class="note">Mekanizma: bir ajanın isabeti piyasa rejimine (boğa / yatay-geçiş / ayı) göre ayrı izlenir. O rejimde en az 30 ölçülmüş oyu varsa ağırlığı o isabete göre (×0,6 – ×1,4) otomatik ayarlanır; yoksa genel isabete, o da yetersizse eşit ağırlığa (×1,00) düşer. Az örnekten ders çıkarılmaz: şu an ${Object.values(W).every(o => o.src === "eşit") ? "<b>hiçbir ajanda yeterli ölçülmüş oy yok, hepsi eşit ağırlıkta</b>" : "bazı ajanlar yeterli örneğe ulaştı"}. Ağırlıklar yalnızca Boğa vs Ayı "ağırlıklı karar skorunu" etkiler; komite skoru ve sanal portföyler değişmez.</p>
@@ -3086,6 +3096,7 @@ function renderMonthly() {
   const ports = PORT && PORT.p ? Object.keys(PORT.p).map(k => { const v = PORT.p[k].nav.map(x => x.v); return [LNAMES[k] || k, retOf(v, 21), retOf(v, 9999), PORT.p[k].pos.length]; }) : [];
   const pill = n => `<span class="pill" data-x="${esc(n)}">${esc(n)}</span>`;
   el.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2>Aylık Rapor <span class="sub">${now.toLocaleDateString("tr-TR", {month: "long", year: "numeric"})}</span></h2><button data-print="1">🖨 Yazdır / PDF</button></div>
+    ${pgKpi([["lime", "Skor sağlığı", H && H.label, "ok"], ["org", "Bu ay kapalı işlem", closed.length, "doc"], ["vio", "Lider kurulum", lead.length, "star"]])}
     <h3 style="margin:10px 0 4px">1) Piyasa</h3><p class="note">${briefSentences().map(esc).join(" ")}</p>
     <h3 style="margin:10px 0 4px">2) Sistem karnesi</h3><p class="note">Skor sağlığı: <b>${esc(H.label)}</b>. ${esc(H.detail)} Canlı kayıt: ${L.days} işlem günü. Veri sağlığı: <b>${DH ? DH.label : "–"}</b>.</p>
     ${ports.length ? `<div class="tw"><table><thead><tr><th style="text-align:left">Sanal portföy</th><th>Son ay (30 takvim günü)</th><th>Başlangıçtan</th><th>Pozisyon</th></tr></thead><tbody>${ports.map(([n, m, a, p]) => `<tr><td style="text-align:left">${esc(n)}</td><td>${m == null ? "–" : sgn(m)}</td><td>${a == null ? "–" : sgn(a)}</td><td>${p}</td></tr>`).join("")}</tbody></table></div>` : ""}
@@ -3115,7 +3126,7 @@ function renderCalendarPage() {
   ev.sort((a, b) => a.t - b.t);
   const byDay = {}; ev.forEach(e => { const k = new Date(e.t).toISOString().slice(0, 10); (byDay[k] = byDay[k] || []).push(e); });
   const KC = {bilanço: "down", temettü: "up", makro: "mute", kendi: ""}, KI = {bilanço: "📊", temettü: "💰", makro: "🏛", kendi: "📌"};
-  el.innerHTML = `<h2>Takvim <span class="sub">önümüzdeki 5 hafta</span></h2>
+  el.innerHTML = `<h2>Takvim <span class="sub">önümüzdeki 5 hafta</span></h2>${pgKpi([["red", "Bilanço", ev.filter(e => e.k === "bilanço").length, "doc"], ["lime", "Temettü", ev.filter(e => e.k === "temettü").length, "wal"], ["vio", "Önümüzdeki 7 gün", ev.filter(e => e.t <= now + 7 * 864e5).length, "cal"]])}
     <p class="note">Bilanço ve temettü tarihleri TradingView'dendir ve <b>tahminidir</b>; şirket açıklamasıyla doğrulayın. Merkez bankası toplantısı gibi tarihleri aşağıdan kendiniz ekleyin (sabit tarih bilgisi taşımıyoruz).</p>
     <div class="tabs">${[["likit", "Likit hisseler"], ["hepsi", "Tüm hisseler"], ["fav", "Favorilerim"], ["mine", "Pozisyonlarım"]].map(([k, n]) => `<button class="tab ${flt === k ? "on" : ""}" data-calf="${k}">${n}</button>`).join("")}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0"><label>Olay ekle<input id="calT" placeholder="Örn. TCMB faiz kararı" style="width:220px"></label><label>Tarih<input id="calD" type="date"></label><button data-caladd="1">＋ Ekle</button><button data-calics="1">📅 Takvime aktar (.ics)</button></div>
@@ -3470,7 +3481,8 @@ function renderCompare() {
     `<tr><th>Stop olasılığı (sim.)</th>${mcs.map(m => `<td>${m ? "%" + fmt(m.probStop, 0) : "–"}</td>`).join("")}</tr>`,
     `<tr><th>Graham güvenlik marjı</th>${stocks.map(s => { const g = graham(s); return `<td>${g ? "%" + fmt((g - s.close) / g * 100, 0) : "–"}</td>`; }).join("")}</tr>`,
   ];
-  $("cmpView").innerHTML = head + `<div class="note">Yeşil: ölçütte en iyi değer. <span class="mute">Kaldırmak için hisse adına tıklayın.</span></div><canvas id="cmpCv" style="height:200px;margin:8px 0"></canvas>
+  const bestC = cm.slice().sort((a, b) => (b[1].score || 0) - (a[1].score || 0))[0];
+  $("cmpView").innerHTML = head + pgKpi([["lime", "Karşılaştırılan", stocks.length, "bars"], ["org", "En yüksek komite", bestC ? bestC[0].name + " " + pgN(bestC[1].score, 0) : "–", "star"], ["vio", "En iyi 1 ay", (() => { const b = stocks.filter(x => x.p1m != null).sort((x, y) => y.p1m - x.p1m)[0]; return b ? b.name + " " + pgS(b.p1m, 1) : "–"; })(), "clk"]]) + `<div class="note">Yeşil: ölçütte en iyi değer. <span class="mute">Kaldırmak için hisse adına tıklayın.</span></div><canvas id="cmpCv" style="height:200px;margin:8px 0"></canvas>
     <div class="tw"><table class="cmp"><thead><tr><th></th>${stocks.map(s => `<th data-cmprem="${esc(s.name)}" style="cursor:pointer;color:var(--accent2)" title="Karşılaştırmadan çıkar">${esc(s.name)} ✕</th>`).join("")}</tr></thead>
     <tbody>${extra.slice(0, 2).join("")}${ROWS.map(rowHtml).join("")}${extra.slice(2).join("")}</tbody></table></div>${compareReport(stocks, cm)}`;
   drawCompare(stocks);
@@ -4155,7 +4167,7 @@ async function renderSectors() {
   const rows = computeSectorStats(UNIVERSE), nsn = SNAPS ? Object.keys(SNAPS).length : 0, r5 = sectorRel(5), r20 = sectorRel(20);
   const lab = r => { const n = trSector(r.name), a = r5[n], b = r20[n]; if (nsn < 6 || a == null) return ["", ""]; const acc = a - b / 4; return acc > 0.3 ? ["ivme kazanıyor", "up"] : acc < -0.3 ? ["ivme kaybediyor", "down"] : ["yatay", "mute"]; };
   const ranked = rows.map(r => ({r, l: lab(r)})), up3 = ranked.filter(x => x.l[1] === "up").slice(0, 3), dn3 = ranked.filter(x => x.l[1] === "down").slice(-3);
-  el.innerHTML = `<h2>🧭 Sektör gücü ve rotasyon <span class="sub">(likit hisselerin göreceli gücüne göre; ${rows.length} sektör)</span></h2>
+  el.innerHTML = `<h2>🧭 Sektör gücü ve rotasyon <span class="sub">(likit hisselerin göreceli gücüne göre; ${rows.length} sektör)</span></h2>${pgKpi([["vio", "Sektör", rows.length, "bars"], ["lime", "İvme kazanan", up3.length ? trSector(up3[0].r.name) : "–", "ok"], ["red", "İvme kaybeden", dn3.length ? trSector(dn3[dn3.length - 1].r.name) : "–", "warn"]])}
     <p class="note">Liderler sektörleriyle birlikte yükselir: Livermore bir hissenin sektörü RS sıralamasında ilk %40'taysa ek puan verir. Rotasyon sütunu, sektörün son 5 günlük göreli getirisini son 20 günle kıyaslar (günlük kayıt: ${nsn} gün${nsn < 6 ? "; en az 6 gün gerekir, veri birikiyor" : ""}).</p>
     ${nsn >= 6 ? `<p><b class="up">İvme kazanan:</b> ${up3.map(x => esc(trSector(x.r.name))).join(", ") || "–"} · <b class="down">ivme kaybeden:</b> ${dn3.map(x => esc(trSector(x.r.name))).join(", ") || "–"}</p>` : ""}
     <div class="tw"><table class="karne"><thead><tr><th style="text-align:left">Sektör</th><th>Hisse</th><th>Medyan RS</th><th>Sıra</th><th>1 ay %</th><th>3 ay %</th><th>SMA50 üstü</th><th>Göreli 5g</th><th>Göreli 20g</th><th>Rotasyon</th></tr></thead><tbody>
@@ -4394,7 +4406,7 @@ async function renderResearch() {
   const sigRow = s => { const h = s.h10, r = s.recent; return h ? `<tr><td style="text-align:left;white-space:normal">${esc(s.label)}</td><td>${s.who}</td><td>${h.n}</td><td class="${sign(h.excess)}">${h.excess > 0 ? "+" : ""}${fmt(h.excess, 2)}%</td><td>%${fmt(h.win, 0)}</td><td>${fmt(h.t, 1)}</td><td>${fmt(h.h1, 2)} / ${fmt(h.h2, 2)}</td><td>${h.bull == null ? "–" : fmt(h.bull, 2)} / ${h.bear == null ? "–" : fmt(h.bear, 2)}</td><td class="${r ? sign(r.excess) : ""}">${r ? (r.excess > 0 ? "+" : "") + fmt(r.excess, 2) + "% (t=" + fmt(r.t, 1) + ")" : "–"}</td><td>${vb(s.verdict)} ${status(s)}</td></tr>` : ""; };
   const facRow = s => { const h = s.h10; return h ? `<tr><td style="text-align:left;white-space:normal">${esc(s.label)}</td><td>${s.who}</td><td class="${sign(h.ic)}">${fmt(h.ic, 3)}</td><td>${fmt(h.t, 1)}</td><td class="${sign(h.spread)}">${h.spread > 0 ? "+" : ""}${fmt(h.spread, 2)}%</td><td>%${fmt(h.pos, 0)}</td><td>${vb(s.verdict)}</td></tr>` : ""; };
   const dec = Rr.rs_deciles, mx = Math.max(...dec.map(Math.abs), 0.5), alerts = researchAlerts(), pit = Rr.pit || {snapshots: 0, needed: 8, factors: []};
-  el.innerHTML = `<h2>🔬 Sistem araştırması <span class="sub">(${Rr.stocks} likit hisse · ${Rr.from} → ${Rr.to} · ${Rr.days} gün · 10 günlük taban %${fmt(Rr.base10, 2)} · ${RESHIST.length} haftalık kayıt)</span></h2>
+  el.innerHTML = `<h2>🔬 Sistem araştırması <span class="sub">(${Rr.stocks} likit hisse · ${Rr.from} → ${Rr.to} · ${Rr.days} gün · 10 günlük taban %${fmt(Rr.base10, 2)} · ${RESHIST.length} haftalık kayıt)</span></h2>${pgKpi([["lime", "Kanıtlı", good.length, "ok"], ["red", "Ters kanıt", bad.length, "x"], ["org", "Uyarı", alerts.length, "warn"]])}
     <p class="note">Bu sayfa sistemin <b>neyi bildiğini</b> gösterir. Her sinyalden sonra ertesi gün açılıştan 10 iş günü tutulsaydı, aynı dönemde evrenin ortalamasına göre ne kazanılırdı? Efsanelerin kuralları bu sonuçlara bağlıdır: bir sinyal <b>yaşlanırsa</b> (son 1 yılda avantaj kaybolursa) ya da ters kanıt çıkarsa ilgili kurallar yeni pozisyon açmaz. Uyarı: ~3 yıl, tek rejim (enflasyonlu nominal TL), bugünün likit listesi, maliyet yok; sonuçlar <b>ipucudur, kanıt değil</b>.</p>
     ${alerts.length ? `<div class="card" style="background:var(--panel2);border-color:var(--warn);margin:10px 0"><b>⚠ Yaşlanma / değişim uyarıları</b><ul>${alerts.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>` : `<p class="up">✔ Yaşlanma uyarısı yok: kanıtlı sinyallerin hiçbiri son 1 yılda avantajını kaybetmedi.</p>`}
     <div class="card" style="background:var(--panel2);margin:10px 0"><b>Ne öğrendik?</b><ul>

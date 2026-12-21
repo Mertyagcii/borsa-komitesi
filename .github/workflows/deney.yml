@@ -1,0 +1,45 @@
+name: Gece deney hatti (yeni ozellik fikirleri, ileri dogrulamali, coklu test duzeltmeli)
+
+# Her gece 23:30 TR. research.yml'den bagimsiz: model dosyalarini DEGISTIRMEZ, yalniz deney_defteri.json / deney_raporu.json yazar.
+on:
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deney
+  cancel-in-progress: false
+
+jobs:
+  deney:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Deneyler
+        env:
+          WIDE_CAP: "250"
+        run: |
+          python pull_wide.py --if-stale || true
+          python global_veri.py || true
+          python deney_kosucu.py
+      - name: Kaydet
+        run: |
+          FILES=""; for f in deney_defteri.json deney_raporu.json global_gunluk.json; do [ -e "$f" ] && FILES="$FILES $f"; done
+          if [ -n "$FILES" ] && [ -n "$(git status --porcelain $FILES)" ]; then
+            git config user.name "tradingofis-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add $FILES
+            git commit -m "deney sonuclari guncellendi"
+            git pull --rebase origin main
+            git push
+          fi
