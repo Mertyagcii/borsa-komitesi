@@ -77,7 +77,7 @@ def welch_t(a, b):
     return (sum(a) / len(a) - sum(b) / len(b)) / se if se > 0 else None
 
 
-def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None):
+def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None, oz=None):
     today = today or datetime.now(TR).date()
     out = []
 
@@ -147,6 +147,8 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None):
             add("supheci_karne", "Şüpheci Denetçi isabeti", "tamam", f"henüz ölçülmedi: ileri 5 günü dolan karar günü ret {nr}, onay {no} (her biri için en az 8 gerekir)")
     for a in (kapi or {}).get("alarm", []):
         add(a["id"], "Canlı bozulma: " + ("tavan modeli" if a["id"].startswith("tavan") else "tavan öncesi modeli"), "uyarı" if a["durum"] == "alarm" else "tamam", a["ayr"])
+    if oz and oz.get("durum") in ("tamam", "uyari"):
+        add("ozellik_uyumu", "Canlı ve eğitim özellikleri aynı mı", "uyarı" if oz["durum"] == "uyari" else "tamam", oz.get("ayr", ""))
     bf = (kapi or {}).get("basarisiz") or []
     if kapi:
         add("egitim_adimlari", "Eğitim adımları çalıştı mı", "uyarı" if bf else "tamam", ("BU ÇALIŞMADA BAŞARISIZ: " + ", ".join(bf) + " (model eski kalmış olabilir)") if bf else "pull_wide, tavan, yön, gün içi ve tavan öncesi adımları hatasız tamamlandı")
@@ -176,7 +178,7 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None):
 
 def main():
     oh, long, fc, live = rd("ohlcv.json"), rd("ohlcv_long.json"), rd("forecast.json"), rd("forecast_live.json")
-    cs = checks(oh, long, fc, live, ports=rd("portfolios.json"), macro=rd("macro_research.json"), kapi=rd("model_kapisi.json"))
+    cs = checks(oh, long, fc, live, ports=rd("portfolios.json"), macro=rd("macro_research.json"), kapi=rd("model_kapisi.json"), oz=rd("ozellik_denetimi.json"))
     warn = [c for c in cs if c["durum"] == "uyarı"]
     res = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "durum": "uyarı" if warn else "tamam", "uyari": len(warn), "checks": cs}
     (HERE / "veri_polisi.json").write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

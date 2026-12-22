@@ -483,6 +483,42 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .cand .cand-xp{display:none;margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.55;flex-direction:column;gap:6px;color:#d7dde4}.cand.open .cand-xp{display:flex}.cand{cursor:pointer}.cand.open{grid-column:1/-1}
 [data-theme=light] .cand .cand-xp{color:#2a3139}
 .m-lr[data-xk].open .m-xp{display:block}.m-lr .m-xp{font-size:12.5px}.pgk .m-k.m-go{cursor:pointer}
+.mp2 p.emp,.mp2 div.emp{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 20px;margin:12px 0;border-radius:22px;border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#a8b0ba;font-size:14px}
+.mp2 p.emp::before{content:attr(data-ic);font-size:30px;line-height:1}
+.mp2>div[style*="align-items:end"],.mp2>.controls,.mp2>div[style*="align-items:center"]:not(.mp-hd):not(.pgk){padding:14px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);margin:10px 0}
+.mp2 label{align-items:flex-start}
+.mp2 .nlist{display:flex;flex-direction:column;gap:8px}
+.mp2 .nitem{border:1px solid rgba(255,255,255,.08);border-radius:18px;background:rgba(255,255,255,.04);padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.mp2 .nitem:hover{background:rgba(198,244,50,.06)}
+[data-theme=light] .mp2 .nitem,[data-theme=light] .mp2 div.emp,[data-theme=light] .mp2 p.emp{border-color:rgba(0,0,0,.1);background:#fff}
+#v-yardim .hlp{display:flex;flex-direction:column;gap:8px;list-style:none;padding:0;margin:10px 0}
+#v-yardim .hlp>details{margin:0}
+#v-yardim .hlp>details>div{margin-top:8px;color:#a8b0ba;font-size:13.5px;line-height:1.55}
+.mp2 .tw{max-width:100%}
+.mp2 table{max-width:100%}
+#ogView>div.note,#ogView>p.note{max-width:none;padding:14px 18px;margin:12px 0;border-radius:20px;border:1px solid rgba(255,255,255,.08)!important;background:rgba(255,255,255,.04);line-height:1.55}
+#ogView>.tabs{margin:10px 0}
+.mp2 .tw table{min-width:0}
+.mp2 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.mp2 .rules fieldset{border-radius:22px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);padding:14px 16px;margin:0;min-width:0}
+.mp2 .rules legend{font-weight:800;padding:0 8px}
+.mp2 .rules label{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:0 0 12px}
+.mp2 label:has(>input[type=checkbox]){flex-direction:row;align-items:center;gap:8px}
+.mp2 .estep{display:grid;grid-template-columns:34px 1fr auto;gap:6px 12px;align-items:center;padding:12px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);margin:8px 0}
+.mp2 .estep .no{width:30px;height:30px;border-radius:50%;background:#c6f432;color:#10170a;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.mp2 .estep .nm{font-weight:700}
+.mp2 .estep .ct{font-size:13px;text-align:right}
+.mp2 .estep .bar{grid-column:2/4;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.mp2 .estep .bar i{display:block;height:100%;border-radius:4px;background:#c6f432}
+.mp2 .estep details{grid-column:2/4;margin:0;padding:4px 12px}
+.mp2 .estep .ev{grid-column:2/4;font-size:12.5px;color:#a8b0ba}
+#ogView .tw table{font-size:12px}
+#ogView .tw th,#ogView .tw td{padding:8px 6px}
+#ogView .tw th{font-size:10.5px}
+#v-ayarlar section>p>button{margin-top:4px}
+.mp2>p.note,.mp2>div.note{max-width:none;padding:12px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);margin:10px 0}
+.mp2 .chd{margin:8px 0}
+.mp2 .chd>summary{font-size:13px}
 </style>
 </head>
 <body>
@@ -887,6 +923,7 @@ function paintIcons(root = document) { root.querySelectorAll("i[data-ico]").forE
 /* ---------- Efsane kuralları (ayarlanabilir) ---------- */
 let R = {...DEFAULTS, ...store.get("rules", {})};
 function buildRules() {
+  setTimeout(() => setKpi(document.querySelector("#v-ayarlar > section"), [["lime", "Efsane grubu", RULE_DEFS.length, "star"], ["org", "Ayarlanabilir eşik", RULE_DEFS.reduce((a, [, f]) => a + f.length, 0), "bars"], ["vio", "Kayıt yeri", "Bu tarayıcı", "ok"]]), 0);
   $("rules").innerHTML = RULE_DEFS.map(([g, f]) => `<fieldset><legend>${g}</legend>${f.map(([k, n]) =>
     `<label>${n}<input type="number" step="any" data-r="${k}" value="${R[k]}"></label>`).join("")}</fieldset>`).join("");
 }
@@ -1353,7 +1390,7 @@ function renderZaman() {
   const evLine2 = ee ? `<p class="note">Olay testi (kurulum günleri, 20 gün sonrası): piyasa ortalamasının <b>${ee.excess > 0 ? "+" : ""}${fmt(ee.excess, 2)}%</b> üstü, isabet %${fmt(ee.win, 0)}, t = ${fmt(ee.t, 1)}, n = ${ee.n}; ilk yarı ${fmt(ee.h1, 2)}% / ikinci yarı ${fmt(ee.h2, 2)}%; boğada ${ee.bull != null ? fmt(ee.bull, 2) + "%" : "–"}, ayıda ${ee.bear != null ? fmt(ee.bear, 2) + "%" : "–"}.</p>` : "";
   const zy = MTFR && MTFR.events && MTFR.events.zayif && MTFR.events.zayif["20"];
   const zNote = zy ? `<p class="note">Elemek en az seçmek kadar değerli: haftalık skoru ≤ 30 olan "zayıf" grup 20 günde piyasanın ${fmt(zy.excess, 2)}% altında kaldı ve piyasayı yenme oranı yalnızca %${fmt(zy.win, 0)} (t = ${fmt(zy.t, 1)}).</p>` : "";
-  $("zView").innerHTML = `<h2>Zaman Taraması <span class="sub">günlük · haftalık · aylık</span></h2>
+  $("zView").innerHTML = `<h2>Zaman Taraması <span class="sub">günlük · haftalık · aylık</span></h2>${pgKpi([["lime", "Seçili sekme", (ZTABS.find(t => t[0] === zTab) || [0, cf ? "Kendi filtrem" : "–"])[1], "clk"], ["org", "Puanlanan hisse", all.length, "bars"], ["vio", "Listelenen", rows.length, "doc"]])}
     <p class="note">Her hisse üç zaman diliminde, TradingView göstergeleriyle puanlanır (0-100; evrendeki yüzdelik sıra ortalaması). Göstergeler önce BIST geçmişinde ufuklarında test edilip seçildi; ağırlık en tutarlı olan haftalık skorda.</p>
     ${regime}
     <p class="note">Skorların ne kadar doğru olduğunu canlı ve geçmiş sonuçlarıyla <a href="#tahmin" data-go="tahmin" style="color:var(--accent2)">Tahmin Karnesi</a> sayfasında görün.</p>
@@ -1431,7 +1468,7 @@ function renderJournal() {
   const live = n => UNIVERSE.find(s => s.name === n), tags = ["Zaman Modeli", "Haftalık lider", "Kendi analizim", "Haber / olay", "Diğer"];
   const byTag = Object.entries(closed.reduce((m, x) => { (m[x.tag || "Diğer"] = m[x.tag || "Diğer"] || []).push(x); return m; }, {})).map(([k, a]) => [k, jStats(a)]);
   const today = new Date().toISOString().slice(0, 10);
-  el.innerHTML = `<h2>İşlem Günlüğüm <span class="sub">kendi işlemlerinin karnesi · bu tarayıcıda saklanır</span></h2>${pgKpi([["lime", "Kazanma oranı", S.n ? "%" + pgN(S.win, 0) : "–", "ok"], ["org", "Beklenti / işlem", S.n ? pgS(S.exp, 2) : "–", "bars"], [S.n && S.tot < 0 ? "red" : "vio", "Toplam K/Z", S.n ? pgN(S.tot, 0) + " TL" : "–", "wal"]])}
+  el.innerHTML = `<h2>İşlem Günlüğüm <span class="sub">kendi işlemlerinin karnesi · bu tarayıcıda saklanır</span></h2>${pgKpi([["lime", "Kazanma oranı", S.n ? "%" + pgN(S.win, 0) : "Henüz yok", "ok"], ["org", "Beklenti / işlem", S.n ? pgS(S.exp, 2) : "Henüz yok", "bars"], [S.n && S.tot < 0 ? "red" : "vio", "Toplam K/Z", S.n ? pgN(S.tot, 0) + " TL" : "Henüz yok", "wal"]])}
     <p class="note">Kendi alım-satımlarını kaydet; sistem kazanma oranını, beklentini, risk/getiri oranını (R) ve tutma süreni çıkarsın. En hızlı öğrenme yolu kendi sonuçlarına bakmaktır. Maliyet (gidiş-dönüş) <input id="jCost" type="number" step="0.05" value="${jCostPct()}" style="width:70px"> % varsayılır. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</p>
     <div class="card" style="background:var(--panel2);margin:8px 0"><b>Yeni işlem</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">
       <label>Hisse<input id="jN" list="tickers" style="width:100px" placeholder="THYAO"></label><label>Adet<input id="jQ" type="number" min="1" style="width:90px"></label><label>Giriş fiyatı<input id="jP" type="number" step="any" style="width:100px"></label>
@@ -1548,7 +1585,7 @@ function renderScan() {
     ${id === "halkaarz" ? `<p class="note">Halka arz taraması hisseleri ve geçmiş davranışı <a href="#halkaarz" data-go="halkaarz" style="color:var(--accent2)">Halka Arz</a> sayfasında da görebilirsiniz.</p>` : ""}
     <details ${store.get("scanParOpen", false) ? "open" : ""} id="scanParams"><summary><b>Eşikler</b> (kendinize göre ayarlayın; değişiklikler kaydedilir)</summary>${scanParamsHtml(id, P)}</details>
     <h3 style="margin:12px 0 4px">Eleme hattı (huni)</h3>
-    <div class="tw"><table><thead><tr><th style="text-align:left">Adım</th><th style="text-align:left">Neden bu süzgeç?</th><th>Eşik</th><th>Geçen</th><th style="text-align:left;width:160px"></th><th style="text-align:left">Kanıt durumu</th></tr></thead><tbody>${R_.steps.map((s, i) => `<tr><td style="text-align:left;white-space:normal"><b>${i}. ${esc(s.name)}</b>${s.skipped ? " (atlandı)" : ""}</td><td style="text-align:left;white-space:normal" class="mute">${esc(s.why)}</td><td>${s.pk ? fmt(s.val, s.val % 1 ? 2 : 0) : "–"}</td><td><b>${s.n_out}</b> <span class="mute">/ ${s.n_in}</span></td><td style="text-align:left"><i style="display:block;height:8px;border-radius:4px;background:var(--accent2);width:${Math.max(1, s.n_out / (n0 || 1) * 100)}%"></i></td><td style="text-align:left;white-space:normal;font-size:12.5px">${i ? scanEv(s.ev || null) : ""}</td></tr>`).join("")}</tbody></table></div>
+    ${R_.steps.map((s, i) => `<div class="estep"><span class="no">${i}</span><span class="nm">${esc(s.name)}${s.skipped ? " (atlandı)" : ""}</span><span class="ct"><b>${s.n_out}</b> <span class="mute">/ ${s.n_in}${s.pk ? " · eşik " + fmt(s.val, s.val % 1 ? 2 : 0) : ""}</span></span><span class="bar"><i style="width:${Math.max(1, s.n_out / (n0 || 1) * 100)}%"></i></span><details><summary>Neden bu süzgeç?</summary><div class="note">${esc(s.why)}</div>${i ? `<div class="ev">${scanEv(s.ev || null)}</div>` : ""}</details></div>`).join("")}
     <h3 style="margin:14px 0 4px">Potansiyelli hisseler <span class="mute" style="font-weight:400">(${list.length} aday${list.length > 40 ? ", ilk 40" : ""})</span></h3>
     ${list.length ? `<div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${list.slice(0, 40).map((s, i) => scanRowHtml(id, s, i)).join("")}</tbody></table></div>` : `<p class="mute">Bu eşiklerle hisse kalmadı. ${REGIME && REGIME.trend === "bear" ? "Piyasa ayı rejiminde olduğundan süzgeçler zaten sert; " : ""}aşağıdaki "Yaklaşanlar" listesine ya da eşiklere bakın.</p>`}
     <h3 style="margin:14px 0 4px">Yaklaşanlar <span class="mute" style="font-weight:400">(yalnızca tek adımda elenenler: eşiğe yakın potansiyel)</span></h3>
@@ -2714,7 +2751,7 @@ function renderOngoru() {
   const el = $("ogView"); if (!el) return;
   if (!FORECAST) { el.innerHTML = "<h2>🧭 Gelecek Görünümü</h2><p class='mute'>Yükleniyor (ya da araştırma çalışması henüz üretmedi)…</p>"; AUX_LATE.then(() => { if (view === "ongoru" && FORECAST) renderOngoru(); }); return; }
   const F = FORECAST, names = Object.keys(F.s).sort(), tab = (v, l, a, d) => `<button class="tab ${v === a ? "on" : ""}" ${d}="${v}">${l}</button>`;
-  el.innerHTML = `<h2>🧭 Gelecek Görünümü <span class="sub">haftalık · aylık · 6 aylık · yıllık olası aralık</span></h2>
+  el.innerHTML = `<h2>🧭 Gelecek Görünümü <span class="sub">haftalık · aylık · 6 aylık · yıllık olası aralık</span></h2>${pgKpi([["lime", "Seçili", ogSym, "bars"], ["org", "Güvenilirlik ufku", OG_L[ogH] || ogH, "clk"], ["vio", "Evren", names.length, "doc"]])}
     <p class="note"><b>Bu bir fiyat hedefi değil.</b> Kimse "şu hisse şu fiyata gider" diye doğru söyleyemez; bu sayfa bunun yerine <b>getirinin olası aralığını</b> verir ve o aralığın geçmişte ne kadar tuttuğunu <b>her zaman yanında</b> gösterir. Aralık, hissenin kendi son dönem oynaklığından ve tüm hisselerin gerçek geçmiş getiri dağılımından (kalın kuyruklar dahil) kurulur; hisseye özel "yükselir/düşer" iddiası yoktur, çünkü kanıtlı sinyallerimiz 5–20 günde bile zayıf, 6–12 ayda ölçülemiyor. Nominal veri: ${esc(F.from)} → ${esc(F.to)} (${F.days} gün, ${F.stocks} hisse)${F.long ? `; reel ve dolar kipleri ${esc(F.long.from)} → ${esc(F.long.to)} uzun geçmişle sınanır` : ""}; üretim ${esc(F.generated)}.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0"><label>Hisse / endeks<input id="ogIn" list="ogList" value="${esc(ogSym)}" style="width:130px" autocomplete="off" spellcheck="false"></label><datalist id="ogList">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist><span class="kps">XU100 = BIST 100 endeksi</span></div>
     <div class="tabs" role="group" aria-label="Getiri türü">${Object.keys(F.modes || {n: 1}).map(k => tab(k, OG_M[k] || k, ogMo(), "data-ogm")).join("")}</div>
@@ -2842,7 +2879,37 @@ function polishPage(sec) {
     nx.replaceWith(d); d.appendChild(nx); nx = nn; k++;
   }
 }
-document.querySelectorAll(".view > section.card").forEach(sec => { polishPage(sec); new MutationObserver(() => polishPage(sec)).observe(sec, {childList: true}); });
+let emptyPend = false;
+function polishEmpty() {
+  emptyPend = false;
+  document.querySelectorAll(".view > section.mp2 > table").forEach(tb => { const w = document.createElement("div"); w.className = "tw"; tb.replaceWith(w); w.appendChild(tb); });
+  document.querySelectorAll(".view > section.mp2 p.mute, .view > section.mp2 #anBody > p.mute").forEach(p => {
+    if (p.classList.contains("emp") || p.closest("table,.tw,details,li") || p.textContent.length > 280) return;
+    if (!/(yok|henüz|ekleyin|yazıp|bulunamad|boş|yükleniyor|yüklenemedi|olmayan)/i.test(p.textContent)) return;
+    p.classList.add("emp"); p.setAttribute("data-ic", /yükle/i.test(p.textContent) ? "⏳" : /haber/i.test(p.textContent) ? "📰" : /hisse|portföy|pozisyon|işlem/i.test(p.textContent) ? "📭" : "🗂");
+  });
+}
+function setKpi(sec, a) {
+  try { const hd = sec && sec.querySelector(":scope > .mp-hd"); if (!hd) return; const o = sec.querySelector(":scope > .pgk"); if (o) o.remove(); hd.insertAdjacentHTML("afterend", pgKpi(a)); } catch (e) {}
+}
+document.addEventListener("toggle", e => { if (e.target && e.target.id === "chStD") store.set("chStOpen", e.target.open); }, true);
+function polishEmptyLater() { if (!emptyPend) { emptyPend = true; requestAnimationFrame(polishEmpty); } }
+document.querySelectorAll(".view > section.card").forEach(sec => { polishPage(sec); new MutationObserver(() => { polishPage(sec); polishEmptyLater(); }).observe(sec, {childList: true, subtree: true}); });
+polishEmptyLater();
+/* Yardım: madde listesi -> açılır kartlar + KPI */
+(function () {
+  try {
+    const ul = document.querySelector("#v-yardim section > ul"); if (!ul || ul.classList.contains("hlp")) return;
+    const lis = [...ul.children]; ul.classList.add("hlp");
+    lis.forEach(li => {
+      const b = li.querySelector("b"), d = document.createElement("details"), sm = document.createElement("summary"), body = document.createElement("div");
+      sm.textContent = b ? b.textContent.replace(/:\s*$/, "") : "Ayrıntı"; if (b) b.remove();
+      body.innerHTML = li.innerHTML.replace(/^\s*:?\s*/, ""); d.appendChild(sm); d.appendChild(body); li.replaceWith(d);
+    });
+    const h = document.querySelector("#v-yardim section > .mp-hd") || document.querySelector("#v-yardim section > h2");
+    if (h) h.insertAdjacentHTML("afterend", pgKpi([["lime", "Konu", lis.length, "doc"], ["org", "Veri gecikmesi", "15 dk", "clk"], ["vio", "Efsane ajan", 5, "star"]]));
+  } catch (e) {}
+})();
 
 /* ---------- Kara kuğu stres testi, Kelly + izleyen stop, tahta derinliği, gölge arena ---------- */
 function stressHtml(s) {
@@ -3143,7 +3210,7 @@ function renderScenario() {
   const secs = [...new Set(UNIVERSE.map(s => trSector(s.sector)))].sort((a, b) => a.localeCompare(b, "tr"));
   const rows = P.map(x => { const b = Math.max(0.3, Math.min(2, x.s && x.s.beta != null ? x.s.beta : 1)), chg = b * shock + (x.s && trSector(x.s.sector) === secSel ? secPct : 0), np = x.px * (1 + chg / 100); return {...x, b, chg, np, pnl: (np - x.px) * x.qty, stopped: x.stop && np <= x.stop}; });
   const tot = rows.reduce((a, r) => a + r.pnl, 0), valN = rows.reduce((a, r) => a + r.np * r.qty, 0);
-  el.innerHTML = `<h2>Senaryo / Stres Testi <span class="sub">piyasa düşerse portföyüm ne olur?</span></h2>
+  el.innerHTML = `<h2>Senaryo / Stres Testi <span class="sub">piyasa düşerse portföyüm ne olur?</span></h2>${pgKpi([["lime", "Piyasa şoku", (shock > 0 ? "+" : "") + shock + "%", "bars"], ["org", "Pozisyon", P.length, "wal"], [P.length && tot < 0 ? "red" : "vio", "Tahmini K/Z", P.length ? fmt(tot, 0) + " TL" : "–", "clk"]])}
     <p class="note">Her pozisyonun beta'sı (piyasaya duyarlılık) kadar hareket ettiğini varsayar: kayıp ≈ beta × piyasa şoku. İsterseniz bir sektöre ek şok verin. Bu bir tahmin değil, basit bir duyarlılık hesabıdır; kriz anında korelasyonlar 1'e yaklaşır ve gerçek kayıp betadan büyük olabilir. Pozisyonlar: İşlem Günlüğüm${K.inclMy ? " + Portföyüm" : ""} (Risk Paneli'ndeki ayarlar).</p>
     <div class="tabs">${SCEN.map(([n, v]) => `<button class="tab ${shock === v ? "on" : ""}" data-scs="${v}">${n} ${v > 0 ? "+" : ""}${v}%</button>`).join("")}</div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0"><label>Piyasa şoku: <b id="scVal">${shock > 0 ? "+" : ""}${shock}%</b><input id="scRange" type="range" min="-30" max="30" step="1" value="${shock}" style="width:240px"></label>
@@ -3270,7 +3337,7 @@ async function renderGunIci() {
   const pill = n => `<span class="pill" data-x="${esc(n)}">${esc(n)}</span>`;
   const evRow = h => { const e = T && T.birlesik && T.birlesik[h]; if (!e) return ""; const net5 = e.top10 - cost, net2 = e.top10 - 0.2; return `<tr><td>${h} gün</td><td>${sgn(e.top10)}</td><td>${sgn(e.top10 / h, 3)}</td><td><b>${sgn(net5)}</b></td><td>${sgn(net2)}</td><td>%${fmt(e.hit, 0)}</td><td>${fmt(e.t, 1)}</td></tr>`; };
   const tv = GON && GON.tavan;
-  el.innerHTML = `<h2>Günlük Plan &amp; Gün İçi <span class="sub">bugün ne yapılır? günlük al-sat neden zor?</span></h2>
+  el.innerHTML = `<h2>Günlük Plan &amp; Gün İçi <span class="sub">bugün ne yapılır? günlük al-sat neden zor?</span></h2>${pgKpi([["lime", "Alım emri", buys.length, "ok"], ["org", "Satım emri", sells.length, "bars"], ["vio", "Açık pozisyon", pos.length, "wal"]])}
     <div class="card" style="background:var(--panel2);margin:8px 0"><b>${giPhase()}</b></div>
     <div class="note" style="border-left:3px solid var(--warn);padding-left:10px;margin:8px 0"><b>Dürüst özet:</b> Günlük (aynı gün ya da ertesi gün) al-sat için maliyet sonrası kazandıran, <b>alınabilir</b> bir kural bulamadık. Neden: skorların günlük avantajı yalnızca ~%0,25 (anlamlı ama küçük), işlem maliyeti ise gidiş-dönüş %0,5. Avantaj gün başına ~%0,13-0,15 birikir; maliyeti çıkarmak için pozisyonu <b>en az 3-5 gün</b> tutmak gerekir. Bu yüzden sistem her gün <b>çalışır</b> (günlük plan, günlük alarm, günlük emir) ama tutma süresi haftalık ufka ayarlıdır.</div>
     <h2 style="margin-top:12px">1) Bugünün işlem planı <span class="sub">(Zaman Modeli: haftalık skor lideri, mekanik kural)</span></h2>
@@ -3473,13 +3540,13 @@ function renderChartPage() {
   if ($("tvChart") && key === chKey) { $("chSelf").innerHTML = chartHtmlSelf(); return; } // veri yenilenince grafiği sıfırlama
   chKey = key;
   const favs = [...FAVS].slice(0, 12), recent = (CMP || []).slice(0, 3);
-  $("chView").innerHTML = `<h2>Grafik &amp; Göstergeler <span class="sub">TradingView · 15 dk gecikmeli</span></h2>
+  $("chView").innerHTML = `<h2>Grafik &amp; Göstergeler <span class="sub">TradingView · 15 dk gecikmeli</span></h2>${pgKpi([["lime", "Hisse", chSym, "bars"], ["org", "Aralık", (CH_IV.find(x => x[0] === chIv) || [0, String(chIv)])[1], "clk"], ["vio", "Gösterge", chSt.length, "star"]])}
     <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0">
       <label>Hisse<input id="chIn" list="tickers" value="${esc(chSym)}" style="width:120px" placeholder="THYAO"></label><button id="chGo" class="pbtn">Göster</button>
       <a class="mute" id="chExt" target="_blank" rel="noopener" href="https://tr.tradingview.com/chart/?symbol=BIST%3A${encodeURIComponent(chSym)}">TradingView'de aç ↗</a></div>
     <div class="tabs"><button class="tab ${chMode === "tv" ? "on" : ""}" data-chmode="tv">TradingView grafiği</button><button class="tab ${chMode === "lv" ? "on" : ""}" data-chmode="lv">Seviye grafiği · Livermore + Simons</button></div>
     ${chMode === "tv" ? `<div class="tabs">${CH_IV.map(([k, n]) => `<button class="tab ${chIv === k ? "on" : ""}" data-chiv="${k}">${n}</button>`).join("")}</div>
-    <div class="tabs">${CH_ST.map(([k, n]) => `<button class="tab ${chSt.includes(k) ? "on" : ""}" data-chst="${k}">${n}</button>`).join("")}</div>` : ""}
+    <details class="chd" id="chStD" ${store.get("chStOpen", false) ? "open" : ""}><summary>Göstergeler (${chSt.length} açık)</summary><div class="tabs">${CH_ST.map(([k, n]) => `<button class="tab ${chSt.includes(k) ? "on" : ""}" data-chst="${k}">${n}</button>`).join("")}</div></details>` : ""}
     ${favs.length ? `<div class="note">Favoriler: ${favs.map(n => `<span class="pill" data-chsym="${esc(n)}">${esc(n)}</span>`).join("")}</div>` : ""}
     <div id="chSelf">${chartHtmlSelf()}</div>
     <div id="tvBox" style="height:calc(100vh - 330px);min-height:480px;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden"></div>
@@ -3512,6 +3579,7 @@ function renderScreens() {
   $("screenTabs").innerHTML = Object.entries(SCREEN_INFO).map(([k, [n]]) => `<button class="tab ${screenTab === k ? "on" : ""}" data-stab="${k}">${n}</button>`).join("");
   if (!screenCache) screenCache = {sc: personaScreens(UNIVERSE, 25, []), risk: riskRadar(UNIVERSE, 25)};
   const [, desc] = SCREEN_INFO[screenTab], clean = c => c.t.replace(/ \(.*?\)/g, "");
+  setKpi(document.querySelector("#v-ekranlar > section"), [["lime", "Efsane", Object.keys(SCREEN_INFO).length, "star"], ["org", "Seçili", SCREEN_INFO[screenTab][0], "srch"], ["vio", "Listelenen hisse", (screenTab === "seytan" ? screenCache.risk : screenCache.sc[screenTab]).length, "bars"]]);
   const rows = screenTab === "seytan"
     ? screenCache.risk.map(([s, p, bad]) => [s, `${bad} bayrak`, p.checks.filter(c => c.s === BAD).slice(0, 3).map(clean).join(" · ")])
     : screenCache.sc[screenTab].map(([s, p]) => [s, `${p.score}/100`, p.checks.filter(c => c.s === OK).slice(0, 3).map(c => `${clean(c)}: ${c.val}`).join(" · ")]);
@@ -3531,7 +3599,7 @@ function toggleCmp(n) {
 function renderCompare() {
   const stocks = CMP.map(n => UNIVERSE.find(s => s.name === n)).filter(Boolean);
   const head = `<h2>Hisse karşılaştırma</h2><div class="controls" style="margin:8px 0;display:flex;gap:8px"><input id="cmpAdd" list="tickers" placeholder="Hisse ekle (en fazla 3)"><button data-cmpadd="1">Ekle</button></div>`;
-  if (stocks.length < 1) { $("cmpView").innerHTML = head + "<p class='mute'>Karşılaştırmak için hisse ekleyin ya da hisse detayında “⇄ Karşılaştır” düğmesini kullanın.</p>"; return; }
+  if (stocks.length < 1) { $("cmpView").innerHTML = head + pgKpi([["lime", "Karşılaştırılan", 0, "bars"], ["org", "Kapasite", "en fazla 3", "star"], ["vio", "Evren", UNIVERSE.length, "doc"]]) + "<p class='mute'>Karşılaştırmak için hisse ekleyin ya da hisse detayında “⇄ Karşılaştır” düğmesini kullanın.</p>"; return; }
   const cm = stocks.map(s => [s, committee(s)]), mcs = stocks.map(s => monteCarlo(s));
   const ROWS = [
     ["Fiyat (TL)", (s) => s.close, v => fmt(v), null], ["Gün %", s => s.change, v => fmt(v), "max"], ["Piyasa değeri (milyar TL)", s => s.mcap / 1e9, v => fmt(v, 1), null],
@@ -3599,9 +3667,9 @@ function updateInboxBadge() {
 }
 function renderInbox() {
   const el = $("inboxView"), rd = new Set(store.get("readNews", [])), w = watchNames();
-  if (!w.size) { el.innerHTML = "<h2>📥 Haber Kutusu</h2><p class='mute'>Henüz takip ettiğiniz hisse yok. Favoriye (★) ekleyin, Portföyüm/Sanal Hesabım'a hisse ekleyin ya da bir fiyat alarmı kurun; o hisselerin KAP ve haber akışı burada toplanır.</p>"; return; }
+  if (!w.size) { el.innerHTML = "<h2>📥 Haber Kutusu</h2>" + pgKpi([["lime", "Takipli hisse", 0, "star"], ["org", "Okunmamış", 0, "doc"], ["vio", "KAP / haber", 0, "bars"]]) + "<p class='mute'>Henüz takip ettiğiniz hisse yok. Favoriye (★) ekleyin, Portföyüm/Sanal Hesabım'a hisse ekleyin ya da bir fiyat alarmı kurun; o hisselerin KAP ve haber akışı burada toplanır.</p>"; return; }
   const all = inboxItems(), list = all.filter(i => !inboxTag || tagsOf(i.t).some(([n]) => n === inboxTag) || (inboxTag === "KAP" && /kap/i.test(i.t + " " + i.src))).slice(0, 120);
-  el.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2>📥 Haber Kutusu <span class="sub">(${[...w].length} takipli hisse · ${all.filter(i => !rd.has(i.key)).length} okunmamış)</span></h2><button data-inbox-read="1">Tümünü okundu say</button></div>
+  el.innerHTML = `<h2>📥 Haber Kutusu <span class="sub">(${[...w].length} takipli hisse · ${all.filter(i => !rd.has(i.key)).length} okunmamış)</span></h2>${pgKpi([["lime", "Takipli hisse", [...w].length, "star"], ["org", "Okunmamış", all.filter(i => !rd.has(i.key)).length, "doc"], ["vio", "Toplam haber", all.length, "bars"]])}<p><button data-inbox-read="1">Tümünü okundu say</button></p>
     <p class="note">Takipli hisseler: ${[...w].map(n => `<span class="pill" data-an="${esc(n)}">${esc(n)}</span>`).join("")}</p>
     <div class="tabs">${[["", "Hepsi"], ["KAP", "KAP"], ...NEWS_TAGS.map(([n]) => [n, n])].map(([k, n]) => `<button class="tab ${inboxTag === k ? "on" : ""}" data-inbox-tag="${k}">${n}</button>`).join("")}</div>
     <div class="nlist">${list.length ? list.map(i => `<div class="nitem" data-inbox-item="${esc(i.key)}" style="${rd.has(i.key) ? "opacity:.55" : ""}"><span class="pill tk" data-an="${esc(i.tk)}">${esc(i.tk)}</span>
@@ -3932,7 +4000,7 @@ async function renderScreener() {
   if (!WIDE || !FIELDS) { el.innerHTML = "<h2>🔭 Tarayıcı</h2><p class='mute'>TradingView verileri yükleniyor (ilk açılışta ~3 MB)…</p>"; await loadScreener(); }
   if (!WIDE || !FIELDS) { el.innerHTML = "<h2>🔭 Tarayıcı</h2><p class='mute'>Geniş veri tablosu yüklenemedi. Biraz sonra tekrar deneyin.</p>"; return; }
   const saved = store.get("scrSaved", {}), rows = scrRows(), shown = rows.slice(0, 300), seen = scrWatchSeen();
-  el.innerHTML = `<h2>🔭 Tarayıcı <span class="sub">(${FIELDS.length + COMP_DEFS.length} alan: TradingView göstergeleri, temel veriler ve masanın hesapladıkları · ${WIDE.names.length} hisse · ${WIDE.generated})</span></h2>
+  el.innerHTML = `<h2>🔭 Tarayıcı <span class="sub">(${FIELDS.length + COMP_DEFS.length} alan: TradingView göstergeleri, temel veriler ve masanın hesapladıkları · ${WIDE.names.length} hisse · ${WIDE.generated})</span></h2>${pgKpi([["lime", "Eşleşen hisse", rows.length, "srch"], ["org", "Alan", FIELDS.length + COMP_DEFS.length, "bars"], ["vio", "Evren", WIDE.names.length, "doc"]])}
     <p class="note">Filtreleri kendiniz kurun (hepsi VE ile birleşir). Sağdaki değer bir sayı ya da <b>başka bir alan</b> olabilir (örn. fiyat &gt; SMA200 × 1,05). “c:” ile başlayanlar masanın hesapladığı alanlardır (RS, adil değer, komite oyları). Bu bir araştırma aracıdır; sonuçlar tavsiye değildir.</p>
     <div class="tabs">${SCR_PRESETS.map(([n], i) => `<button class="tab" data-spreset="${i}">${esc(n)}</button>`).join("")}</div>
     <div id="scrFilters">${scr.f.map(filterRowHtml).join("")}</div>
@@ -3998,6 +4066,7 @@ function renderAnaliz() {
   const recent = store.get("anRecent", []);
   $("anRecent").innerHTML = recent.map(n => `<span class="pill" data-an="${esc(n)}">${esc(n)}</span>`).join("");
   if (!UNIVERSE.length) { body.innerHTML = ""; return; }
+  { const sec = document.querySelector("#v-analiz section"), hd = sec && sec.querySelector(".mp-hd"); if (hd) { const o = sec.querySelector(":scope > .pgk"); if (o) o.remove(); hd.insertAdjacentHTML("afterend", pgKpi([["lime", "Hisse evreni", UNIVERSE.length, "bars"], ["org", "Seçili hisse", anName || "–", "srch"], ["vio", "Son bakılan", recent.length, "clk"]])); } }
   const s = anName && UNIVERSE.find(x => x.name === anName);
   if (!s) { body.innerHTML = `<p class="mute">Bir hisse kodu yazıp “Analiz et”e basın. BIST'teki ${UNIVERSE.length} hissenin hepsi aranabilir.</p>`; return; }
   $("anIn").value = s.name;
@@ -4192,7 +4261,7 @@ function renderMyPort() {
   live.forEach(x => { if (x.r.l.seytan.veto) { score -= 8; issues.push(`${x.s.name}: Şeytanın Avukatı veto etti (${x.r.l.seytan.severe.join(", ")}).`); } else if (x.r.score <= -2) { score -= 6; issues.push(`${x.s.name}: masa çok olumsuz (skor ${x.r.score}).`); } });
   if (MY.cash > 0 && tot && MY.cash / tot < 0.05 && live.length) issues.push("Nakit payı %5'in altında: fırsat/riskte esneklik az.");
   score = Math.max(0, Math.round(score));
-  el.innerHTML = `<h2>💼 Portföyüm <span class="sub">(kendi hisselerini efsanelere sor · veriler bu tarayıcıda saklanır)</span></h2>
+  el.innerHTML = `<h2>💼 Portföyüm <span class="sub">(kendi hisselerini efsanelere sor · veriler bu tarayıcıda saklanır)</span></h2>${pgKpi([["lime", "Hisse", rows.length, "wal"], ["org", "Portföy değeri", live.length ? fmt(tot, 0) + " TL" : "–", "bars"], ["vio", "Sağlık", live.length ? score + "/100" : "–", "ok"]])}
     <p class="note">Elinizdeki hisseleri ve maliyetlerini girin; masa her biri için güncel görüşünü, stop seviyesini ve portföyün genel risk durumunu söyler. Kurallara dayalı bilgilendirmedir; yatırım tavsiyesi değildir.</p>
     <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0">
       <label>Hisse<input id="myN" list="tickers" style="width:120px" autocomplete="off"></label><label>Adet<input id="mySh" type="number" min="0" step="1" style="width:100px"></label>
