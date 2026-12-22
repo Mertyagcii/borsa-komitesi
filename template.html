@@ -544,6 +544,36 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 @media(max-width:900px){.nav-main,.nav-all{display:none}}
 [data-theme=light] .bt-card{color:#14181d;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 18%,#fff),#fff 75%);box-shadow:0 1px 0 #fff inset,0 14px 24px -14px rgba(0,0,0,.25)}[data-theme=light] .bt-sub{color:#4a5360}
 @media(prefers-reduced-motion:reduce){.bt-card,.view.show,.m-k,.m-card,.m-bar,.cand{animation:none!important;transition:none!important}}
+
+/* ===== MİNİMAL 3B KATMANI (en sonda: eski renkli degradeleri sadeleştirir) =====
+   İlke: tek vurgu rengi (limon), nötr cam yüzeyler, ince kenar, katmanlı gölge ile derinlik, imleci izleyen parlama ve hafif eğim. Renk yalnız ikon, sayı ve üst kenarda. */
+.m-root{background:radial-gradient(1000px 560px at 8% -8%,rgba(198,244,50,.09),transparent 60%),#07090b}
+.m-lime{--ac:#c6f432}.m-org{--ac:#ff9f1c}.m-red{--ac:#ff5a5c}.m-vio{--ac:#9d7bff}
+.m-k,.m-bar,.m-card,.bt-card,.cand,.m-pc{position:relative;border-radius:22px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.018) 65%);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(255,255,255,.09) inset,0 -1px 0 rgba(0,0,0,.35) inset,0 22px 36px -24px rgba(0,0,0,.95),0 3px 8px -2px rgba(0,0,0,.35)}
+.m-k.m-lime,.m-k.m-org,.m-k.m-red,.m-k.m-vio,.m-bar.m-lime,.m-bar.m-org,.m-bar.m-red,.m-bar.m-vio{background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.018) 65%);border-top-color:color-mix(in srgb,var(--ac) 55%,transparent)}
+.m-k .n,.m-bar .v{color:var(--ac,#f2f4f6)}.m-k .l,.m-bar .t small{color:#a8b0ba!important}
+.m-k .n,.bt-big,.m-bar .v,.m-bar .t b{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bt-card{background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.018) 65%);border-color:rgba(255,255,255,.07);border-top-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 1px 0 rgba(255,255,255,.09) inset,0 -1px 0 rgba(0,0,0,.35) inset,0 22px 36px -24px rgba(0,0,0,.95),0 3px 8px -2px rgba(0,0,0,.35)}
+.bt-card:hover{box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 32px 46px -24px rgba(0,0,0,1),0 6px 14px -4px rgba(0,0,0,.45)}
+.bt-t small{color:#a8b0ba}.bt-big{color:var(--c)}
+.bt-ic{background:color-mix(in srgb,var(--c) 18%,#0c0f13);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);box-shadow:0 12px 20px -8px color-mix(in srgb,var(--c) 55%,#000),0 1px 0 rgba(255,255,255,.18) inset}
+.m-k .ic,.m-bar .ic{background:color-mix(in srgb,var(--ac,#c6f432) 18%,#0c0f13)!important;color:var(--ac,#c6f432)!important;border:1px solid color-mix(in srgb,var(--ac,#c6f432) 40%,transparent);box-shadow:0 10px 18px -8px color-mix(in srgb,var(--ac,#c6f432) 55%,#000)}
+/* imleci izleyen parlama */
+.m-k::after,.m-bar::after,.m-card:not(details)::after,.bt-card::after,.cand::after,.m-pc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.10),transparent 60%)}
+.m-k:hover::after,.m-bar:hover::after,.m-card:hover::after,.bt-card:hover::after,.cand:hover::after,.m-pc:hover::after{opacity:1}
+/* sade yüzeyler */
+.m-pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.m-tab2 a.on,.m-tabs a.on{color:#c6f432}
+.mp-hd h1,.m-head h1{font-size:30px;letter-spacing:-.03em}
+.bt-h b{letter-spacing:-.03em}
+.m-lr .m-pb i,.m-pb i{box-shadow:0 0 10px rgba(198,244,50,.45)}
+.side{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.nav a.active{box-shadow:0 10px 22px -10px rgba(198,244,50,.55),0 1px 0 rgba(255,255,255,.35) inset}
+[data-theme=light] .m-k,[data-theme=light] .m-bar,[data-theme=light] .m-card,[data-theme=light] .bt-card,[data-theme=light] .cand,[data-theme=light] .m-pc{background:#fff;border-color:rgba(0,0,0,.08);box-shadow:0 1px 0 #fff inset,0 18px 30px -22px rgba(0,0,0,.3),0 2px 6px -2px rgba(0,0,0,.12);-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-theme=light] .m-k::after,[data-theme=light] .bt-card::after{background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(0,0,0,.04),transparent 60%)}
+[data-theme=light] .m-k .l,[data-theme=light] .bt-t small{color:#5b6572!important}
+.m-k,.m-bar,.cand{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.m-k:hover,.m-bar:hover,.cand:hover{transform:perspective(1100px) translateY(-3px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 </style>
 </head>
 <body>
@@ -2529,8 +2559,9 @@ document.addEventListener("click", e => {
 }, true);
 /* 3B eğim: bt-kartlar imleci izler (dokunmatikte ve azaltılmış harekette kapalı) */
 (function () { if (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse)").matches) return;
-  document.addEventListener("pointermove", e => { const c = e.target.closest && e.target.closest(".bt-card,.m-kp .m-k"); if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.setProperty("--ry", (x * 7).toFixed(2) + "deg"); c.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg"); });
-  document.addEventListener("pointerout", e => { const c = e.target.closest && e.target.closest(".bt-card,.m-kp .m-k"); if (c && !c.contains(e.relatedTarget)) { c.style.setProperty("--ry", "0deg"); c.style.setProperty("--rx", "0deg"); } });
+  const SEL = ".bt-card,.m-k,.m-bar,.m-card,.cand,.m-pc", TILT = ".bt-card,.m-k,.m-bar,.cand";
+  document.addEventListener("pointermove", e => { const c = e.target.closest && e.target.closest(SEL); if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); c.style.setProperty("--my", (y * 100).toFixed(1) + "%"); if (c.matches(TILT) && r.width < 700) { c.style.setProperty("--ry", ((x - .5) * 6).toFixed(2) + "deg"); c.style.setProperty("--rx", (-(y - .5) * 5).toFixed(2) + "deg"); } });
+  document.addEventListener("pointerout", e => { const c = e.target.closest && e.target.closest(TILT); if (c && !c.contains(e.relatedTarget)) { c.style.setProperty("--ry", "0deg"); c.style.setProperty("--rx", "0deg"); } });
 })();
 document.addEventListener("change", e => { if (e.target.id === "anQ") { const n = e.target.value.trim().toUpperCase(); e.target.value = ""; if (UNIVERSE.some(s => s.name === n)) openDetail(n); } });
 
