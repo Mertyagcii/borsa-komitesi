@@ -2,7 +2,7 @@
 Tanım: günlük getiri >= %9,5 ve (OHLC varsa) kapanış günün en yükseğine <= %0,1 yakın = tavan. Yalnız kapanışta bilinen bilgiler kullanılır; model her blokta yalnız GEÇMİŞLE eğitilir.
 Özellikler (hepsi t gününün kapanışında bilinir): tavan serisi uzunluğu, bugünkü getiri, göreli hacim, kapanışın gün aralığındaki yeri, 52h zirveye uzaklık, fiyat seviyesi, likidite (ort. TL hacim),
 son 20/60 günde tavan sayısı ("dikkat/piyango" izi), 5 günlük getiri, oynaklık, yeni halka arz (kısa geçmiş) bayrağı.
-Çıktı: tavan_model.json (başarım, kalibrasyon, risk bantları, model katsayıları). Günlük puanlama ve canlı karne: tavan_daily.py.
+Eğitim günlüktür (research.yml her koşuda yeniden eğitir; geniş önbellek yenilenmişse). Çıktı: tavan_model.json (başarım, kalibrasyon, risk bantları, model katsayıları). Günlük puanlama ve canlı karne: tavan_daily.py.
 ALINABİLİRLİK: tavan kapanışında hisse alınamaz; ertesi açılışta kilit varsa yine alınamaz. Risk bantları bunu ayrıca ölçer. Eğitim amaçlıdır."""
 import json
 import math

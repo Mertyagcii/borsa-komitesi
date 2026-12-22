@@ -208,19 +208,24 @@ if mp.exists():
 # --- canlı kalibrasyon düzeltmesi (öğrenme döngüsü) ---
 few = {"days": [{"res": [["A", 0.3, 0]] * 10}]}
 chk("canlı düzeltme: <30 çözülmüş kayıtta faktör 1 (veri azken dokunma)", D.live_factor(few)[0] == 1.0)
-over = {"days": [{"res": [["A", 0.4, 0]] * 90 + [["B", 0.4, 1]] * 10}]}       # beklenen 40, gerçek 10 -> iddialı model (kayıt biçimi: [ad, p, tavan])
+over = {"days": [{"res": [["A", 0.4, 0]] * 9 + [["B", 0.4, 1]]} for _ in range(10)]}       # 10 gün; toplam beklenen 40, gerçek 10 -> iddialı model (kayıt biçimi: [ad, p, tavan])
 chk("canlı düzeltme: sürekli iddialı model küçültülür (faktör < 1, alt sınır 0,4)", 0.4 <= D.live_factor(over)[0] < 0.6)
-under = {"days": [{"res": [["A", 0.1, 1]] * 60 + [["B", 0.1, 0]] * 40}]}      # beklenen 10, gerçek 60 -> çekingen
+under = {"days": [{"res": [["A", 0.1, 1]] * 6 + [["B", 0.1, 0]] * 4} for _ in range(10)]}      # 10 gün; beklenen 10, gerçek 60 -> çekingen
 chk("canlı düzeltme: üst sınır 1,2 (aşırı büyütme yok)", D.live_factor(under)[0] == 1.2)
 oh = lambda t: 1 if t[2] > 0 else 0                                             # tavan öncesi: res = [ad, p, ilk tavan günü (0=yok)]
 one_day = {"days": [{"res": [["A", 0.3, 0]] * 90 + [["B", 0.3, 2]] * 10}]}      # tek günlük küme: beklenen 30, gerçek 10
 chk("canlı düzeltme (tavan öncesi): tek gün yetmez, faktör 1 (piyasa hareketine aşırı uyum yok)", D.live_factor(one_day, oh, 3)[0] == 1.0)
 three = {"days": [{"res": [["A", 0.3, 0]] * 30 + [["B", 0.3, 2]] * 3} for _ in range(3)]}
-chk("canlı düzeltme (tavan öncesi): 3 bağımsız gün sonra küçültülür", D.live_factor(three, oh, 3)[0] < 0.6)
+ten = {"days": three["days"] * 4}                                               # 12 bağımsız gün: tam ağırlık
+chk("canlı düzeltme (tavan öncesi): 12 bağımsız gün sonra küçültülür", D.live_factor(ten, oh, 3)[0] < 0.6)
+f3, f12 = D.live_factor(three, oh, 3)[0], D.live_factor(ten, oh, 3)[0]
+chk("canlı düzeltme: az günde faktör 1'e doğru küçülür (w = gün/10): 3 gün -> 1 + 0,3 (f - 1)", abs(f3 - (1 + 0.3 * ((9 + 8) / (29.7 + 8) - 1))) < 0.002 and f12 < f3 < 1.0)
+chk("canlı düzeltme (tavan): tek ya da iki gün yetmez (en az 3 gün), faktör 1", D.live_factor({"days": over["days"][:1]})[0] == 1.0 and D.live_factor({"days": over["days"][:2]})[0] == 1.0)
+chk("canlı düzeltme (tavan): 3 günde faktör 1 ile tam düzeltme arasında; aralık [0,4-1,2] korunur", 0.4 < D.live_factor({"days": over["days"][:3]})[0] < 1.0 and all(0.4 <= D.live_factor(x)[0] <= 1.2 for x in (over, under)))
 
 # --- dilime göre canlı kalibrasyon eğrisi ---
 chk("dilimli düzeltme: <30 kayıtta eğri yok (veri azken dokunma)", D.live_curve(few)[0] is None)
-mix = {"days": [{"res": [["A", 0.15, 0]] * 190 + [["A", 0.15, 1]] * 10 + [["B", 0.55, 1]] * 55 + [["B", 0.55, 0]] * 45}]}
+mix = {"days": [{"res": [["A", 0.15, 0]] * 19 + [["A", 0.15, 1]] + [["B", 0.55, 1]] * 6 + [["B", 0.55, 0]] * 4} for _ in range(10)]}
 cv, cb = D.live_curve(mix)
 chk("dilimli düzeltme: eğri üretilir", cv is not None and len(cv) >= 2)
 chk("dilimli düzeltme: eğri tekdüze (sıralama bozulmaz)", all(b[1] >= a[1] - 1e-9 for a, b in zip(cv, cv[1:])) and all(D.apply_cal(a / 100, cv) <= D.apply_cal((a + 1) / 100, cv) + 1e-9 for a in range(1, 98)))
@@ -228,9 +233,11 @@ chk("dilimli düzeltme: aşırı iddialı düşük dilim güçlü küçülür, i
 chk("dilimli düzeltme: tek çarpandan farklı (dilim bilgisi kullanılıyor)", abs(D.apply_cal(0.15, cv) - 0.15 * D.live_factor(mix)[0]) > 0.02)
 chk("dilimli düzeltme: sayı verilince eski davranış (p x faktör)", abs(D.apply_cal(0.3, 0.5) - 0.15) < 1e-12)
 chk("dilimli düzeltme: sonuç [0, 1] aralığında", all(0 <= D.apply_cal(x / 100, cv) <= 1 for x in range(0, 101)))
-under2 = {"days": [{"res": [["A", 0.15, 1]] * 120 + [["A", 0.15, 0]] * 80}]}
+under2 = {"days": [{"res": [["A", 0.15, 1]] * 12 + [["A", 0.15, 0]] * 8} for _ in range(10)]}
 cu, _ = D.live_curve(under2)
 chk("dilimli düzeltme: çekingen dilim en fazla %20 büyür (üst sınır)", D.apply_cal(0.15, cu) <= 0.15 * 1.2 + 1e-9)
 three2 = {"days": [{"res": [["A", 0.3, 0]] * 30 + [["B", 0.3, 2]] * 3} for _ in range(3)]}
+mix2 = {"days": mix["days"][:2]}
+chk("dilimli düzeltme: 3 günden azsa eğri yok; 10 günden azsa eğri 1'e doğru küçültülür", D.live_curve(mix2)[0] is None and (lambda c3, c10: D.apply_cal(0.15, c3) / 0.15 > D.apply_cal(0.15, c10) / 0.15)(D.live_curve({"days": mix["days"][:3]})[0], cv))
 chk("dilimli düzeltme (tavan öncesi): tek gün yetmez, eğri yok", D.live_curve(one_day, oh, 3)[0] is None and D.live_curve(three2, oh, 3)[0] is not None)
 sys.exit(0 if ok else 1)

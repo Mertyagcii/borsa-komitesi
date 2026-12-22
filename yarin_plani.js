@@ -49,14 +49,23 @@ function healthChecks(ctx) {
   else if (tavanToday && lastTrade && tavanToday.asof < lastTrade) out.push({id: "tavan_bayat", text: `Tavan tahmini bayat: ${tavanToday.asof} (son işlem günü ${lastTrade})`});
   if (tavanModel && tavanModel.dataTo) { const age = (Date.parse(now.date) - Date.parse(tavanModel.dataTo)) / 864e5; if (age > 21) out.push({id: "tavan_model_eski", text: `Tavan modelinin eğitim verisi ${fmt(age)} gün eski (${tavanModel.dataTo}); haftalık yenileme çalışmadı`}); }
   const days = (tavanLive && tavanLive.days || []).filter(d => d.res && d.res.length), all = days.flatMap(d => d.res);
-  for (const [lo, hi] of [[0.1, 0.2], [0.2, 0.4], [0.4, 1.01]]) { const xs = all.filter(x => x[1] >= lo && x[1] < hi); if (xs.length >= 30) { const real = xs.reduce((a, x) => a + x[2], 0) / xs.length, pred = xs.reduce((a, x) => a + x[1], 0) / xs.length; if (Math.abs(real - pred) > 0.15) out.push({id: `tavan_kalibrasyon_${lo}`, text: `Tavan kalibrasyonu bozuk: %${fmt(lo * 100)}–${fmt(Math.min(hi, 1) * 100)} bandında tahmin ${pc(pred)}, gerçekleşen ${pc(real)} (${xs.length} gözlem)`}); } }
+  /* Canlı bozulma: TEK TANIM (model_kapisi.py ile aynı): son 30 gün, yüksek bantta gerçek/iddia oranı; <0,75 uyarı, <0,6 ya da >1,6 alarm; histerezis model_kapisi.json'daki durumdan gelir. */
+  const bozulma = (id, label, kapiId, days, lo) => {
+    const k = ((ctx.kapi && ctx.kapi.alarm) || []).find(a => a.id === kapiId);
+    if (k) { if (k.durum === "uyari" || k.durum === "alarm") out.push({id, text: `${label} bozulma ${k.durum === "alarm" ? "ALARMI" : "uyarısı"}: ${k.ayr}`}); return; }
+    const ds = (days || []).filter(d => d.res && d.res.length).slice(-30), xs = ds.flatMap(d => d.res).filter(x => x[1] >= lo);   // model_kapisi.json yoksa aynı eşiklerle yedek hesap (histerezissiz)
+    if (xs.length < 60 || new Set(ds.filter(d => d.res.some(x => x[1] >= lo)).map(d => d.d)).size < 10) return;
+    const pred = xs.reduce((a, x) => a + x[1], 0) / xs.length, real = xs.filter(x => x[2] > 0).length / xs.length, r = pred ? real / pred : null;
+    if (r != null && (r < 0.75 || r > 1.6)) out.push({id, text: `${label} bozulma ${r < 0.6 || r > 1.6 ? "ALARMI" : "uyarısı"}: son ${ds.length} günde iddia ${pc(pred)}, gerçek ${pc(real)} (oran ${fmt(r, 2)}; ${xs.length} gözlem)`});
+  };
+  bozulma("tavan_bozulma", "Tavan modeli", "tavan_bozulma", days, 0.20);
   /* tavan ÖNCESİ model: tazelik ve canlı kalibrasyon (3 günlük pencere sonuçları) */
   const {onsetToday, onsetModel, onsetLive} = ctx;
   if (onsetModel && !onsetToday) out.push({id: "onset_gunluk_yok", text: "Tavan öncesi günlük tahmin üretilmedi (tavan_onset_today.json yok)"});
   else if (onsetToday && lastTrade && onsetToday.asof < lastTrade) out.push({id: "onset_bayat", text: `Tavan öncesi tahmin bayat: ${onsetToday.asof} (son işlem günü ${lastTrade})`});
   if (onsetModel && onsetModel.dataTo) { const age = (Date.parse(now.date) - Date.parse(onsetModel.dataTo)) / 864e5; if (age > 21) out.push({id: "onset_model_eski", text: `Tavan öncesi modelin eğitim verisi ${fmt(age)} gün eski (${onsetModel.dataTo})`}); }
   const oall = ((onsetLive && onsetLive.days) || []).filter(d => d.res && d.res.length).flatMap(d => d.res);
-  for (const [lo, hi] of [[0.12, 0.22], [0.22, 1.01]]) { const xs = oall.filter(x => x[1] >= lo && x[1] < hi); if (xs.length >= 40) { const real = xs.filter(x => x[2] > 0).length / xs.length, pred = xs.reduce((a, x) => a + x[1], 0) / xs.length; if (Math.abs(real - pred) > 0.10) out.push({id: `onset_kalibrasyon_${lo}`, text: `Tavan öncesi kalibrasyon bozuk: %${fmt(lo * 100)}–${fmt(Math.min(hi, 1) * 100)} bandında tahmin ${pc(pred)}, gerçekleşen ${pc(real)} (${xs.length} gözlem)`}); } }
+  bozulma("onset_bozulma", "Tavan öncesi modeli", "onset_bozulma", (onsetLive && onsetLive.days) || [], 0.12);
   return out;
 }
 function updateIssues(found) { // açık/kapanan sorun defteri
@@ -248,7 +257,7 @@ function main() {
   state.sb = state.sb || {}; state.sb[now.date] = Object.fromEntries(sb.map(r => [r.id, [r.n, Math.round(r.ex * 100) / 100]])); { const ks = Object.keys(state.sb).sort(); ks.slice(0, Math.max(0, ks.length - 90)).forEach(k => delete state.sb[k]); }
 
   // sistem sağlığı ve açık sorunlar
-  const found = healthChecks({health: P.health, tavanToday: tToday, tavanModel: tModel, tavanLive: tLive, forecast, flive, lastTrade, liveSum: P.liveSum, onsetToday: oToday, onsetModel: oModel, onsetLive: oLive});
+  const found = healthChecks({health: P.health, tavanToday: tToday, tavanModel: tModel, tavanLive: tLive, forecast, flive, lastTrade, liveSum: P.liveSum, onsetToday: oToday, onsetModel: oModel, onsetLive: oLive, kapi: read("model_kapisi.json", null)});
   const closedNow = updateIssues(found);
   L.push("", "**🛠 Sistem sağlığı**");
   const open = Object.entries(state.issues);

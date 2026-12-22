@@ -1,20 +1,24 @@
-﻿# TradingOfis'i GitHub Pages'te yayinlama / guncelleme
+﻿# TradingOfis (Endeksa) — yayın ve işleyiş
 
-Yayin: `main` dalina yapilan her push siteyi otomatik gunceller (Actions). Veri 15 dakikada bir kendiliginden yenilenir.
+Yayın: `main` dalına yapılan her push siteyi otomatik günceller (GitHub Actions → Pages, ~10 dk). Canlı: https://mertyagcii.github.io/borsa-komitesi/ (push sonrası Ctrl+F5).
 
-Dosyalar: fetcher.py, news.py, history.py, research.py, build_site.py, core.js (efsane mantigi), engine_core.js + engine.js (sanal portfoyler),
-signals.js (karne), template.html, requirements.txt, .github/workflows/pages.yml
-Actions tarafindan guncellenenler: history.json (gunluk), research.json (haftalik), picks.json, snapshots.json, portfolios.json (her is gunu kapanisinda).
+## Zamanlanmış akışlar (.github/workflows)
+- **pages.yml** — 15 dakikada bir veri yenileme + site yayını; sabah 06:42–09:42 TR başlatma. `zincir.yml` kendini sürdürür. Testler yalnız push'ta çalışır (zamanlanmışta atlanır); başarısız test yayını durdurur.
+- **research.yml** — her gün 20:41 TR (borsa kapanışından sonra): `cache/ohlcv_wide.pkl` ile modelleri **günlük** yeniden eğitir (tavan, tavan öncesi, yön, gün içi), önce `model_kapisi.py snapshot`, sonra `compare`: yeni model belirgin kötüyse önceki korunur. Başarısız eğitim adımı `cache/basarisiz.txt`'e yazılır; `veri_polisi.py` bunu raporlar.
+- **deney.yml** — her gece 23:30 TR: `deney_kosucu.py` aday özellik deneylerini (deneyler/e*.py) ileri doğrulamayla sınar. Otomatik terfi YOK; sonuç `deney_raporu.json`.
+- **bildirim-testi.yml** — Telegram bildirim denemesi.
 
-Is gunu kapanisindan sonra (18:45 TR): once history.json yenilenir (endeksin son cubugu bugune ulasinca), sonra
-  - signals.js: komitenin kararlarini picks.json'a yazar (karne)
-  - engine.js: sanal portfoylerde dunku emirleri bugunun acilisinda doldurur, stop/hedefleri kontrol eder, NAV yazar, yarin icin emir uretir.
+## Önemli dosyalar
+- Site: `template.html` → `build_site.py` → `site/index.html`. Mantık: core.js, engine_core.js, engine.js, signals.js, yarin_plani.js.
+- Modeller: `tavan_model.py`, `tavan_onset.py`, `tavan_daily.py` (canlı puanlama + canlı kalibrasyon), yön/gün içi modelleri.
+- Denetim: `model_kapisi.py` (kapı + bozulma alarmı: oran <0,75 uyarı, <0,6 alarm), `veri_polisi.py`, `ozellik_denetimi.py` (canlı ↔ eğitim özellik uyumu), `global_veri.py`.
+- Üretilen JSON'lar (model_kapisi, model_gecmis, deney_*, ozellik_denetimi) sitede ayrı sayfa olarak gösterilmez; özet `veri_polisi.json` üzerinden gelir (sade çıktı tercihi).
 
-Telegram uyarisi (istege bagli, en sona birakildi): GitHub deposunda Settings > Secrets and variables > Actions:
-  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID  -> tanimlaninca her kapanista yeni "guclu aday" varsa mesaj gelir.
+## Bilinen sınırlar
+- Evren bugünün likit hisselerinden seçilir (geçmişte elenenler yok): tavan/getiri modellerinde hayatta kalma yanlılığı olabilir.
+- Canlı tavan iddiası geçmiş testten yüksek çıkabilir; olasılıklar sıralama olarak okunmalı. Eğitim amaçlıdır, yatırım tavsiyesi değildir.
 
-Yerel: python server.py -> http://localhost:8765 ; research.py ilk kez 6-8 dk surer (3 yillik gunluk veri ceker, cache/ icinde saklanir).
+## Yerel
+`python build_site.py ; python tests/run_tests.py` (hızlı: --quick; ~10–25 dk). Yerelde `python tavan_model.py` vb. çalıştırmak cache/JSON'ları ezer; commit etmeyin.
 
-## Testler
-- Yerelde: python build_site.py ; python tests/run_tests.py   (hizli: --quick). GitHub Actions'ta her push'ta calisir (zamanlanmis calismalarda atlanir); basarisizsa yayin durur.
-- Kapsam: statik kontroller, cekirdek mantik (tests/core_test.js), tum sayfalar (tarayici), islevsel testler (tests/inject_func.js).
+Telegram uyarısı (isteğe bağlı): GitHub Settings > Secrets > Actions: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.

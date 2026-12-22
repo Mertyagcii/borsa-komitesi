@@ -1,4 +1,4 @@
-"""Günlük tavan adayları (kapanıştan sonra, günde bir kez; saniyeler): tavan_model.json'daki (haftalık eğitilen, ileri doğrulamalı, kalibre) modelle
+"""Günlük tavan adayları (kapanıştan sonra, günde bir kez; saniyeler): tavan_model.json'daki (research.yml'de her koşuda/günlük eğitilen, ileri doğrulamalı, kalibre) modelle
 "bir sonraki seansta tavan kapatır mı?" olasılığı üretir -> tavan_today.json. Aynı gün tahminleri tavan_live.json'a kaydedilir, ertesi gün gerçekle skorlanır (canlı karne).
 Durum: tavan_state.json = son 60 işlem gününün tavan kapatan hisseleri (seri ve son 20/60 gün sayısı buradan). Tohum: mtf_log.json kapanışlarından (getiri >= %9,5).
 Yalnız kapanış sonrası veriyle çalışır: data.json kapanışları history.json'ın son kapanışıyla uyuşmuyorsa (seans içi) hiçbir şey yapmaz.
@@ -78,35 +78,48 @@ def interp(pts, x):
 CAL_MIN_N = 30      # canlıda çözülmüş en az bu kadar tahmin olmadan düzeltme yok
 CAL_PRIOR = 8.0     # "beklenen tavan sayısı" cinsinden önsel ağırlık: az veride faktör 1'e yakın kalır
 CAL_RANGE = (0.4, 1.2)
+CAL_MIN_DAYS = 3    # en az bu kadar BAĞIMSIZ gün (çözülmüş kayıt günü); tek günlük küme piyasa hareketiyle birlikte oynar
+CAL_SHRINK_DAYS = 10.0   # faktör 1'e doğru küçültme: w = min(1, gün / 10); 10 günden azsa düzeltme kısmen uygulanır
 
 
-def live_factor(live, hit=lambda t: t[2], min_days=1):
+def res_days(live):
+    """Çözülmüş (sonucu gelmiş, boş olmayan) kayıt günü sayısı: etkin bağımsız örnek, kayıt sayısı değil gün sayısıdır."""
+    return sum(1 for e in (live or {}).get("days", []) if e.get("res"))
+
+
+def shrink_w(nd):
+    """Gün sayısına göre küçültme ağırlığı: w = min(1, gün / 10). Az gün -> faktör 1'e yakın (düzeltme kısmen uygulanır)."""
+    return min(1.0, nd / CAL_SHRINK_DAYS)
+
+
+def live_factor(live, hit=lambda t: t[2], min_days=CAL_MIN_DAYS):
     """Canlı kalibrasyon düzeltmesi: gerçekleşen tavan / model beklentisi (çözülmüş canlı kayıtlar). Model olasılığı (pm) bu faktörle çarpılır.
-    Öğrenme döngüsü: model sürekli iddialıysa (Ders Defteri'nin bulduğu) gösterilen olasılık otomatik küçülür; veri azken 1'e yakın kalır."""
-    n = hits = nd = 0; sp = 0.0
+    Öğrenme döngüsü: model sürekli iddialıysa (Ders Defteri'nin bulduğu) gösterilen olasılık otomatik küçülür; veri azken 1'e yakın kalır.
+    Etkin örnek GÜN sayısıdır: en az CAL_MIN_DAYS (3) bağımsız gün aranır (min_days daha büyükse o), faktör aralığı CAL_RANGE korunur ve
+    gün sayısı 10'dan azsa faktör 1'e doğru küçültülür (w = min(1, gün/10)): f' = 1 + w (f - 1)."""
+    n = hits = 0; sp = 0.0
+    nd = res_days(live)
     for e in (live or {}).get("days", []):
-        if e.get("res"):
-            nd += 1
         for t in e.get("res", []):
             n += 1; hits += hit(t); sp += t[1]
-    if n < CAL_MIN_N or nd < min_days:     # tek günlük küme piyasa hareketiyle birlikte oynar: bağımsız gün sayısı da aranır
+    if n < CAL_MIN_N or nd < max(min_days, CAL_MIN_DAYS):     # tek günlük küme piyasa hareketiyle birlikte oynar: bağımsız gün sayısı da aranır
         return 1.0, n
     f = (hits + CAL_PRIOR) / (sp + CAL_PRIOR)
-    return round(min(max(f, CAL_RANGE[0]), CAL_RANGE[1]), 3), n
-
+    f = min(max(f, CAL_RANGE[0]), CAL_RANGE[1])
+    return round(1.0 + shrink_w(nd) * (f - 1.0), 3), n
 CAL_EDGES = [0.0, 0.05, 0.10, 0.20, 0.40, 1.01]   # olasılık dilimleri (model olasılığı pm)
 CAL_BIN_MIN = 15      # dilimde en az bu kadar çözülmüş tahmin yoksa o dilim genel faktöre yaslanır
 CAL_BIN_PRIOR = 20.0  # dilim düzeltmesinin genel faktöre çekildiği "sanal gözlem" sayısı (az veride genel faktör geçerli)
 
 
-def live_curve(live, hit=lambda t: t[2], min_days=1):
+def live_curve(live, hit=lambda t: t[2], min_days=CAL_MIN_DAYS):
     """Dilime göre canlı kalibrasyon: tek çarpan yerine model olasılığı -> düzeltilmiş olasılık eğrisi.
     Her dilimin gerçek isabet oranı genel faktöre doğru çekilir (az veride genel faktör), sonra eğri tekdüze yapılır (sıralama bozulmaz).
     Dönüş: (eğri [[x, y], ...] ya da None, dilim özeti listesi). Veri yetersizse (None, [])."""
     fg, n_all = live_factor(live, hit, min_days)
     if n_all < CAL_MIN_N:
         return None, []
-    if fg == 1.0 and sum(1 for e in (live or {}).get("days", []) if e.get("res")) < min_days:
+    if res_days(live) < max(min_days, CAL_MIN_DAYS):
         return None, []
     rows = [(t[1], hit(t)) for e in (live or {}).get("days", []) for t in e.get("res", [])]
     knots, info = [], []
@@ -120,6 +133,7 @@ def live_curve(live, hit=lambda t: t[2], min_days=1):
         else:
             y = (hits + CAL_BIN_PRIOR * fg * x) / (nb + CAL_BIN_PRIOR); w = nb + CAL_BIN_PRIOR
             y = min(max(y, CAL_RANGE[0] * x), CAL_RANGE[1] * x)
+            y = x * (1.0 + shrink_w(res_days(live)) * (y / x - 1.0)) if x else y     # az günde dilim düzeltmesi de 1'e doğru küçültülür (w = min(1, gün/10))
         knots.append([x, y, w]); info.append([lo, round(min(hi, 1.0), 2), nb, round(x, 4), round(hits / nb, 4) if nb else None, round(y / x, 3) if x else None])
     blocks = []                                  # ağırlıklı tekdüze (azalmayan) eğri: ihlal eden komşu bloklar havuzlanır
     for x, y, w in knots:
@@ -297,7 +311,7 @@ def run(site, root=HERE, now=None, force=False):
     if do_onset:
         olive = jload(root / "tavan_onset_live.json") or {"days": []}
         onset_resolve(olive, state["days"], stocks)
-        ocal, ocal_n = live_factor(olive, hit=lambda t: 1 if t[2] > 0 else 0, min_days=3)    # res = [ad, p, ilk tavan günü (0=yok), ...]
+        ocal, ocal_n = live_factor(olive, hit=lambda t: 1 if t[2] > 0 else 0, min_days=CAL_MIN_DAYS)    # res = [ad, p, ilk tavan günü (0=yok), ...]
         ocurve, ocal_bins = live_curve(olive, hit=lambda t: 1 if t[2] > 0 else 0, min_days=3)
         orows = onset_score(stocks, state["days"], hist, omodel, len(hit), ocurve or ocal)
         evt = jload(root / "tavan_olay_today.json") or {}

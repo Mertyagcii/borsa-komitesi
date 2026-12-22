@@ -1,4 +1,4 @@
-"""Tavan ÖNCESİ model (haftalık eğitim, research.yml): "son 5 günde tavan kapatmamış hisse, önümüzdeki 3 işlem günü içinde tavan kapatır mı?"
+"""Tavan ÖNCESİ model (günlük eğitim: research.yml her koşuda yeniden eğitir): "son 5 günde tavan kapatmamış hisse, önümüzdeki 3 işlem günü içinde tavan kapatır mı?"
 Soru "tavan serisi henüz başlamadı, başlayabilir mi" sorusudur (tavan_model.py ise "tavan olan yarın da olur mu" der). Çıktı: tavan_onset.json (başarım,
 kalibrasyon, risk/senaryo bantları, katsayılar, model). Günlük puanlama ve canlı karne: tavan_daily.py (aynı özellik tanımları, features_live).
 Özellikler canlıda data.json + history.json + tavan_state.json'dan hesaplanabilenlerle sınırlıdır (aynı tanım iki yerde).
@@ -82,8 +82,24 @@ def walk_forward(L, feats, block=40, min_train=250, l2=5.0):
         Xtr, Xte = np.clip(tr[feats].to_numpy(), lo, hi), np.clip(te[feats].to_numpy(), lo, hi)
         mu, sd = Xtr.mean(axis=0), np.where(Xtr.std(axis=0) == 0, 1, Xtr.std(axis=0))
         b = T.fit_logit((Xtr - mu) / sd, tr.y.to_numpy(), l2=l2)
-        te = te.copy(); te["raw"] = T.predict(b, (Xte - mu) / sd); out.append(te)
+        te = te.copy(); te["raw"] = T.predict(b, (Xte - mu) / sd); te["blk"] = i; out.append(te)
     return pd.concat(out) if out else None
+
+
+def nested_calibration(O, min_n=5000, min_pos=50):
+    """DÜRÜST ÖLÇÜM (tavan_model.py ile aynı yaklaşım): kalibre olasılık, izotonik düzeltmeyi YALNIZ önceki bloklardan öğrenir (blk sütunu); böylece bantlar kendi üzerinde
+    ayarlanıp 'mükemmel' görünmez. Etiket 3 gün ileriye baktığı için önceki blokların son günleri (mevcut bloktan <6 takvim günü önce) düzeltmeye alınmaz.
+    Dönüş: (O iç içe tahminli 'p' sütunuyla; ilk bloklar önceki veri yetersizse düşer, False ise O değişmeden ve 'p' YOK)."""
+    nest = []
+    for blk in sorted(O.blk.unique()):
+        cur = O[O.blk == blk].copy()
+        prev = O[(O.blk < blk) & (O.date < cur.date.min() - pd.Timedelta(days=6))]
+        if len(prev) < min_n or prev.y.sum() < min_pos:
+            continue
+        cur["p"] = T.apply_iso(T.pav_calibration(prev.raw.to_numpy(), prev.y.to_numpy()), cur.raw.to_numpy()); nest.append(cur)
+    if not nest:
+        return O, False
+    return pd.concat(nest), True
 
 
 def r2(x):
@@ -100,9 +116,16 @@ def main(argv=None):
     if O is None or len(O) < 5000:
         print("yetersiz veri"); return 0
     base = float(O.y.mean())
-    iso = T.pav_calibration(O.raw.to_numpy(), O.y.to_numpy())
-    O["p"] = T.apply_iso(iso, O.raw.to_numpy())
-    m = {"n": int(len(O)), "base": round(base, 4), "auc": r2(T.auc(O.y, O.raw)), "brier": round(float(np.mean((O.p - O.y) ** 2)), 5), "brierBase": round(float(np.mean((base - O.y) ** 2)), 5)}
+    iso = T.pav_calibration(O.raw.to_numpy(), O.y.to_numpy())      # yayındaki model: tüm örneklem dışı tahminlerden öğrenilir
+    m = {"n": int(len(O)), "base": round(base, 4), "auc": r2(T.auc(O.y, O.raw))}
+    O, nested = nested_calibration(O)
+    if nested:
+        m.update({"calNested": True, "nNested": int(len(O)), "aucRawNested": r2(T.auc(O.y, O.raw)), "brierRawNested": round(float(np.mean((O.raw - O.y) ** 2)), 5)})
+    else:
+        O["p"] = T.apply_iso(iso, O.raw.to_numpy()); m["calNested"] = False
+    base = float(O.y.mean())           # taban oranı iç içe değerlendirilen örnek üzerinden (Brier tabanı aynı örnekte)
+    m["base"] = round(base, 4)
+    m["brier"] = round(float(np.mean((O.p - O.y) ** 2)), 5); m["brierBase"] = round(float(np.mean((base - O.y) ** 2)), 5)
     m["brierSkill"] = round(1 - m["brier"] / m["brierBase"], 4)
     bands = []
     for lo, hi in BANDS:

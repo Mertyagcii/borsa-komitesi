@@ -77,7 +77,7 @@ def welch_t(a, b):
     return (sum(a) / len(a) - sum(b) / len(b)) / se if se > 0 else None
 
 
-def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None, oz=None):
+def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None, oz=None, tavan=None):
     today = today or datetime.now(TR).date()
     out = []
 
@@ -145,8 +145,25 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None, oz
         else:
             nr = (ret or (0, 0))[1]; no = (onay or (0, 0))[1]
             add("supheci_karne", "Şüpheci Denetçi isabeti", "tamam", f"henüz ölçülmedi: ileri 5 günü dolan karar günü ret {nr}, onay {no} (her biri için en az 8 gerekir)")
-    for a in (kapi or {}).get("alarm", []):
-        add(a["id"], "Canlı bozulma: " + ("tavan modeli" if a["id"].startswith("tavan") else "tavan öncesi modeli"), "uyarı" if a["durum"] == "alarm" else "tamam", a["ayr"])
+    for a in (kapi or {}).get("alarm", []):   # tek tanım model_kapisi.py'de: oran <0,75 uyari, <0,6 / >1,6 alarm (histerezisli)
+        ad = "Canlı bozulma: " + ("tavan modeli" if a["id"].startswith("tavan") else "tavan öncesi modeli")
+        if a["durum"] in ("uyari", "alarm"):
+            add(a["id"], ad, "uyarı", ("ALARM: " if a["durum"] == "alarm" else "UYARI: ") + a["ayr"])
+        else:
+            add(a["id"], ad, "tamam", a["ayr"])
+    if tavan is not None:   # tavan_daily.py çıktıları (tavan_today.json / tavan_state.json / tavan_onset_today.json): son fiyat barından >=2 iş günü geride ise günlük puanlama çalışmamış
+        try:
+            lastbar = date.fromisoformat(oh["dates"][-1])
+            geri = []
+            for ad_, j in (("tavan_today", tavan.get("today")), ("tavan_state", tavan.get("state")), ("tavan_onset_today", tavan.get("onset"))):
+                if not j or not j.get("asof"):
+                    geri.append(f"{ad_} yok")
+                elif bdays_between(date.fromisoformat(j["asof"]), lastbar) >= 2:
+                    geri.append(f"{ad_} {j['asof']}")
+            add("tavan_gunluk_tazelik", "Tavan günlük puanlaması güncel mi", "uyarı" if geri else "tamam",
+                ("tavan_daily.py çıktısı bayat/eksik (son fiyat barı " + lastbar.isoformat() + "): " + ", ".join(geri) + " — günlük puanlama çalışmamış olabilir") if geri else f"günlük tavan çıktıları son fiyat barıyla uyumlu (son bar {lastbar.isoformat()})")
+        except Exception:
+            add("tavan_gunluk_tazelik", "Tavan günlük puanlaması güncel mi", "uyarı", "tavan günlük çıktılarının tarihi okunamadı")
     if oz and oz.get("durum") in ("tamam", "uyari"):
         add("ozellik_uyumu", "Canlı ve eğitim özellikleri aynı mı", "uyarı" if oz["durum"] == "uyari" else "tamam", oz.get("ayr", ""))
     bf = (kapi or {}).get("basarisiz") or []
@@ -178,7 +195,8 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None, oz
 
 def main():
     oh, long, fc, live = rd("ohlcv.json"), rd("ohlcv_long.json"), rd("forecast.json"), rd("forecast_live.json")
-    cs = checks(oh, long, fc, live, ports=rd("portfolios.json"), macro=rd("macro_research.json"), kapi=rd("model_kapisi.json"), oz=rd("ozellik_denetimi.json"))
+    cs = checks(oh, long, fc, live, ports=rd("portfolios.json"), macro=rd("macro_research.json"), kapi=rd("model_kapisi.json"), oz=rd("ozellik_denetimi.json"),
+                tavan={"today": rd("tavan_today.json"), "state": rd("tavan_state.json"), "onset": rd("tavan_onset_today.json")})
     warn = [c for c in cs if c["durum"] == "uyarı"]
     res = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "durum": "uyarı" if warn else "tamam", "uyari": len(warn), "checks": cs}
     (HERE / "veri_polisi.json").write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
