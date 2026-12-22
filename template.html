@@ -574,7 +574,17 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 [data-theme=light] .m-k .l,[data-theme=light] .bt-t small{color:#5b6572!important}
 .m-k,.m-bar,.cand{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .m-k:hover,.m-bar:hover,.cand:hover{transform:perspective(1100px) translateY(-3px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
-</style>
+/* SADE: daha küçük kart, sayı ve ikon; daha az renk */
+.bt-ic{width:36px;height:36px;border-radius:11px;box-shadow:none;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+.bt-ic svg{width:18px;height:18px}
+.bt-big{font-size:20px}
+.bt-card{padding:11px 14px;border-top-color:rgba(255,255,255,.1);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 14px 24px -22px rgba(0,0,0,.9)}
+.bt-t small{font-size:11px;letter-spacing:.04em}
+.bt-sub{font-size:12px}
+.bt-grid{gap:18px}.bt-col{gap:8px}
+.mp-hd h1{font-size:22px!important}
+.m-k .n{font-size:24px}
+.m-card,.m-k,.m-bar{box-shadow:0 14px 24px -22px rgba(0,0,0,.9)}</style>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -2500,7 +2510,7 @@ function renderAna() {
   const mx = Math.max(0.1, ...bins.map(r => Math.max(r.pred, r.k / r.n))), X = i => bins.length > 1 ? i * W / (bins.length - 1) : W / 2, Y = v => H - 15 - v / mx * (H - 40);
   const pts = bins.map((r, i) => [X(i), Y(r.k / r.n)]), ref = bins.map((r, i) => [X(i), Y(r.pred)]);
   const smooth = ps => ps.map((q, i) => i ? `C ${((ps[i - 1][0] + q[0]) / 2).toFixed(1)} ${ps[i - 1][1].toFixed(1)}, ${((ps[i - 1][0] + q[0]) / 2).toFixed(1)} ${q[1].toFixed(1)}, ${q[0].toFixed(1)} ${q[1].toFixed(1)}` : `M ${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(" ");
-  const chart = bins.length > 1 ? `<svg viewBox="-10 -10 320 175" style="width:100%;height:auto;margin-top:8px;overflow:visible" role="img" aria-label="Tavan modeli: iddia edilen olasılık ve gerçekleşen oran, olasılık dilimine göre"><defs><linearGradient id="anln" x1="0" x2="1"><stop offset="0" stop-color="#ff9f1c"/><stop offset="1" stop-color="#c6f432"/></linearGradient><linearGradient id="anfl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c6f432" stop-opacity=".35"/><stop offset="1" stop-color="#c6f432" stop-opacity="0"/></linearGradient></defs>
+  const chart = bins.length > 1 ? `<svg viewBox="-10 -10 320 175" style="width:100%;height:auto;max-height:90px;margin-top:4px;overflow:visible" role="img" aria-label="Tavan modeli: iddia edilen olasılık ve gerçekleşen oran, olasılık dilimine göre"><defs><linearGradient id="anln" x1="0" x2="1"><stop offset="0" stop-color="#ff9f1c"/><stop offset="1" stop-color="#c6f432"/></linearGradient><linearGradient id="anfl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c6f432" stop-opacity=".35"/><stop offset="1" stop-color="#c6f432" stop-opacity="0"/></linearGradient></defs>
     <path d="${smooth(ref)}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 5"/>
     <path d="${smooth(pts)} L ${W} ${H} L 0 ${H} Z" fill="url(#anfl)"/><path d="${smooth(pts)}" fill="none" stroke="url(#anln)" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 8px rgba(198,244,50,.6))"/>
     ${pts.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6" fill="#0b0e12" stroke="#c6f432" stroke-width="3"/>`).join("")}</svg><div style="display:flex;justify-content:space-between" class="m-sub"><span>düşük olasılık dilimi</span><span>yüksek dilim</span></div>` : '<div class="m-sub" style="margin-top:8px">Canlı kayıt toplanıyor.</div>';
@@ -2534,17 +2544,12 @@ function renderAna() {
       <section class="bt-col"><div class="bt-h"><span class="bt-dot" style="background:#ff9f1c"></span><b>Bugün</b><span>ne oldu</span></div>${todayCards}</section>
       <section class="bt-col"><div class="bt-h"><span class="bt-dot" style="background:#c6f432"></span><b>Yarın</b><span>ne planlandı</span></div>${tomCards}</section>
     </div>
-    <details class="m-card bt-trust" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:17px">Tahminlerimize ne kadar güvenmeli? <span class="m-sub" style="font-weight:500">karne, canlı kalibrasyon, son durum (açmak için basın)</span></summary>
-      <div class="m-cols" style="margin-top:12px"><section class="m-col m-c1">
-        <div class="m-card"><div class="m-h">Karne dağılımı</div>${K && nTot ? `<div style="position:relative;margin-top:6px"><svg viewBox="0 0 400 215" style="width:100%;height:auto;display:block" role="img" aria-label="Karne: ${K.good} tutuyor, ${K.bad} tutmuyor, ${K.mixed || 0} karışık, ${K.wait} sonuç bekliyor">${anGaugeArcs([[K.good, "#c6f432"], [K.mixed || 0, "#ff9f1c"], [K.bad, "#ff4d4f"], [K.wait, "#8b5cf6"]])}</svg><div style="position:absolute;left:0;right:0;bottom:6px;text-align:center"><div style="font-size:38px;font-weight:800;line-height:1">${K.good} / ${nTot}</div><div class="m-sub" style="font-size:13px;margin-top:4px">iddia tutuyor</div></div></div>
-          <div class="m-chips"><span style="background:rgba(198,244,50,.16);color:#c6f432">✓ tutuyor ${K.good}</span><span style="background:rgba(255,159,28,.2);color:#ffc266">◐ karışık ${K.mixed || 0}</span><span style="background:rgba(255,77,79,.18);color:#ff8a8c">✕ tutmuyor ${K.bad}</span><span style="background:rgba(139,92,246,.22);color:#c4b0ff">… bekliyor ${K.wait}</span></div>` : '<div class="m-sub" style="margin-top:8px">Karne özeti bir sonraki günlük güncellemeyle gelir.</div>'}</div>
-      </section><section class="m-col m-c3">
-        <div class="m-card" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:center;gap:14px"><div class="m-bar" style="padding:0;border:0;background:none"><div class="ic" style="width:60px;height:60px;background:#c6f432;color:#10170a;box-shadow:0 0 26px rgba(198,244,50,.4)">${anSvg("bars", 28)}</div></div><div><div class="m-h" style="font-size:19px">Canlı kalibrasyon</div><div class="m-sub">tavan modelleri: iddia ↔ gerçek</div></div></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${cal("m-lime", "Tavan iddiası", tc)}${cal("m-red", "Öncesi iddiası", oc)}</div></div>
-        <div class="m-card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="m-h">İddia ve gerçek: dilime göre</div><span class="m-sub">kesikli: iddia</span></div>${chart}</div>
-        <div class="m-card" style="display:flex;flex-direction:column;gap:12px"><div class="m-h">Son durum</div>
-          ${K && (K.goodL.length || K.badL.length) ? karneItems(K, 3) : `<div class="m-st"><div class="ic" style="background:#c6f432;color:#10170a">${anSvg("ok", 18)}</div><div style="flex:1">Veri: ${esc(DH ? DH.label : "–")}</div></div>`}</div>
-      </section></div></details>
+    <details class="m-card bt-trust" style="margin-top:14px;padding:12px 16px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Tahminlerimize ne kadar güvenmeli? <span class="m-sub" style="font-weight:500">(açmak için basın)</span></summary>
+      <div class="bt-trust-in" style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:start">
+        <div><div class="m-sub">Karne</div>${K && nTot ? `<div style="font-size:22px;font-weight:800;line-height:1.2">${K.good} / ${nTot} <span class="m-sub" style="font-weight:500">tutuyor</span></div><div class="m-sub">karışık ${K.mixed || 0} · tutmuyor ${K.bad} · bekliyor ${K.wait}</div>` : '<div class="m-sub">Yarınki güncellemeyle gelir.</div>'}</div>
+        <div><div class="m-sub">Tavan iddiası → gerçek</div><div style="font-size:22px;font-weight:800;line-height:1.2">${tc ? tavPct(tc.pred, 0) + " → " + tavPct(tc.real, 0) : "–"}</div><div class="m-sub">tavan öncesi: ${oc ? tavPct(oc.pred, 0) + " → " + tavPct(oc.real, 0) : "kayıt toplanıyor"}</div></div>
+        <div style="max-width:220px"><div class="m-sub">Dilime göre (kesikli: iddia)</div>${chart}</div>
+      </div></details>
     ${anPlanHtml()}
     <div class="m-foot">${esc(TAVT && TAVT.asof || "")} kapanış verisi. Eğitim amaçlı, yatırım tavsiyesi değil; renkler kâr/zarar değil kanıt durumunu gösterir.</div>
   </main></div>`;
