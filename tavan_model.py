@@ -112,6 +112,48 @@ def wilson(k, n, z=1.96):
     return [round(max(0, c - h), 4), round(min(1, c + h), 4)]
 
 
+def cluster_ci(dates, y, boot=500, seed=11, z=1.96):
+    """Gün-kümeli (gün-blok bootstrap) %95 aralık: aynı günün hisseleri ortak piyasa şokuna bağlı olduğundan Wilson'ın bağımsızlık varsayımı aralığı daraltır.
+    Günler yeniden örneklenir, oran = toplam başarı / toplam gözlem. 5'ten az gün varsa Wilson'a düşer."""
+    y = np.asarray(y, dtype=float); n = len(y)
+    if n == 0:
+        return [None, None]
+    _, inv = np.unique(np.asarray(dates), return_inverse=True)
+    nd = inv.max() + 1
+    if nd < 5:
+        return wilson(int(y.sum()), n)
+    k = np.bincount(inv, weights=y, minlength=nd); c = np.bincount(inv, minlength=nd).astype(float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, nd, size=(boot, nd))
+    r = k[idx].sum(axis=1) / c[idx].sum(axis=1)
+    return [round(float(np.percentile(r, 2.5)), 4), round(float(np.percentile(r, 97.5)), 4)]
+
+
+def day_auc(dates, y, p):
+    """Gün-içi AUC: her günde hisseler arası sıralama AUC'si (yalnız iki sınıfı da içeren günler), günlerin ortalaması. Piyasa geneli zamanlamayı (günler arası) dışarıda bırakır.
+    Dönüş: (ortalama AUC | None, kullanılan gün sayısı)."""
+    df = pd.DataFrame({"d": np.asarray(dates), "y": np.asarray(y), "p": np.asarray(p)})
+    vals = []
+    for _, g in df.groupby("d"):
+        a = auc(g.y, g.p) if g.y.nunique() == 2 else None
+        if a is not None:
+            vals.append(a)
+    return (round(float(np.mean(vals)), 4) if vals else None), len(vals)
+
+
+def nested_cal(O, ycol, gap_days=9, min_n=5000, min_pos=50):
+    """İç içe (dürüst) kalibrasyon: her blokta izotonik düzeltme YALNIZ önceki bloklardan (etiket ufku kadar takvim günü boşlukla) öğrenilir; 'p' sütunu eklenir.
+    Dönüş: (iç içe değerlendirilen O, True) | (O, False; 'p' eklenmez). O: 'raw' ve 'blk' sütunları şart."""
+    nest = []
+    for blk in sorted(O.blk.unique()):
+        cur = O[O.blk == blk].copy()
+        prev = O[(O.blk < blk) & (O.date < cur.date.min() - pd.Timedelta(days=gap_days))]
+        if len(prev) < min_n or prev[ycol].sum() < min_pos:
+            continue
+        cur["p"] = apply_iso(pav_calibration(prev.raw.to_numpy(), prev[ycol].to_numpy()), cur.raw.to_numpy()); nest.append(cur)
+    return (pd.concat(nest), True) if nest else (O, False)
+
+
 def build(data):
     start_cut = min(df.index[0] for df in data.values()) + pd.Timedelta(days=10)
     frames = [stock_frame(n, df, start_cut) for n, df in data.items() if len(df) > 130]
@@ -192,6 +234,13 @@ def main(argv=None):
     O_s2 = walk_forward(A, ["streak", "ret1", "pos"])
     simple = {"streakOnly": round(auc(O_s.y, O_s.p), 4), "streak_ret_pos": round(auc(O_s2.y, O_s2.p), 4)}
     # Kalibrasyon: ham olasılık yüksek bantlarda fazla iddialı çıkıyor (örn. ham %59 → gerçek %46): örneklem dışı tahminlerden izotonik düzeltme öğrenilir ve GÖSTERİLEN olasılık düzeltilmiştir.
+    # ABLASYON (model davranışı değişmez, yalnız ölçüm): gün-içi AUC (aynı gün hisseler arası sıralama) ve yalnız [atrp, ltl] taban modeli. Tam modelin değeri taban kadar ise ek özellikler katkı sağlamıyordur.
+    O_b = walk_forward(A, ["atrp", "ltl"])
+    ablasyon = {"aucTam": m["auc"], "aucTabanAtrpLtl": round(auc(O_b.y, O_b.p), 4) if O_b is not None else None}
+    ablasyon["aucGunici"], ablasyon["guniciGun"] = day_auc(O.date, O.y, O.p)
+    if O_b is not None:
+        ablasyon["aucGuniciTaban"], _ = day_auc(O_b.date, O_b.y, O_b.p)
+        ablasyon["dAucTamMinusTaban"] = round(ablasyon["aucTam"] - ablasyon["aucTabanAtrpLtl"], 4)
     iso = pav_calibration(O.p.to_numpy(), O.y.to_numpy())      # yayındaki model: tüm örneklem dışı tahminlerden öğrenilir
     O = O.copy(); O["raw"] = O.p
     # DÜRÜST ÖLÇÜM (iç içe kalibrasyon): rapor edilen kalibre olasılık, düzeltmeyi YALNIZ önceki bloklardan öğrenir; böylece bantlar kendi üzerinde ayarlanıp "mükemmel" görünmez.
@@ -214,7 +263,7 @@ def main(argv=None):
             continue
         k = int(s.y.sum())
         nz = s[s.y == 0]
-        bands.append({"lo": lo, "hi": min(hi, 1.0), "n": int(len(s)), "pred": round(float(s.p.mean()), 4), "real": round(k / len(s), 4), "ci": wilson(k, len(s)),
+        bands.append({"lo": lo, "hi": min(hi, 1.0), "n": int(len(s)), "pred": round(float(s.p.mean()), 4), "real": round(k / len(s), 4), "ci": cluster_ci(s.date, s.y), "ciWilson": wilson(k, len(s)), "days": int(s.date.nunique()),
                       "lock": round(float(s.lock_open.mean()), 4), "gap": round(float(s.gap.mean() * 100), 2), "oc": round(float(s.oc.mean() * 100), 2),
                       "cc": round(float(s.cc.mean() * 100), 2), "taban": round(float(s.taban.mean()), 4), "cc_miss": round(float(nz.cc.mean() * 100), 2) if len(nz) else None})
     top = O.nlargest(max(50, len(O) // 100), "p")
@@ -230,7 +279,7 @@ def main(argv=None):
     O["yr"] = O.date.astype(str).str[:4]
     byyr = {y: round(auc(g.y, g.raw), 3) for y, g in O.groupby("yr") if g.y.sum() >= 30}
     rep = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "dataTo": str(A.date.max())[:10], "source": src, "stocks": int(A.name.nunique()), "days": int(A.date.nunique()),
-           "events": int(A.y.sum()), "baseRate": round(float(L.y.mean()), 4), "wf": m, "simple": simple, "top1pct": topx, "bands": bands, "coef": coef, "labels": LABEL, "aucByYear": byyr,
+           "events": int(A.y.sum()), "baseRate": round(float(L.y.mean()), 4), "wf": m, "simple": simple, "ablasyon": ablasyon, "top1pct": topx, "bands": bands, "coef": coef, "labels": LABEL, "aucByYear": byyr,
            "model": {"feats": FEATS, "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd], "b": [round(float(x), 6) for x in b], "iso": iso, "lo": [round(float(x), 6) for x in clo], "hi": [round(float(x), 6) for x in chi], "minTl": MIN_TL},
            "note": "Olasılıklar ileri doğrulamalı (her blokta yalnız geçmişle eğitilen) lojistik modelden gelir ve örneklem dışı sonuçlara göre kalibre edilir; tavan = günlük getiri >= %9,5 ve kapanış günün zirvesinde. Alınabilirlik: tavan kapanışında hisse alınamaz; ertesi açılışta kilit varsa yine alınamaz. Eğitim amaçlıdır."}
     OUT.write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

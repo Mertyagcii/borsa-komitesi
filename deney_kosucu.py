@@ -109,16 +109,20 @@ def main():
     return 0
 
 
-def rapor(defter):
+def rapor(defter, root=HERE):
     last = {}
     for r in defter["rows"]:
         last[r["id"]] = r
-    L = list(last.values()); sig = bh([r["p"] for r in L])
-    for r, s in zip(L, sig):
-        r["karar"] = karar(r, s)
+    L = list(last.values())
+    # Çoklu test ailesi KÜMÜLATİF: defterdeki tüm geçmiş ölçümlerin p değerleri (her id'nin her günkü denemesi) BH ailesine girer; "100 denemeden biri şans eseri tutar" tuzağı zamanla büyür.
+    # Ölçülemeyen (hata, p=1) satırlar aileyi şişirmesin diye dışarıda; defterde tek ölçüm varsa davranış eskisiyle aynıdır.
+    fam = [r for r in defter["rows"] if r.get("dAuc") is not None]
+    sig_of = {id(r): s for r, s in zip(fam, bh([r["p"] for r in fam]))}
+    for r in L:
+        r["karar"] = karar(r, sig_of.get(id(r), False))
     umut = [r["id"] for r in L if r["karar"] == "umut var"]
-    ozet = (f"{len(L)} deney ölçüldü; {len(umut)} tanesi çoklu test düzeltmesinden sonra umut veriyor" + (": " + ", ".join(umut) + ". Otomatik terfi yok: önce 14 gün gölge kayıt, karar sizde." if umut else ". Şimdilik mevcut modele anlamlı katkı yapan fikir yok (beklenen durum: çoğu fikir işe yaramaz).")) if L else "Henüz deney yok."
-    (HERE / "deney_raporu.json").write_text(json.dumps({"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "q": Q, "minGain": MIN_GAIN, "ozet": ozet, "deneyler": [{k: r.get(k) for k in ("id", "hipotez", "n", "aucTaban", "dAuc", "dSkill", "p", "isaret", "karar", "d")} for r in L]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    ozet = (f"{len(L)} deney ölçüldü (kümülatif aile: {len(fam)} deneme); {len(umut)} tanesi çoklu test düzeltmesinden sonra umut veriyor" + (": " + ", ".join(umut) + ". Otomatik terfi yok: önce 14 gün gölge kayıt, karar sizde." if umut else ". Şimdilik mevcut modele anlamlı katkı yapan fikir yok (beklenen durum: çoğu fikir işe yaramaz).")) if L else "Henüz deney yok."
+    (root / "deney_raporu.json").write_text(json.dumps({"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "q": Q, "minGain": MIN_GAIN, "ozet": ozet, "aileN": len(fam), "deneyler": [{k: r.get(k) for k in ("id", "hipotez", "n", "aucTaban", "dAuc", "dSkill", "p", "isaret", "karar", "d")} for r in L]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(ozet)
 
 

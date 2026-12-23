@@ -83,6 +83,18 @@ for _, r in cs.iterrows():
         diffs.append(abs(1 / (1 + np.exp(-z)) - rows[r["name"]]["p" + tg]))
 chk("yon: canlı puanlama (sıra ve piyasa özellikleri dahil) eğitim hattıyla aynı olasılığı verir (maks fark %.5f)" % max(diffs), len(rows) == len(cs) and max(diffs) < 2e-4)
 
+# iç içe kalibrasyon (yon_model.walk_forward blk üretir; T.nested_cal 5g etiket boşluğuyla yalnız önceki bloklardan öğrenir)
+rng2 = np.random.default_rng(8)
+Ls = A.dropna(subset=M.FEATS + ["fwd", "ex"]).copy()
+Ws = M.walk_forward(Ls, "yD", M.FEATS, block=40, min_train=60, min_rows=1000)
+chk("yon: walk_forward blok numarası (blk) üretir", Ws is not None and "blk" in Ws and Ws.blk.nunique() >= 2)
+if Ws is not None and Ws.blk.nunique() >= 2:
+    Ns, nest = T.nested_cal(Ws, "yD", gap_days=9, min_n=200, min_pos=10)
+    chk("yon: iç içe kalibre p üretilir; ilk blok düşer, her satır kendinden ÖNCEKİ bloklarla kalibre", nest and "p" in Ns and Ns.blk.min() > Ws.blk.min() and Ns.p.between(0, 1).all())
+    mid = sorted(Ws.blk.unique())[1]; cur = Ws[Ws.blk == mid]; prev = Ws[(Ws.blk < mid) & (Ws.date < cur.date.min() - pd.Timedelta(days=9))]
+    exp = T.apply_iso(T.pav_calibration(prev.raw.to_numpy(), prev.yD.to_numpy()), cur.raw.to_numpy())
+    chk("yon: iç içe p, yalnız önceki blokların izotonik düzeltmesine eşit (gelecek bloklar kullanılmaz)", np.allclose(Ns[Ns.blk == mid].p.to_numpy(), exp))
+
 # çözümleme
 live_o = {"days": [{"d": f"d{i}", "p": [["A", 0.6, 0.9, 0.9, 10.0], ["B", 0.4, 0.8, 0.8, 20.0]]} for i in range(7)]}
 D.resolve(live_o, [{"name": "A", "close": 11.0}, {"name": "B", "close": 19.0}])

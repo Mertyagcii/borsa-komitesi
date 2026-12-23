@@ -98,8 +98,14 @@ def main(argv=None):
     W = Y.walk_forward(L, "yU", FEATS)
     if W is None or len(W) < 20000:
         print("yetersiz walk-forward"); return 0
-    iso = T.pav_calibration(W.raw.to_numpy(), W.yU.to_numpy())
-    W["p"] = T.apply_iso(iso, W.raw.to_numpy())
+    iso = T.pav_calibration(W.raw.to_numpy(), W.yU.to_numpy())      # yayındaki model: tüm örneklem dışı tahminlerden öğrenilir
+    base_all = float(W.yU.mean()); brier_raw = float(np.mean((W.raw - W.yU) ** 2)); brier_base_all = float(np.mean((base_all - W.yU) ** 2)); auc_raw = r4(T.auc(W.yU, W.raw))
+    # DÜRÜST ÖLÇÜM: iç içe kalibrasyon (izotonik düzeltme yalnız önceki bloklardan öğrenilir); bantlar/Brier bu tahminlerle raporlanır.
+    N, nested = T.nested_cal(W, "yU", gap_days=3)
+    if nested:
+        W = N
+    else:
+        W["p"] = T.apply_iso(iso, W.raw.to_numpy())
     base = float(W.yU.mean())
     X = L[FEATS]; lo = X.quantile(CLIP_Q).to_numpy(); hi = X.quantile(1 - CLIP_Q).to_numpy()
     Xc = X.clip(lo, hi, axis=1); mu, sd = Xc.mean().to_numpy(), Xc.std().replace(0, 1).to_numpy()
@@ -109,16 +115,19 @@ def main(argv=None):
     med = W.date.median()
     halves = {nm: [{"q": int(q), "up": r4(g.yU.mean())} for q, g in B.groupby("q")] for nm, B in (("first", W[W.date <= med]), ("second", W[W.date > med]))}
     bot = W.sort_values("p").groupby("date").head(5); top = W.sort_values("p", ascending=False).groupby("date").head(5)
-    st = lambda d: {"n": int(len(d)), "up": r4(d.yU.mean()), "avg": r4(d.f1.mean()), "ci": T.wilson(int(d.yU.sum()), len(d))}
+    st = lambda d: {"n": int(len(d)), "up": r4(d.yU.mean()), "avg": r4(d.f1.mean()), "ci": T.cluster_ci(d.date, d.yU), "ciWilson": T.wilson(int(d.yU.sum()), len(d))}
     claims = []
     for side, thr in (("low", 0.36), ("low", 0.40), ("high", 0.52), ("high", 0.55)):
         s = W[W.p <= thr] if side == "low" else W[W.p >= thr]
         if len(s) >= 100:
             claims.append({"side": side, "thr": thr, "n": int(len(s)), "days": int(s.date.nunique()), "pred": r4(s.p.mean()), **{k: v for k, v in st(s).items() if k != "n"}})
+    b_cal = float(np.mean((W.p - W.yU) ** 2)); b_base = float(np.mean((base - W.yU) ** 2))
     rep = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "dataTo": str(A.date.max())[:10], "source": src, "stocks": int(A.name.nunique()), "days": int(A.date.nunique()), "rows": int(len(L)),
            "minTl": MIN_TL, "minBars": MIN_BARS, "feats": FEATS, "raw": RAW, "price": PRICE, "labels": LABEL, "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd],
            "b": [round(float(x), 6) for x in b], "iso": iso, "lo": [round(float(x), 6) for x in lo], "hi": [round(float(x), 6) for x in hi],
-           "wf": {"auc": r4(T.auc(W.yU, W.raw)), "base": r4(base), "brier": r4(float(np.mean((W.p - W.yU) ** 2))), "brierBase": r4(float(np.mean((base - W.yU) ** 2))), "from": str(W.date.min())[:10], "n": int(len(W))},
+           "wf": {"auc": auc_raw, "base": r4(base), "brier": r4(b_cal), "brierBase": r4(b_base), "from": str(W.date.min())[:10], "n": int(len(W)),
+                  "brierSkill": r4(1 - brier_raw / brier_base_all), "brierCal": r4(b_cal), "brierSkillCal": r4(1 - b_cal / b_base), "calNested": bool(nested), "nNested": int(len(W)),
+                  "brierRawNested": r4(float(np.mean((W.raw - W.yU) ** 2)))},
            "deciles": deciles, "halves": halves, "bottom5": st(bot), "top5": st(top), "claims": claims,
            "note": "Hedef: ertesi AÇILIŞTAN KAPANIŞA yükseliş (tavan/taban açılışı hariç). Temel oran ~%43 (açılış kapanıştan ortalamada pahalı). İleri doğrulamalı lojistik + izotonik kalibrasyon. Güç uçlarda; al-sat stratejisi değil (maliyet %0,5), giriş zamanlaması/kaçınma. Eğitim amaçlı."}
     OUT.write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

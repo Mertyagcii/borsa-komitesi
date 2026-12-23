@@ -53,6 +53,33 @@ chk("izotonik düzeltme artan ve 0-1 aralığında", (np.diff(cal) >= -1e-12).al
 chk("kalibre olasılık ortalaması gerçek orana yakın", abs(float(M.apply_iso(iso, p).mean()) - float(yy.mean())) < 0.01)
 chk("Wilson aralığı p'yi içerir", M.wilson(30, 100)[0] < 0.3 < M.wilson(30, 100)[1])
 
+# --- gün-kümeli aralık, gün-içi AUC, iç içe kalibrasyon (yön/gün içi/tavan modelleri ortak yardımcıları) ---
+rng = np.random.default_rng(4)
+nd, per = 60, 50
+dts = np.repeat(pd.bdate_range("2025-01-01", periods=nd).to_numpy(), per)
+shock = np.repeat(rng.normal(0, 0.12, nd), per)                                          # günün ortak şoku: aynı gün satırları bağımsız değil
+yb = (rng.random(nd * per) < np.clip(0.5 + shock, 0.02, 0.98)).astype(float)
+ciw, cic = M.wilson(int(yb.sum()), len(yb)), M.cluster_ci(dts, yb)
+chk("gün-kümeli aralık ortak günlük şokta Wilson'dan GENİŞ (bağımsızlık varsayımı aralığı daraltır)", (cic[1] - cic[0]) > 1.5 * (ciw[1] - ciw[0]) and cic[0] <= yb.mean() <= cic[1])
+chk("gün-kümeli aralık deterministik (sabit tohum)", M.cluster_ci(dts, yb) == cic)
+chk("gün sayısı < 5 ise Wilson'a düşer", M.cluster_ci(dts[:100], yb[:100]) == M.wilson(int(yb[:100].sum()), 100))
+# gün-içi AUC: skor yalnız günler arası seviyeyi taşıyorsa (aynı gün tüm hisselere aynı skor) 0,5; gün içi sıralamayı taşıyorsa > 0,9
+yi = (rng.random(nd * per) < 0.3).astype(float)
+a_const, n_const = M.day_auc(dts, yi, shock)
+a_rank, n_rank = M.day_auc(dts, yi, yi + rng.normal(0, 0.1, len(yi)))
+chk("gün-içi AUC: yalnız günler arası sinyal 0,5 verir (günler arası zamanlama sayılmaz)", a_const is not None and abs(a_const - 0.5) < 1e-9 and n_const > 50)
+chk("gün-içi AUC: gün içi sıralama sinyali yüksek AUC verir", a_rank > 0.95)
+chk("gün-içi AUC: iki sınıfı da içermeyen gün atlanır; hiç gün yoksa None", M.day_auc(dts[:50], np.zeros(50), np.arange(50)) == (None, 0))
+# iç içe kalibrasyon: düzeltme yalnız önceki bloklardan öğrenilir; ilk blok(lar) düşer; sızıntı boşluğu uygulanır
+nb = 8; bl = np.repeat(np.arange(nb), 1000); dd = pd.Timestamp("2025-01-01") + pd.to_timedelta(bl * 40 + np.tile(np.arange(1000) // 25, nb), unit="D")
+rawp = np.tile(np.linspace(0.05, 0.95, 1000), nb); yv = (rng.random(len(rawp)) < rawp * 0.5).astype(float)       # ham olasılık 2 kat fazla iddialı
+O = pd.DataFrame({"raw": rawp, "yU": yv, "blk": bl, "date": dd})
+N, nested = M.nested_cal(O, "yU", gap_days=9, min_n=2000, min_pos=50)
+chk("iç içe kalibrasyon: ilk bloklar düşer, p eklenir", nested and "p" in N and N.blk.min() >= 2 and N.blk.max() == nb - 1)
+chk("iç içe kalibrasyon: aşırı iddialı ham olasılık ortalamada düzelir (|p−y| ham'dan küçük)", abs(N.p.mean() - N.yU.mean()) < abs(N.raw.mean() - N.yU.mean()) / 3)
+N0, nested0 = M.nested_cal(O.iloc[:1500], "yU", gap_days=9, min_n=2000, min_pos=50)
+chk("iç içe kalibrasyon: yetersiz önceki veri varsa False döner ve 'p' eklenmez", (not nested0) and "p" not in N0)
+
 # --- günlük: durum, seri, puanlama, idempotentlik, canlı karne ---
 chk("streak_cnt: dünkü ve bugünkü tavan seri 2", D.streak_cnt([{"d": "a", "t": []}, {"d": "b", "t": ["X"]}, {"d": "c", "t": ["X"]}], "X") == (2, 2, 2))
 chk("streak_cnt: arada kesinti seriyi sıfırlar", D.streak_cnt([{"d": "a", "t": ["X"]}, {"d": "b", "t": []}], "X") == (0, 1, 1))

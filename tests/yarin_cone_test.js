@@ -1,5 +1,5 @@
 /* yarin_plani.js: olasılık konisinden eşik olasılıkları (coneProb) ve satır biçimi. run_tests.py çağırır. */
-const {timingLine, priceScenario, coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief, healthChecks} = require("../yarin_plani.js");
+const {timingLine, priceScenario, coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, calibVerdict, composeShort, sbBrief, healthChecks} = require("../yarin_plani.js");
 const errs = [];
 const f = [-5.7, -2.7, 0.3, 3.6, 7.5, 0.028, 0.053, 0.521];   // THYAO haftalık: q10,q25,q50,q75,q90 (%), P(>%10 kayıp), P(>%10 kazanç), P(yukarı)
 const c = coneProb(f);
@@ -25,12 +25,27 @@ const s2 = scoreboard({picks: {picks: mk(40, 2)}});
 if (!s2.find(r => r.id === "komite5" && r.v === "tutuyor")) errs.push("fazla getiri +2, yenme %100: 'tutuyor' olmalı");
 const s3 = scoreboard({picks: {picks: mk(10, 5)}});
 if (!s3.find(r => r.id === "komite5" && r.v === "yetersiz örnek")) errs.push("n=10: 'yetersiz örnek' olmalı");
-const s4 = scoreboard({picks: {picks: []}, tLive: {days: [{res: Array.from({length: 40}, (_, i) => ["A" + i, 0.3, i < 12 ? 1 : 0])}]}, oLive: {days: [{res: Array.from({length: 40}, (_, i) => ["B" + i, 0.3, i < 4 ? 1 : 0])}]}, flive: {h: {5: {origins: 3, c80: 0.6}}}});
+const dayz = (n, f) => Array.from({length: n}, (_, d) => ({d: "2026-10-" + String(d + 1).padStart(2, "0"), res: Array.from({length: 10}, (_, i) => f(d, i))}));
+const s4 = scoreboard({picks: {picks: []}, tLive: {days: dayz(30, (d, i) => ["A" + i, 0.3, i < 3 ? 1 : 0])}, oLive: {days: dayz(30, (d, i) => ["B" + i, 0.3, i < (d % 2 ? 2 : 0) ? 1 : 0])}, flive: {h: {5: {origins: 3, c80: 0.6}}}});
 if (!s4.find(r => r.id === "tavan_devam" && r.v === "kalibre") || !s4.find(r => r.id === "tavan_onset" && r.v === "fazla iddialı") || !(s4.find(r => r.id === "aralik5").v || "").startsWith("yetersiz")) errs.push("kalibrasyon hükümleri hatalı: " + JSON.stringify(s4.map(r => [r.id, r.v])));
 const s5 = scoreboard({picks: {picks: mk(40, 2).map(p => ({...p, r: {5: -1 + 0.0, 10: -1}, b: {5: -3, 10: -3}}))}});
 if (!s5.find(r => r.id === "komite5" && /MUTLAK ZARAR/.test(r.v))) errs.push("göreli üstün ama mutlak zararda: bu ifade çıkmalı: " + JSON.stringify(s5.map(r => [r.id, r.v])));
-const yl = {days: [{d: "d", mk: 0, res: Array.from({length: 120}, (_, i) => ["Z" + i, 0.5, 0.9, 0.9, i < 100 ? 1 : -9])}]};
+const yl = {days: Array.from({length: 30}, (_, d) => ({d: "2026-10-" + String(d + 1).padStart(2, "0"), mk: 0, res: Array.from({length: 10}, (_, i) => ["Z" + i, 0.5, 0.9, 0.9, i < 9 ? 1 : -9])}))};
 const s6 = scoreboard({picks: {picks: []}, yLive: yl});
+{ // aynı veri tek güne yığılırsa (1 gün × 300 gözlem) eski satır sayısı kuralı "yeterli" derdi; yeni kural bağımsız GÜNE bakar
+  const one = scoreboard({picks: {picks: []}, yLive: {days: [{d: "d", mk: 0, res: Array.from({length: 300}, (_, i) => ["Z" + i, 0.5, 0.9, 0.9, i < 270 ? 1 : -9])}]}});
+  if (!/^yetersiz örnek \(1 gün\)/.test((one.find(r => r.id === "yon_d") || {}).v || "")) errs.push("tek gün 300 gözlem: yetersiz örnek (1 gün) olmalı: " + JSON.stringify(one.map(r => [r.id, r.v])));
+  const it = (n, p, hitFn) => Array.from({length: n * 10}, (_, k) => ({day: "d" + Math.floor(k / 10), p, hit: hitFn(Math.floor(k / 10), k % 10) ? 1 : 0}));
+  const a = calibVerdict(it(19, 0.5, () => 1), 1), b = calibVerdict(it(20, 0.5, (d, i) => i < 5), 1), c = calibVerdict(it(40, 0.5, (d, i) => i < 2), 1), e = calibVerdict(it(15, 0.5, (d, i) => i < 5), 5), f = calibVerdict(it(25, 0.5, (d, i) => i < 5), 5);
+  if (a.enough || !/^yetersiz örnek \(19 gün\)/.test(a.v)) errs.push("19 gün yetersiz olmalı: " + a.v);
+  if (!b.enough || !b.good || !b.ci) errs.push("20 gün, gerçek=iddia: iyi olmalı");
+  if (c.good || c.v !== "fazla iddialı") errs.push("gerçek %20 / iddia %50: fazla iddialı olmalı: " + c.v);
+  if (e.enough) errs.push("15 gün (5g ufuk, 3 bağımsız pencere): yetersiz olmalı");
+  if (!f.enough || Math.abs(f.nEff - 5) > 1e-9) errs.push("25 gün / 5g ufuk: 5 bağımsız pencere, yeterli olmalı");
+  const lowp = calibVerdict(it(30, 0.05, (d, i) => d % 2 === 0 && i === 0 ? 1 : 0), 1);   // iddia %5, gerçek %5: göreli tolerans (≥0,03) içinde
+  if (!lowp.good || Math.abs(lowp.tol - 0.03) > 1e-12) errs.push("küçük olasılıkta tolerans 0,03 taban olmalı");
+  if (Math.abs(calibVerdict(it(30, 0.8, () => 1), 1).tol - 0.2) > 1e-12) errs.push("büyük olasılıkta tolerans 0,25·iddia = 0,20 olmalı");
+}
 if (!(s6.find(r => r.id === "yon_d") || {}).v || !/tutuyor|kalibre/.test(s6.find(r => r.id === "yon_d").v) || !s6.find(r => r.id === "yon_f") || !s6.find(r => r.id === "yon_a")) errs.push("yön motoru karne satırları hatalı: " + JSON.stringify(s6.map(r => [r.id, r.v])));
 if (scoreboard({}).length !== 0) errs.push("boş kaynakta satır olmamalı");
 /* kısa e-posta: iddia + ölçülmüş gerçeklik; gruplama (tutan / tutmayan / bekleyen) */

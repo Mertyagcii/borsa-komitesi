@@ -69,16 +69,16 @@ def build(data):
     return A
 
 
-def walk_forward(L, target, feats, block=40, min_train=250, l2=50.0):
+def walk_forward(L, target, feats, block=40, min_train=250, l2=50.0, min_rows=20000):
     dates = np.array(sorted(L.date.unique())); out = []
     for i in range(min_train, len(dates), block):
         tr = L[L.date < dates[i] - pd.Timedelta(days=9)]               # 5 günlük etiket sızıntısına karşı boşluk
         te = L[(L.date >= dates[i]) & (L.date < (dates[i + block] if i + block < len(dates) else pd.Timestamp("2100-01-01")))]
-        if len(tr) < 20000 or te.empty:
+        if len(tr) < min_rows or te.empty:
             continue
         mu, sd = tr[feats].mean().to_numpy(), tr[feats].std().replace(0, 1).to_numpy()
         b = T.fit_logit((tr[feats].to_numpy() - mu) / sd, tr[target].to_numpy(), l2=l2)
-        te = te.copy(); te["raw"] = T.predict(b, (te[feats].to_numpy() - mu) / sd); out.append(te)
+        te = te.copy(); te["raw"] = T.predict(b, (te[feats].to_numpy() - mu) / sd); te["blk"] = i; out.append(te)
     return pd.concat(out) if out else None
 
 
@@ -100,20 +100,30 @@ def main(argv=None):
         W = walk_forward(L, yc, FEATS)
         if W is None or len(W) < 20000:
             print("yetersiz:", t); return 0
-        iso = T.pav_calibration(W.raw.to_numpy(), W[yc].to_numpy())
-        W["p"] = T.apply_iso(iso, W.raw.to_numpy())
+        iso = T.pav_calibration(W.raw.to_numpy(), W[yc].to_numpy())      # yayındaki model: tüm örneklem dışı tahminlerden öğrenilir
+        base_all = float(W[yc].mean()); brier_raw = float(np.mean((W.raw - W[yc]) ** 2)); brier_base_all = float(np.mean((base_all - W[yc]) ** 2))
+        auc_raw = r4(T.auc(W[yc], W.raw)); yrs = {y: r4(T.auc(g[yc], g.raw)) for y, g in W.assign(y=W.date.astype(str).str[:4]).groupby("y") if len(g) > 2000}
+        # DÜRÜST ÖLÇÜM (iç içe kalibrasyon, tavan_model.py ile aynı): rapor edilen p, izotonik düzeltmeyi YALNIZ önceki bloklardan (5g etiket boşluğuyla) öğrenir.
+        N, nested = T.nested_cal(W, yc, gap_days=9)
+        if nested:
+            W = N
+        else:
+            W["p"] = T.apply_iso(iso, W.raw.to_numpy())
         base = float(W[yc].mean())
         mu, sd = L[FEATS].mean().to_numpy(), L[FEATS].std().replace(0, 1).to_numpy()
         b = T.fit_logit((L[FEATS].to_numpy() - mu) / sd, L[yc].to_numpy(), l2=50.0)
-        yrs = {y: r4(T.auc(g[yc], g.raw)) for y, g in W.assign(y=W.date.astype(str).str[:4]).groupby("y") if len(g) > 2000}
         rows = []
         for thr in THR[t]:
             s = W[W.p >= thr]
             if len(s) >= 100:
                 k = int(s[yc].sum())
-                rows.append({"thr": thr, "n": int(len(s)), "days": int(s.date.nunique()), "pred": r4(s.p.mean()), "real": r4(k / len(s)), "ci": T.wilson(k, len(s))})
+                rows.append({"thr": thr, "n": int(len(s)), "days": int(s.date.nunique()), "pred": r4(s.p.mean()), "real": r4(k / len(s)), "ci": T.cluster_ci(s.date, s[yc]), "ciWilson": T.wilson(k, len(s))})
         claims[t] = rows
-        models[t] = {"label": TARGETS[t], "base": r4(base), "auc": r4(T.auc(W[yc], W.raw)), "brier": r4(float(np.mean((W.p - W[yc]) ** 2))), "brierBase": r4(float(np.mean((base - W[yc]) ** 2))), "aucByYear": yrs,
+        b_cal = float(np.mean((W.p - W[yc]) ** 2)); b_base = float(np.mean((base - W[yc]) ** 2))
+        # Alan adları tavan_model/tavan_onset ile aynı: brierSkill = HAM (tüm ör. dışı örnek), brierSkillCal = iç içe kalibre, brierRawNested = ham, iç içe örnekte. brier/brierBase = gösterilen (kalibre) p.
+        models[t] = {"label": TARGETS[t], "base": r4(base), "auc": auc_raw, "brier": r4(b_cal), "brierBase": r4(b_base), "aucByYear": yrs,
+                     "brierSkill": r4(1 - brier_raw / brier_base_all), "brierCal": r4(b_cal), "brierSkillCal": r4(1 - b_cal / b_base), "calNested": bool(nested), "nNested": int(len(W)),
+                     "brierRawNested": r4(float(np.mean((W.raw - W[yc]) ** 2))),
                      "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd], "b": [round(float(x), 6) for x in b], "iso": iso}
         if t == "A":
             W["q"] = pd.qcut(W.p.rank(method="first"), 10, labels=False)
