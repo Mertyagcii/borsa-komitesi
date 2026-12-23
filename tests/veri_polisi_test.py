@@ -74,4 +74,22 @@ cm = byid(V.checks(mk(), None, None, None, today, macro={"risk": {"vol_t": -0.66
 chk("makro kalkan: oynaklık artışı kanıtsızsa 'bilinen sınır' (izleme modu)", cm["makro_kalkan"]["durum"] == "bilinen sınır" and "izleme" in cm["makro_kalkan"]["ayrinti"])
 cm2 = byid(V.checks(mk(), None, None, None, today, macro={"risk": {"vol_t": 2.5, "vol_fark": 6.0, "2+": {"vol20": 30.0}, "0-1": {"vol20": 24.0}}}))
 chk("makro kalkan: kanıt varsa tamam (etkin)", cm2["makro_kalkan"]["durum"] == "tamam" and "etkin" in cm2["makro_kalkan"]["ayrinti"])
+
+# --- model kapısı: bayatlık, 'olcum' (ölçülemedi) durumu, ASCII/Türkçe yazım ---
+kap = {"generated": "2026-12-22 02:50", "kapi": [], "alarm": [], "basarisiz": [], "kartlar": []}
+ck = byid(V.checks(mk(), None, None, None, today, kapi=dict(kap, generated=today.isoformat() + " 02:50")))
+chk("model_kapisi.json taze (≤ 2 gün) → tamam", ck["model_kapisi_tazelik"]["durum"] == "tamam")
+cb = byid(V.checks(mk(), None, None, None, today, kapi=dict(kap, generated=date.fromordinal(today.toordinal() - 3).isoformat() + " 02:50")))
+chk("model_kapisi.json 2 günden eskiyse uyarı", cb["model_kapisi_tazelik"]["durum"] == "uyarı" and "bayat" in cb["model_kapisi_tazelik"]["ayrinti"])
+chk("model_kapisi.json 'generated' yoksa uyarı (sessiz geçmez)", byid(V.checks(mk(), None, None, None, today, kapi={"kapi": [], "alarm": []}))["model_kapisi_tazelik"]["durum"] == "uyarı")
+def al(durum, onceki=None, ayr="x"):
+    return dict(kap, generated=today.isoformat() + " 02:50", alarm=[{"id": "tavan_bozulma", "durum": durum, "onceki": onceki, "ayr": ayr}])
+co = byid(V.checks(mk(), None, None, None, today, kapi=al("olcum", None, "ölçülemedi (önceki: yok); örnek yetersiz")))
+chk("olcum + önceki yok: yeşil 'tamam' değil, 'bilinen sınır'", co["tavan_bozulma"]["durum"] == "bilinen sınır")
+co2 = byid(V.checks(mk(), None, None, None, today, kapi=al("olcum", "alarm", "ölçülemedi (önceki: alarm); örnek yetersiz")))
+chk("olcum + önceki alarm: eski alarm unutulmaz → uyarı", co2["tavan_bozulma"]["durum"] == "uyarı")
+co3 = byid(V.checks(mk(), None, None, None, today, kapi=al("uyari", None, "oran 0,70")))
+co4 = byid(V.checks(mk(), None, None, None, today, kapi=al("uyarı", None, "oran 0,70")))
+chk("uyari (ASCII) ve uyarı (Türkçe) aynı okunur", co3["tavan_bozulma"]["durum"] == "uyarı" and co4["tavan_bozulma"]["durum"] == "uyarı" and V.durum_kodu("uyarı") == "uyari")
+chk("durum tamam → tamam", byid(V.checks(mk(), None, None, None, today, kapi=al("tamam", None, "oran 1,0")))["tavan_bozulma"]["durum"] == "tamam")
 sys.exit(0 if ok else 1)

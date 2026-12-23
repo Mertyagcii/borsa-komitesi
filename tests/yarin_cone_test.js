@@ -1,5 +1,5 @@
 /* yarin_plani.js: olasılık konisinden eşik olasılıkları (coneProb) ve satır biçimi. run_tests.py çağırır. */
-const {timingLine, priceScenario, coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief} = require("../yarin_plani.js");
+const {timingLine, priceScenario, coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief, healthChecks} = require("../yarin_plani.js");
 const errs = [];
 const f = [-5.7, -2.7, 0.3, 3.6, 7.5, 0.028, 0.053, 0.521];   // THYAO haftalık: q10,q25,q50,q75,q90 (%), P(>%10 kayıp), P(>%10 kazanç), P(yukarı)
 const c = coneProb(f);
@@ -71,6 +71,23 @@ if (!/olasılık konisi yok/.test(none)) errs.push("konisi olmayan hissede açı
   const few = scoreboard({gLive: {days: days.slice(0, 2)}}).find(r => r.id === "gunici_fark");
   if (!few || few.v !== "yetersiz örnek") errs.push("2 günde 'yetersiz örnek' denmeli: " + JSON.stringify(few));
   if (sbx.some(r => /NaN|undefined/.test(r.line))) errs.push("karne satırında NaN/undefined");
+}
+
+/* sistem sağlığı: canlı bozulma yalnız model_kapisi.json'dan okunur (yedek hesap yok); olcum önceki alarmı unutturmaz; kapı verisi yoksa uyarı; 21 günlük eski-model kuralı yok */
+{
+  const hc = kapi => healthChecks({health: null, tavanToday: {asof: "2026-12-21"}, tavanModel: {dataTo: "2000-01-01"}, tavanLive: {days: []}, forecast: null, flive: null, lastTrade: "2026-12-21", liveSum: null, onsetToday: {asof: "2026-12-21"}, onsetModel: {dataTo: "2000-01-01"}, onsetLive: {days: []}, kapi});
+  const ids = o => o.map(x => x.id);
+  const al = (id, durum, extra) => Object.assign({id, durum, ayr: "ayr-" + id}, extra || {});
+  if (!ids(hc(null)).includes("kapi_verisi_yok")) errs.push("kapı verisi yoksa 'kapi_verisi_yok' uyarısı verilmeli");
+  const ok = hc({alarm: [al("tavan_bozulma", "tamam"), al("onset_bozulma", "tamam")]});
+  if (ok.length) errs.push("tamam durumunda sorun çıkmamalı (eski model kuralları kaldırıldı): " + JSON.stringify(ok));
+  const u = hc({alarm: [al("tavan_bozulma", "uyari", {kalibre_oran: 0.9}), al("onset_bozulma", "alarm")]});
+  if (!(ids(u).includes("tavan_bozulma") && ids(u).includes("onset_bozulma")) || !/uyarısı/.test(u.find(x => x.id === "tavan_bozulma").text) || !/ALARMI/.test(u.find(x => x.id === "onset_bozulma").text)) errs.push("uyari/alarm sorun olmalı (uyarısı / ALARMI): " + JSON.stringify(u));
+  if (!/kalibre oran 0,90/.test(u.find(x => x.id === "tavan_bozulma").text)) errs.push("kalibre oran kısa metinde görünmeli");
+  const tr = hc({alarm: [al("tavan_bozulma", "uyarı"), al("onset_bozulma", "tamam")]});
+  if (!ids(tr).includes("tavan_bozulma")) errs.push("'uyarı' (Türkçe yazım) da 'uyari' gibi okunmalı");
+  const o1 = hc({alarm: [al("tavan_bozulma", "olcum", {onceki: "alarm"}), al("onset_bozulma", "olcum", {onceki: null})]});
+  if (!ids(o1).includes("tavan_bozulma") || ids(o1).includes("onset_bozulma") || !/ALARMI sürüyor/.test(o1[0].text)) errs.push("olcum + önceki alarm: sorun açık kalmalı; önceki yoksa sorun yok: " + JSON.stringify(o1));
 }
 console.log(JSON.stringify({errs}));
 process.exit(errs.length ? 1 : 0);

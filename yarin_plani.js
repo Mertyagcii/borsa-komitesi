@@ -47,25 +47,22 @@ function healthChecks(ctx) {
   const w = flive && flive.h && flive.h["5"]; if (w && w.origins >= 3 && w.c80 != null && w.c80 < 0.70) out.push({id: "canli_aralik_dar", text: `Canlı haftalık aralık karnesi %${fmt(w.c80 * 100)} (${w.origins} başlangıç; hedef %80). Not: eski yöntemle kaydedilenler; yeni kayıtlar uyarlamalı yöntemle`});
   if (tavanModel && !tavanToday) out.push({id: "tavan_gunluk_yok", text: "Tavan günlük tahmini üretilmedi (tavan_today.json yok)"});
   else if (tavanToday && lastTrade && tavanToday.asof < lastTrade) out.push({id: "tavan_bayat", text: `Tavan tahmini bayat: ${tavanToday.asof} (son işlem günü ${lastTrade})`});
-  if (tavanModel && tavanModel.dataTo) { const age = (Date.parse(now.date) - Date.parse(tavanModel.dataTo)) / 864e5; if (age > 21) out.push({id: "tavan_model_eski", text: `Tavan modelinin eğitim verisi ${fmt(age)} gün eski (${tavanModel.dataTo}); haftalık yenileme çalışmadı`}); }
-  const days = (tavanLive && tavanLive.days || []).filter(d => d.res && d.res.length), all = days.flatMap(d => d.res);
-  /* Canlı bozulma: TEK TANIM (model_kapisi.py ile aynı): son 30 gün, yüksek bantta gerçek/iddia oranı; <0,75 uyarı, <0,6 ya da >1,6 alarm; histerezis model_kapisi.json'daki durumdan gelir. */
-  const bozulma = (id, label, kapiId, days, lo) => {
-    const k = ((ctx.kapi && ctx.kapi.alarm) || []).find(a => a.id === kapiId);
-    if (k) { if (k.durum === "uyari" || k.durum === "alarm") out.push({id, text: `${label} bozulma ${k.durum === "alarm" ? "ALARMI" : "uyarısı"}: ${k.ayr}`}); return; }
-    const ds = (days || []).filter(d => d.res && d.res.length).slice(-30), xs = ds.flatMap(d => d.res).filter(x => x[1] >= lo);   // model_kapisi.json yoksa aynı eşiklerle yedek hesap (histerezissiz)
-    if (xs.length < 60 || new Set(ds.filter(d => d.res.some(x => x[1] >= lo)).map(d => d.d)).size < 10) return;
-    const pred = xs.reduce((a, x) => a + x[1], 0) / xs.length, real = xs.filter(x => x[2] > 0).length / xs.length, r = pred ? real / pred : null;
-    if (r != null && (r < 0.75 || r > 1.6)) out.push({id, text: `${label} bozulma ${r < 0.6 || r > 1.6 ? "ALARMI" : "uyarısı"}: son ${ds.length} günde iddia ${pc(pred)}, gerçek ${pc(real)} (oran ${fmt(r, 2)}; ${xs.length} gözlem)`});
+  /* Canlı bozulma: TEK TANIM (model_kapisi.py ile aynı): son 30 gün, yüksek bantta gerçek/iddia oranı; <0,75 uyarı, <0,6 ya da >1,6 alarm; histerezis ve durum model_kapisi.json'dan gelir (yedek hesap YOK:
+     histerezissiz ikinci bir tanım çelişki üretirdi). Kod değerleri ASCII ('uyari'), ekran metni Türkçe. 'olcum' (örnek yetersiz) önceki uyarı/alarmı unutturmaz: "ölçülemedi (önceki: X)" olarak açık kalır. */
+  const dk = v => v ? String(v).replace(/ı/g, "i") : v;
+  if (!ctx.kapi || !Array.isArray(ctx.kapi.alarm)) out.push({id: "kapi_verisi_yok", text: "Model kapısı verisi yok (model_kapisi.json okunamadı): canlı bozulma alarmı ölçülemedi"});
+  const bozulma = (id, label, kapiId) => {
+    const k = ((ctx.kapi && ctx.kapi.alarm) || []).find(a => a.id === kapiId); if (!k) return;
+    const d = dk(k.durum), onc = dk(k.onceki), kal = k.kalibre_oran != null && !/kalibre oran/.test(k.ayr || "") ? ` (kalibre oran ${fmt(k.kalibre_oran, 2)})` : "";
+    if (d === "uyari" || d === "alarm") out.push({id, text: `${label} bozulma ${d === "alarm" ? "ALARMI" : "uyarısı"}: ${k.ayr}${kal}`});
+    else if (d === "olcum" && (onc === "uyari" || onc === "alarm")) out.push({id, text: `${label} bozulma ${onc === "alarm" ? "ALARMI" : "uyarısı"} sürüyor (şimdi ölçülemiyor): ${k.ayr}`});
   };
-  bozulma("tavan_bozulma", "Tavan modeli", "tavan_bozulma", days, 0.20);
+  bozulma("tavan_bozulma", "Tavan modeli", "tavan_bozulma");
   /* tavan ÖNCESİ model: tazelik ve canlı kalibrasyon (3 günlük pencere sonuçları) */
   const {onsetToday, onsetModel, onsetLive} = ctx;
   if (onsetModel && !onsetToday) out.push({id: "onset_gunluk_yok", text: "Tavan öncesi günlük tahmin üretilmedi (tavan_onset_today.json yok)"});
   else if (onsetToday && lastTrade && onsetToday.asof < lastTrade) out.push({id: "onset_bayat", text: `Tavan öncesi tahmin bayat: ${onsetToday.asof} (son işlem günü ${lastTrade})`});
-  if (onsetModel && onsetModel.dataTo) { const age = (Date.parse(now.date) - Date.parse(onsetModel.dataTo)) / 864e5; if (age > 21) out.push({id: "onset_model_eski", text: `Tavan öncesi modelin eğitim verisi ${fmt(age)} gün eski (${onsetModel.dataTo})`}); }
-  const oall = ((onsetLive && onsetLive.days) || []).filter(d => d.res && d.res.length).flatMap(d => d.res);
-  bozulma("onset_bozulma", "Tavan öncesi modeli", "onset_bozulma", (onsetLive && onsetLive.days) || [], 0.12);
+  bozulma("onset_bozulma", "Tavan öncesi modeli", "onset_bozulma");
   return out;
 }
 function updateIssues(found) { // açık/kapanan sorun defteri
@@ -122,9 +119,9 @@ function composeShort(c) {
     const d85 = ((c.yMod.claims || {}).D || []).find(x => x.thr === dThr(c.yMod));
     S.push(`**Düşmez** (5 gün, %5'ten fazla; geçmiş isabet %${fmt(d85 ? d85.real * 100 : null)}): ${[...c.safe].sort((a, b) => (b.pD || 0) - (a.pD || 0)).slice(0, 3).map(r => `${r.n} ${pc0(r.pD)}`).join(", ")}`);
   }
-  const tl = c.tavanLive, ol = c.onsetLive;
-  if (c.cands.length) S.push(`**Tavan adayı** (yarın, kilit riski ${c.lock != null ? pc0(c.lock) : "–"}): ${c.cands.slice(0, 3).map(r => `${r.n} ${pc0(r.p)}`).join(", ")}${tl && tl.n ? ` · canlı gerçek ${pc0(tl.real)} / iddia ${pc0(tl.pred)} (n=${tl.n})` : ""}`);
-  if (c.oc.length) S.push(`**Tavan öncesi** (3 gün): ${c.oc.slice(0, 3).map(r => `${r.n} ${pc0(r.p)}${r.tl < 30 ? "⚠" : ""}`).join(", ")}${ol && ol.n ? ` · canlı gerçek ${pc0(ol.real)} / iddia ${pc0(ol.pred)} (n=${ol.n})` : " · canlı sonuç yok"}`);
+  const tl = c.tavanLive, ol = c.onsetLive, orn = k => k && k.oran != null ? ` · oran ${fmt(k.oran, 2)}${k.kalibre_oran != null ? ` / kalibre ${fmt(k.kalibre_oran, 2)}` : ""}` : "";   // ham (alarma bağlı) / kalibre (bilgi) gerçek-iddia oranı
+  if (c.cands.length) S.push(`**Tavan adayı** (yarın, kilit riski ${c.lock != null ? pc0(c.lock) : "–"}): ${c.cands.slice(0, 3).map(r => `${r.n} ${pc0(r.p)}`).join(", ")}${tl && tl.n ? ` · canlı gerçek ${pc0(tl.real)} / iddia ${pc0(tl.pred)} (n=${tl.n})${orn(c.kapiT)}` : ""}`);
+  if (c.oc.length) S.push(`**Tavan öncesi** (3 gün): ${c.oc.slice(0, 3).map(r => `${r.n} ${pc0(r.p)}${r.tl < 30 ? "⚠" : ""}`).join(", ")}${ol && ol.n ? ` · canlı gerçek ${pc0(ol.real)} / iddia ${pc0(ol.pred)} (n=${ol.n})${orn(c.kapiO)}` : " · canlı sonuç yok"}`);
   const b = sbBrief(c.sb);
   S.push(`**Karne**: ${b.good.length ? `✅ ${b.goodL.join(", ")}` : "✅ tutan yok"}${b.bad.length ? ` · ⚠ ${b.badL.slice(0, 3).join(", ")}${b.bad.length > 3 ? ` +${b.bad.length - 3}` : ""}` : ""}${b.mixed.length ? ` · ◐ ${b.mixed.length} karışık` : ""}${b.wait.length ? ` · ⏳ ${b.wait.length} sonuç bekliyor` : ""}`);
   if (c.open.length || c.closedNow.length) S.push(`**Sistem:** ${c.open.length ? `${c.open.length} açık sorun` : "açık sorun yok"}${c.closedNow.length ? ` · ✅ ${c.closedNow.length} kapandı` : ""}`);
@@ -265,10 +262,11 @@ function main() {
   else open.forEach(([id, s]) => L.push(`- ⚠ ${s.text} · ${daysOpen(s.since)}. gündür açık`));
   closedNow.forEach(c => L.push(`- ✅ Kapandı: ${c.text} (${c.since} → ${c.closed})`));
   L.push("", `Ayrıntı ve senaryolar: https://mertyagcii.github.io/borsa-komitesi/#plan`);
+  const kapiJ = read("model_kapisi.json", null), kapiAl = id => ((kapiJ && kapiJ.alarm) || []).find(a => a.id === id) || null;
   const calAgg = (live, hit, lo) => { const xs = ((live && live.days) || []).filter(d => d.res && d.res.length).flatMap(d => d.res).filter(x => x[1] >= lo); return xs.length ? {n: xs.length, real: xs.filter(hit).length / xs.length, pred: xs.reduce((a, x) => a + x[1], 0) / xs.length} : null; };
   const lsT = P.liveSum.haftalik10, safeRows = yTod && yTod.rows ? yTod.rows.slice().sort((a, b) => b.pD - a.pD || b.pF - a.pF).filter(r => r.tl >= 30).slice(0, 4) : [];
   const shortText = composeShort({nxt, rg: P.regime, buys, sells, near, cm: P.cm, px: P.px, gun, cone: Object.fromEntries(buys.map(o => [o.n, coneProb(coneOf(o.n, 5))])), yMod, yTod, safe: safeRows, cands: cands.slice(0, 3), lock: cands[0] && band(cands[0].p) ? band(cands[0].p).lock : null, oc: oc.slice(0, 3), ob: oc[0] ? obandOf(oc[0].p) : null,
-    tavanLive: calAgg(tLive, x => x[2] > 0, 0.2), onsetLive: calAgg(oLive, x => x[2] > 0, 0.12), sb, open: open.map(([id, s]) => ({id, text: s.text})), closedNow, ders: read("ders_defteri.json", null),
+    kapiT: kapiAl("tavan_bozulma"), kapiO: kapiAl("onset_bozulma"), tavanLive: calAgg(tLive, x => x[2] > 0, 0.2), onsetLive: calAgg(oLive, x => x[2] > 0, 0.12), sb, open: open.map(([id, s]) => ({id, text: s.text})), closedNow, ders: read("ders_defteri.json", null),
     listLine: [...P.haftalik.slice(0, 3).map(s => s.n), ...P.gunluk.slice(0, 2).map(s => s.n)].filter((v, i, a) => a.indexOf(v) === i).join(", ") + (lsT && lsT.n ? ` · canlı 10g: mutlak ${sp(lsT.abs, 1)}, oynaklıkla eşleşmiş kontrole göre ${sp(lsT.mat, 1)}` : "")});
   let text = args.includes("--long") ? L.join("\n") : shortText;
   if (text.length > 14000) text = text.slice(0, 13950) + "\n… (devamı sitede)";   // GitHub yorumu uzun olabilir; Telegram'da notify.js 3800'lük parçalara böler
@@ -281,4 +279,4 @@ function main() {
   state.last = now.date; fs.writeFileSync("plan_state.json", JSON.stringify(state));
   console.log(`yarin_plani: ${now.date} → ${nxt.iso} planı eklendi (${text.length} karakter), açık sorun ${open.length}, kapanan ${closedNow.length}`);
 }
-if (require.main === module) main(); else module.exports = {timingLine, priceScenario, coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief};   // testler saf işlevleri içe aktarır
+if (require.main === module) main(); else module.exports = {timingLine, priceScenario, coneProb, probLine, tavanScenario, onsetScenario, evText, scoreboard, composeShort, sbBrief, healthChecks};   // testler saf işlevleri içe aktarır

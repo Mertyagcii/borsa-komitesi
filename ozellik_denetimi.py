@@ -7,6 +7,7 @@ Kapsam:
       - "state": gerçek tavan_state.json ile puanlanır (asof kapanışla aynıysa) -> VERİ uyumu (mtf_log tohumu yalnız kapanışa bakar, yüksek koşulu yok) ve küme kesişimi (kesinlik/duyarlılık).
   * tavan öncesi modeli (tavan_onset.FEATS: ret20, sma20/50, dist20, big10, mkt_* dahil) -> "onset" bloğu.
   * "tanim": ipo (canlıda 85 takvim günü, eğitimde ilk 60 işlem günü) ve ret5 (canlıda TradingView haftalık performans, eğitimde 5 işlem günü) tanım farkı ölçüleri.
+    ipo ve ret5 karşılaştırma uyarısından (SKIP) çıkarıldı: bilinen tanım farkıdır, yalnız bu blokta izlenir (tavan ve tavan öncesi karşılaştırmalarında).
 Çıktı: ozellik_denetimi.json (veri_polisi.py okur; eski alanlar durum/ayr/ozellikler korunur, yeni alanlar eklidir). Seans içi ya da farklı gün verisinde karşılaştırma yapılmaz
 (kapanışla uyuşan hisse < 50 ise 'olculemedi')."""
 import json
@@ -24,7 +25,7 @@ import tavan_model as T
 
 HERE = Path(__file__).parent
 TR = timezone(timedelta(hours=3))
-SKIP = {"ipo"}                           # son satırda eğitim ipo'su ≥130 barlı hissede hep 0: ayrı ölçülür ("tanim" bloğu)
+SKIP = {"ipo", "ret5"}                   # karşılaştırma uyarısına GİRMEZ, yalnız "tanim" bloğunda izlenir: ipo (son satırda eğitim ipo'su ≥130 barlı hissede hep 0) ve ret5 (canlı TradingView haftalık performans ≠ eğitimde 5 işlem günü: bilinen tanım farkı, uyarı gürültüsü)
 BIAS_TOL, SPREAD_TOL = 0.15, 0.35        # |medyan fark| > 0,15 sd ya da medyan |fark| > 0,35 sd ise uyarı
 MIN_ROWS = 50
 SPARSE = {"streak", "cnt20", "cnt60"}      # çoğu hissede 0 olan sayımlar: medyan her zaman 0 çıkar, sapmayı göstermez -> farklı çıkan hisse payı da izlenir
@@ -163,7 +164,7 @@ def audit(stocks, data, model, omodel=None, hist=None, state=None, now_ts=None):
     else:
         out["state"] = {"asof": (state or {}).get("asof"), "n": len(srows), "ozellikler": [], "ayr": "tavan_state.json bugünün kapanışına ait değil ya da hisse yetersiz: ölçülmedi"}
     if len(orows) >= 30:       # history.json yalnız bir hisse alt kümesini kapsar (big10 için); compare() de en az 30 ister
-        oitems, obad = compare(orows, O.FEATS, dict(zip(omodel["model"]["feats"], omodel["model"]["sd"])))
+        oitems, obad = compare(orows, O.FEATS, dict(zip(omodel["model"]["feats"], omodel["model"]["sd"])), SKIP)
         out["onset"] = {"n": len(orows), "ozellikler": oitems, "uyari": obad}
         if obad:
             allbad += ["onset:" + f for f in obad]; msgs.append("tavan öncesi modelde FARKLI: " + ", ".join(obad))

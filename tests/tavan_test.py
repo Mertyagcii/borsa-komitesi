@@ -171,6 +171,7 @@ with tempfile.TemporaryDirectory() as td:
     chk("onset: ikinci çalışma idempotent", (root / "tavan_onset_today.json").stat().st_mtime_ns == mt)
     ol = json.loads((root / "tavan_onset_live.json").read_text(encoding="utf-8"))
     chk("onset: canlı kayıt bir gün", len(ol["days"]) == 1 and len(ol["days"][0]["p"]) == 11)
+    chk("onset: canlı kayıtta gösterilen p de (pc) yazılır", set(ol["days"][0]["pc"]) == {x[0] for x in ol["days"][0]["p"]})
     # olay dosyası satırlara işlenir
     (root / "tavan_olay_today.json").write_text(json.dumps({"asof": "2026-04-02", "covered": 150, "ev": {"S5": [{"id": "bedelsiz", "dir": 1, "kap": True, "t": "x"}]}}), encoding="utf-8")
     write2("2026-04-02", {"S3": 10.0})
@@ -196,7 +197,7 @@ op = ROOT / "tavan_onset.json"
 if op.exists():
     mo = json.loads(op.read_text(encoding="utf-8"))
     chk("gerçek onset modeli: şema tutarlı", len(mo["model"]["b"]) == len(mo["model"]["feats"]) + 1 and mo["model"]["feats"] == O.FEATS and len(mo["model"]["iso"]) >= 10)
-    chk("gerçek onset modeli: örneklem dışı AUC > 0,65 ve tabandan iyi Brier", mo["wf"]["auc"] > 0.65 and mo["wf"]["brierSkill"] > 0)
+    chk("gerçek onset modeli: örneklem dışı AUC > 0,65 ve tabandan iyi Brier", mo["wf"]["auc"] > 0.65 and mo["wf"].get("brierSkillCal", mo["wf"]["brierSkill"]) > 0)
     chk("gerçek onset modeli: bantlarda kalibrasyon makul (fark < 6 puan)", all(abs(b["pred"] - b["real"]) < 0.06 for b in mo["bands"]))
 mp = ROOT / "tavan_model.json"
 if mp.exists():
@@ -214,11 +215,11 @@ under = {"days": [{"res": [["A", 0.1, 1]] * 6 + [["B", 0.1, 0]] * 4} for _ in ra
 chk("canlı düzeltme: üst sınır 1,2 (aşırı büyütme yok)", D.live_factor(under)[0] == 1.2)
 oh = lambda t: 1 if t[2] > 0 else 0                                             # tavan öncesi: res = [ad, p, ilk tavan günü (0=yok)]
 one_day = {"days": [{"res": [["A", 0.3, 0]] * 90 + [["B", 0.3, 2]] * 10}]}      # tek günlük küme: beklenen 30, gerçek 10
-chk("canlı düzeltme (tavan öncesi): tek gün yetmez, faktör 1 (piyasa hareketine aşırı uyum yok)", D.live_factor(one_day, oh, 3)[0] == 1.0)
+chk("canlı düzeltme (tavan öncesi): tek gün yetmez, faktör 1 (piyasa hareketine aşırı uyum yok)", D.live_factor(one_day, oh)[0] == 1.0)
 three = {"days": [{"res": [["A", 0.3, 0]] * 30 + [["B", 0.3, 2]] * 3} for _ in range(3)]}
 ten = {"days": three["days"] * 4}                                               # 12 bağımsız gün: tam ağırlık
-chk("canlı düzeltme (tavan öncesi): 12 bağımsız gün sonra küçültülür", D.live_factor(ten, oh, 3)[0] < 0.6)
-f3, f12 = D.live_factor(three, oh, 3)[0], D.live_factor(ten, oh, 3)[0]
+chk("canlı düzeltme (tavan öncesi): 12 bağımsız gün sonra küçültülür", D.live_factor(ten, oh)[0] < 0.6)
+f3, f12 = D.live_factor(three, oh)[0], D.live_factor(ten, oh)[0]
 chk("canlı düzeltme: az günde faktör 1'e doğru küçülür (w = gün/10): 3 gün -> 1 + 0,3 (f - 1)", abs(f3 - (1 + 0.3 * ((9 + 8) / (29.7 + 8) - 1))) < 0.002 and f12 < f3 < 1.0)
 chk("canlı düzeltme (tavan): tek ya da iki gün yetmez (en az 3 gün), faktör 1", D.live_factor({"days": over["days"][:1]})[0] == 1.0 and D.live_factor({"days": over["days"][:2]})[0] == 1.0)
 chk("canlı düzeltme (tavan): 3 günde faktör 1 ile tam düzeltme arasında; aralık [0,4-1,2] korunur", 0.4 < D.live_factor({"days": over["days"][:3]})[0] < 1.0 and all(0.4 <= D.live_factor(x)[0] <= 1.2 for x in (over, under)))
@@ -239,5 +240,56 @@ chk("dilimli düzeltme: çekingen dilim en fazla %20 büyür (üst sınır)", D.
 three2 = {"days": [{"res": [["A", 0.3, 0]] * 30 + [["B", 0.3, 2]] * 3} for _ in range(3)]}
 mix2 = {"days": mix["days"][:2]}
 chk("dilimli düzeltme: 3 günden azsa eğri yok; 10 günden azsa eğri 1'e doğru küçültülür", D.live_curve(mix2)[0] is None and (lambda c3, c10: D.apply_cal(0.15, c3) / 0.15 > D.apply_cal(0.15, c10) / 0.15)(D.live_curve({"days": mix["days"][:3]})[0], cv))
-chk("dilimli düzeltme (tavan öncesi): tek gün yetmez, eğri yok", D.live_curve(one_day, oh, 3)[0] is None and D.live_curve(three2, oh, 3)[0] is not None)
+chk("dilimli düzeltme (tavan öncesi): tek gün yetmez, eğri yok", D.live_curve(one_day, oh)[0] is None and D.live_curve(three2, oh)[0] is not None)
+
+# --- tek küçültme: dilim düzeltmesi genel faktörün KÜÇÜLTÜLMEMİŞ halini önsel alır, küçültme (w = gün/10) bir kez uygulanır ---
+sh = {"days": [{"res": [["A", 0.15, 0]] * 5 + [["B", 0.55, 1]] * 12 + [["B", 0.55, 0]] * 13} for _ in range(3)]}      # 3 gün (w = 0,3); 0,10-0,20 diliminde 15 kayıt (alt sınır), hiç isabet yok
+fg_raw, _ = D.raw_factor(sh)
+y_raw = (0 + D.CAL_BIN_PRIOR * fg_raw * 0.15) / (15 + D.CAL_BIN_PRIOR)
+exp1 = 0.15 * (1 + 0.3 * (y_raw / 0.15 - 1))
+cv1, _ = D.live_curve(sh)
+fg_shr = D.live_factor(sh)[0]
+y_old = (D.CAL_BIN_PRIOR * fg_shr * 0.15) / (15 + D.CAL_BIN_PRIOR); exp_old = 0.15 * (1 + 0.3 * (y_old / 0.15 - 1))
+chk("tek küçültme: dilim düzeltmesi = x (1 + w (y_ham/x - 1)); eski çift küçültmeden farklı", abs(D.apply_cal(0.15, cv1) - exp1) < 2e-4 and abs(exp1 - exp_old) > 1e-3)
+chk("raw_factor: veri yetersizse None, yeterliyse küçültülmemiş faktör", D.raw_factor(few)[0] is None and D.raw_factor(over)[0] is not None and abs(D.raw_factor(over)[0] - D.live_factor(over)[0]) < 1e-3)
+
+# --- cnt60 açığı: durum 60 günden kısaysa önbellekten (eğitim tavan tanımı) geriye dönük tamamlanır ---
+import pickle
+idx_w = pd.bdate_range("2026-01-05", periods=100)
+def wide_df(jumps):
+    c = np.full(100, 10.0)
+    for i in jumps:
+        c[i:] = c[i:] * 1.10                      # i. gün %10 yükseliş; high = close -> tavan
+    return pd.DataFrame({"open": c, "high": c, "low": c * 0.99, "close": c, "volume": 1e6}, index=idx_w)
+wide = {"S1": wide_df([45]), "S2": wide_df([20, 58]), "S3": wide_df([55, 70]), "XU100": wide_df([50])}
+cur_days = [{"d": str(idx_w[i])[:10], "t": ["S3"] if i == 70 else []} for i in range(60, 100)]       # mevcut durum: son 40 gün (kasıtlı olarak S3'ün 70'teki tavanı içerir)
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td); (root / "cache").mkdir()
+    st_a = {"asof": cur_days[-1]["d"], "days": [dict(x) for x in cur_days]}
+    chk("durum tamamlama: önbellek yoksa sessizce atlanır (durum değişmez)", D.fill_state(st_a, root) == 0 and st_a["days"] == cur_days)
+    (root / "cache" / "ohlcv_wide.pkl").write_bytes(pickle.dumps(wide))
+    n_add = D.fill_state(st_a, root)
+    got = {x["d"]: x["t"] for x in st_a["days"]}
+    chk("durum tamamlama: 40 → 60 gün, yalnız eksik (önceki) günler eklenir", n_add == 20 and len(st_a["days"]) == 60 and st_a["days"][-40:] == cur_days and st_a["days"][0]["d"] == str(idx_w[40])[:10])
+    chk("durum tamamlama: eğitimle aynı tanım (S1 45, S2 58, S3 55 tavan; 20 pencere dışı; XU endeksi yok sayılır)", got[str(idx_w[45])[:10]] == ["S1"] and got[str(idx_w[58])[:10]] == ["S2"] and got[str(idx_w[55])[:10]] == ["S3"] and sum(len(x["t"]) for x in st_a["days"][:20]) == 3)
+    chk("durum tamamlama: cnt60 artık tam pencereyi sayar (S3: 55 ve 70 -> 2)", D.streak_cnt(st_a["days"], "S3")[2] == 2 and D.streak_cnt(cur_days, "S3")[2] == 1)
+    chk("durum tamamlama: 60 güne ulaşmışsa tekrar dokunmaz", D.fill_state(st_a, root) == 0)
+    st_b = {"asof": cur_days[-1]["d"], "days": [dict(x) for x in cur_days]}
+    short = {k: v.iloc[:30] for k, v in wide.items()}
+    (root / "cache" / "ohlcv_wide.pkl").write_bytes(pickle.dumps(short))
+    chk("durum tamamlama: önbellek durumun ilk gününü kapsamıyorsa atlanır (arada boşluk bırakılmaz)", D.fill_state(st_b, root) == 0 and st_b["days"] == cur_days)
+    # run(): önbellekten tamamlanan durum günlüğü yazılır, cnt60 hesaba girer
+    (root / "cache" / "ohlcv_wide.pkl").write_bytes(pickle.dumps(wide))
+    site2 = root / "site"; site2.mkdir()
+    (root / "tavan_model.json").write_text(json.dumps(MODEL), encoding="utf-8"); (root / "mtf_log.json").write_text(json.dumps({"days": []}), encoding="utf-8")
+    (root / "tavan_state.json").write_text(json.dumps({"asof": cur_days[-1]["d"], "days": cur_days, "seed": "x"}), encoding="utf-8")
+    nm = {f"S{i}": 10.0 + i for i in range(12)}
+    (site2 / "data.json").write_text(json.dumps({"stocks": [stock(n, p_, 0.5) for n, p_ in nm.items()]}), encoding="utf-8")
+    last_d = str(idx_w[-1] + pd.Timedelta(days=3))[:10]
+    (site2 / "history.json").write_text(json.dumps({"index": {"last": last_d, "closes": [1, 2]}, "stocks": {n: {"closes": [p_] * 5, "last": last_d} for n, p_ in nm.items()}}), encoding="utf-8")
+    D.run(str(site2), root=root)
+    st_r = json.loads((root / "tavan_state.json").read_text(encoding="utf-8"))
+    chk("run: tavan_state.json 60 güne tamamlandı ve yeni gün eklendi, backfill işareti var", len(st_r["days"]) == 60 and st_r["days"][-1]["d"] == last_d and st_r.get("backfill", {}).get("n") == 19)
+    lv_r = json.loads((root / "tavan_live.json").read_text(encoding="utf-8"))
+    chk("canlı kayıt: gösterilen (düzeltilmiş) p gün başına 'pc' olarak da yazılır (model_kapisi kalibre oran)", set(lv_r["days"][-1]["pc"]) == {x[0] for x in lv_r["days"][-1]["p"]} and all(0 <= v <= 1 for v in lv_r["days"][-1]["pc"].values()))
 sys.exit(0 if ok else 1)

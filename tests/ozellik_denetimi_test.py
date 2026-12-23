@@ -95,7 +95,11 @@ chk("eksik tavan içeren durum dosyası: duyarlılık < 1 ve cnt60 sapması uyar
 # canlı tanım bozulursa (ör. ret5 haftalık perf farklı) yakalanır
 st3 = {n: dict(s, pw=(s["pw"] or 0) + 15.0) for n, s in stocks.items()}
 out3 = Z.audit(st3, data, {"model": {"feats": T.FEATS, "sd": [5.0] * len(T.FEATS)}}, omodel, hist, state, now_ts)
-chk("canlı ret5 +15 puan kayarsa uyarı", out3["durum"] == "uyari" and any(x["f"] == "ret5" and x["uyari"] for x in out3["ozellikler"]))
+chk("ret5 karşılaştırma uyarısından çıkarıldı (SKIP); +15 puan kayma yalnız 'tanim' bloğunda görünür", not any(x["f"] == "ret5" for x in out3["ozellikler"]) and "ret5" not in {x["f"] for x in out3["onset"]["ozellikler"]} and out3["tanim"]["ret5"]["medFarkPuan"] > 10 and out3["durum"] == "tamam")
+# canlı tanım gerçekten bozulursa (ör. rvol ölçeği) hâlâ yakalanır
+st3b = {n: dict(s, volume=s["volume"] * 3) for n, s in stocks.items()}
+out3b = Z.audit(st3b, data, {"model": {"feats": T.FEATS, "sd": [1.0] * len(T.FEATS)}}, omodel, hist, state, now_ts)
+chk("canlı hacim 3 kat kayarsa (rvol) hâlâ uyarı", out3b["durum"] == "uyari" and any(x["f"] == "rvol" and x["uyari"] for x in out3b["ozellikler"]))
 # başka gün durum dosyası: state ölçülmez, çökmez
 out4 = Z.audit(stocks, data, model, omodel, hist, {"asof": "2000-01-01", "days": days}, now_ts)
 chk("durum dosyası başka güne aitse state ölçülmez (n=0), diğer denetim sürer", out4["state"]["n"] == 0 and out4["durum"] in ("tamam", "uyari"))

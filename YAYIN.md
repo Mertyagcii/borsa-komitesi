@@ -11,7 +11,12 @@ Yayın: `main` dalına yapılan her push siteyi otomatik günceller (GitHub Acti
 ## Önemli dosyalar
 - Site: `template.html` → `build_site.py` → `site/index.html`. Mantık: core.js, engine_core.js, engine.js, signals.js, yarin_plani.js.
 - Modeller: `tavan_model.py`, `tavan_onset.py`, `tavan_daily.py` (canlı puanlama + canlı kalibrasyon), yön/gün içi modelleri.
-- Denetim: `model_kapisi.py` (kapı + bozulma alarmı: oran <0,75 uyarı, <0,6 alarm), `veri_polisi.py`, `ozellik_denetimi.py` (canlı ↔ eğitim özellik uyumu), `global_veri.py`.
+- Denetim: `model_kapisi.py`, `veri_polisi.py`, `ozellik_denetimi.py` (canlı ↔ eğitim özellik uyumu; ret5/ipo yalnız `tanim` bloğunda izlenir), `global_veri.py`.
+  - Bozulma alarmı (son 30 gün, yüksek bantta gerçek/iddia oranı): <0,75 uyarı, <0,6 **ya da >1,6** alarm (histerezis 0,85). Durum HAM orana bağlıdır; kullanıcıya gösterilen düzeltilmiş p için `kalibre_oran` (canlı kayıtlarda gün başına `pc`) yalnız bilgi olarak yazılır, kısa metinde "oran X / kalibre Y" görünür.
+  - Örnek yetersizse (`olcum`) önceki durum taşınır: "ölçülemedi (önceki: X)"; veri_polisi yeşil yazmaz, önceki uyarı/alarm açık kalır. Kapı verisi yoksa "kapı verisi yok" uyarısı; `model_kapisi.json` 2 günden eskiyse uyarı. Yedek (histerezissiz) hesap kaldırıldı.
+  - Model kapısı: kümülatif referans = son 14 günde kabul edilenlerin AUC **medyanı** (en iyisi değil); `gunici_model` (AUC ~0,53) kümülatif kapıdan muaf. Brier becerisi tek alandan (brierSkillCal > brierSkill > brier/brierBase) okunur, alan değişim gününde atlanır; `tavan_onset` brier alanları `tavan_model` ile aynı ayrımda.
+  - `tavan_state.json` 60 günden kısaysa `tavan_daily.py` eksik geçmişi `cache/ohlcv_wide.pkl`'den (eğitimle aynı tavan tanımı) tamamlar (cnt60 açığı); canlı düzeltmede dilim küçültmesi tek kez uygulanır.
+  - `research.yml` günlük çalışır; kapı/denetim adımlarının hatası `cache/basarisiz.txt`'e yazılır (`|| true` yok), veri_polisi `egitim_adimlari` olarak gösterir.
 - Üretilen JSON'lar (model_kapisi, model_gecmis, deney_*, ozellik_denetimi) sitede ayrı sayfa olarak gösterilmez; özet `veri_polisi.json` üzerinden gelir (sade çıktı tercihi).
 
 ## Bilinen sınırlar

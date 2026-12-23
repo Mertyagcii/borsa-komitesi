@@ -21,6 +21,11 @@ def rd(name):
         return None
 
 
+def durum_kodu(d):
+    """Durum yazımını tek biçime indirir: kod ASCII ('uyari'), ekran metni Türkçe ('uyarı'). Eski/yeni çıktılar ('uyarı' ya da 'uyari') aynı okunur."""
+    return str(d).replace("ı", "i") if d else d
+
+
 def bdays_between(d0, d1):
     n, d = 0, d0
     while d < d1:
@@ -145,10 +150,13 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None, oz
         else:
             nr = (ret or (0, 0))[1]; no = (onay or (0, 0))[1]
             add("supheci_karne", "Şüpheci Denetçi isabeti", "tamam", f"henüz ölçülmedi: ileri 5 günü dolan karar günü ret {nr}, onay {no} (her biri için en az 8 gerekir)")
-    for a in (kapi or {}).get("alarm", []):   # tek tanım model_kapisi.py'de: oran <0,75 uyari, <0,6 / >1,6 alarm (histerezisli)
+    for a in (kapi or {}).get("alarm", []):   # tek tanım model_kapisi.py'de: oran <0,75 uyari, <0,6 / >1,6 alarm (histerezisli); durum HAM orana bağlı, kalibre oran ayr metninde bilgi
         ad = "Canlı bozulma: " + ("tavan modeli" if a["id"].startswith("tavan") else "tavan öncesi modeli")
-        if a["durum"] in ("uyari", "alarm"):
-            add(a["id"], ad, "uyarı", ("ALARM: " if a["durum"] == "alarm" else "UYARI: ") + a["ayr"])
+        dm, onc = durum_kodu(a.get("durum")), durum_kodu(a.get("onceki"))
+        if dm in ("uyari", "alarm"):
+            add(a["id"], ad, "uyarı", ("ALARM: " if dm == "alarm" else "UYARI: ") + a["ayr"])
+        elif dm == "olcum":      # örnek yetersiz: ne yeşil 'tamam' ne de eski alarmı unutmak; önceki uyarı/alarm ise açık kalır
+            add(a["id"], ad, "uyarı" if onc in ("uyari", "alarm") else "bilinen sınır", a["ayr"])
         else:
             add(a["id"], ad, "tamam", a["ayr"])
     if tavan is not None:   # tavan_daily.py çıktıları (tavan_today.json / tavan_state.json / tavan_onset_today.json): son fiyat barından >=2 iş günü geride ise günlük puanlama çalışmamış
@@ -164,10 +172,15 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None, oz
                 ("tavan_daily.py çıktısı bayat/eksik (son fiyat barı " + lastbar.isoformat() + "): " + ", ".join(geri) + " — günlük puanlama çalışmamış olabilir") if geri else f"günlük tavan çıktıları son fiyat barıyla uyumlu (son bar {lastbar.isoformat()})")
         except Exception:
             add("tavan_gunluk_tazelik", "Tavan günlük puanlaması güncel mi", "uyarı", "tavan günlük çıktılarının tarihi okunamadı")
-    if oz and oz.get("durum") in ("tamam", "uyari"):
-        add("ozellik_uyumu", "Canlı ve eğitim özellikleri aynı mı", "uyarı" if oz["durum"] == "uyari" else "tamam", oz.get("ayr", ""))
+    if oz and durum_kodu(oz.get("durum")) in ("tamam", "uyari"):
+        add("ozellik_uyumu", "Canlı ve eğitim özellikleri aynı mı", "uyarı" if durum_kodu(oz["durum"]) == "uyari" else "tamam", oz.get("ayr", ""))
     bf = (kapi or {}).get("basarisiz") or []
     if kapi:
+        try:    # model_kapisi.json günlük yazılır: 2 günden eskiyse kapı/alarm hattı çalışmamış demektir (alarm durumları bayat)
+            kg = (today - datetime.strptime(kapi["generated"], "%Y-%m-%d %H:%M").date()).days
+            add("model_kapisi_tazelik", "Model kapısı çıktısı güncel mi", "uyarı" if kg > 2 else "tamam", f"model_kapisi.json {kg} gün önce üretildi" + (" (> 2 gün: kapı/alarm adımı çalışmamış olabilir, alarm durumları bayat)" if kg > 2 else ""))
+        except Exception:
+            add("model_kapisi_tazelik", "Model kapısı çıktısı güncel mi", "uyarı", "model_kapisi.json 'generated' alanı okunamadı")
         add("egitim_adimlari", "Eğitim adımları çalıştı mı", "uyarı" if bf else "tamam", ("BU ÇALIŞMADA BAŞARISIZ: " + ", ".join(bf) + " (model eski kalmış olabilir)") if bf else "pull_wide, tavan, yön, gün içi ve tavan öncesi adımları hatasız tamamlandı")
         old = []
         for k in kapi.get("kartlar", []):
@@ -195,7 +208,14 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None, oz
 
 def main():
     oh, long, fc, live = rd("ohlcv.json"), rd("ohlcv_long.json"), rd("forecast.json"), rd("forecast_live.json")
-    cs = checks(oh, long, fc, live, ports=rd("portfolios.json"), macro=rd("macro_research.json"), kapi=rd("model_kapisi.json"), oz=rd("ozellik_denetimi.json"),
+    kapi = rd("model_kapisi.json")
+    try:    # model_kapisi.py compare'dan SONRA çalışan adımların (ozellik_denetimi vb.) hataları da cache/basarisiz.txt'e yazılır: kapı JSON'una girmemiş olanları ekle
+        bf = HERE / "cache" / "basarisiz.txt"
+        if kapi is not None and bf.exists():
+            kapi["basarisiz"] = sorted(set(kapi.get("basarisiz") or []) | {x.strip() for x in bf.read_text(encoding="utf-8").splitlines() if x.strip()})
+    except Exception:
+        pass
+    cs = checks(oh, long, fc, live, ports=rd("portfolios.json"), macro=rd("macro_research.json"), kapi=kapi, oz=rd("ozellik_denetimi.json"),
                 tavan={"today": rd("tavan_today.json"), "state": rd("tavan_state.json"), "onset": rd("tavan_onset_today.json")})
     warn = [c for c in cs if c["durum"] == "uyarı"]
     res = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "durum": "uyarı" if warn else "tamam", "uyari": len(warn), "checks": cs}

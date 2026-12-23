@@ -1,7 +1,8 @@
-name: Haftalik arastirma (sinyal kaniti, cok zamanli skor, kara kugu)
+name: Gunluk arastirma (sinyal kaniti, cok zamanli skor, kara kugu)
 
 # research.py ve mtf_run.py ağırdır (onlarca dakika). 15 dakikalık veri döngüsünü (pages.yml) bloklamasın diye ayrı iş akışında çalışır.
-# Tazelik kontrolü dosya içindeki üretim damgasına bakar (freshness.py); günlük tetiklenir, çıktı 7 günden eskiyse yeniler, değilse saniyeler içinde çıkar.
+# Her gün tetiklenir: ağır adımlar (research.py, mtf_run.py) tazelik kontrolüyle (freshness.py, çıktı 7 günden eskiyse) yenilenir; modeller (tavan/yön/gün içi/tavan öncesi), kapı ve denetimler HER gün çalışır.
+# Kapı/denetim adımları hata verirse sessizce geçilmez: adı cache/basarisiz.txt'e yazılır (veri_polisi 'egitim_adimlari' denetimi gösterir).
 on:
   schedule:
     - cron: "41 17 * * *"      # her gün 20:41 TR (piyasa kapanışından sonra)
@@ -31,7 +32,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: Arastirma (7 günden eskiyse ya da zorlanırsa)
+      - name: Arastirma (agir adimlar 7 gunden eskiyse ya da zorlanirsa; modeller ve denetimler her gun)
         env:
           FORCE: ${{ inputs.force }}
           WIDE_CAP: "250"
@@ -47,14 +48,14 @@ jobs:
           python calendar_research.py   # takvim etkileri (ohlcv.json'dan, saniyeler; BH düzeltmeli)
           python forecast.py            # hafta/ay/6 ay/yıl olasılık konisi + ileri doğrulamalı kapsama testi (ohlcv.json'dan, saniyeler)
           python forecast_log.py        # tahmin bantlarını kaydet, ufku dolanları gerçekleşenle kıyasla (canlı karne)
-          python model_kapisi.py snapshot || true   # şampiyon modelleri sakla (eğitimden önce)
+          python model_kapisi.py snapshot || { mkdir -p cache; echo model_kapisi_snapshot >> cache/basarisiz.txt; }   # şampiyon modelleri sakla (eğitimden önce)
           WIDE_CAP=250 python pull_wide.py --if-stale || echo pull_wide >> cache/basarisiz.txt   # geniş evren önbelleği (çalışma başına yoksa çekilir): tavan/yön modelleri HER çalışmada güncel veriyle eğitilsin (önceden önbellek yok diye atlanıyor, modeller 53 gün eski kalıyordu)
           python tavan_model.py || echo tavan_model >> cache/basarisiz.txt   # tavan olasılığı modeli (cache/ohlcv_wide.pkl varsa, yani geniş evren bu çalışmada yenilendiyse; yoksa mevcut model korunur)
-          python yon_model.py || echo yon_model >> cache/basarisiz.txt   # beklenti/risk motoru (haftalik; ayni cache kosulu)
-          python gunici_model.py || echo gunici_model >> cache/basarisiz.txt   # gun ici egilim modeli (haftalik; ayni cache kosulu)
-          python tavan_onset.py || echo tavan_onset >> cache/basarisiz.txt   # tavan ÖNCESİ modeli (haftalık; aynı cache koşulu)
-          python model_kapisi.py compare || true   # anlamlı kötüleşen yeni modeli reddet, eğitim izini ve canlı bozulma alarmını yaz
-          python ozellik_denetimi.py || true   # canlı (TradingView) ve eğitim özellik tanımları aynı mı (train/serve skew)
+          python yon_model.py || echo yon_model >> cache/basarisiz.txt   # beklenti/risk motoru (gunluk; ayni cache kosulu)
+          python gunici_model.py || echo gunici_model >> cache/basarisiz.txt   # gun ici egilim modeli (gunluk; ayni cache kosulu)
+          python tavan_onset.py || echo tavan_onset >> cache/basarisiz.txt   # tavan ÖNCESİ modeli (günlük; aynı cache koşulu)
+          python model_kapisi.py compare || echo model_kapisi_compare >> cache/basarisiz.txt   # anlamlı kötüleşen yeni modeli reddet, eğitim izini ve canlı bozulma alarmını yaz
+          python ozellik_denetimi.py || echo ozellik_denetimi >> cache/basarisiz.txt   # canlı (TradingView) ve eğitim özellik tanımları aynı mı (train/serve skew)
           python pattern_research.py || true   # formasyon/gösterge kütüphanesi ölçümü (FDR'li)
           python interaction_research.py || true   # iki özellikli bölge araması (eğitim/sınama ayrımlı)
           python portfolio_backtest.py  # portföy düzeyinde rejim kırılımlı geriye test + portföy konisi (ohlcv_long.json'dan, saniyeler)

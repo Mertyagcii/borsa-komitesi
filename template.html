@@ -55,7 +55,7 @@ body.an{padding:0;background:#06080a}body.an .content{padding:0}
 .m-tab2{display:flex;gap:22px;font-size:14px;font-weight:700;padding:6px 4px 0}.m-tab2 a{color:#a8b0ba;cursor:pointer;padding-bottom:6px}.m-tab2 a.on{color:#c6f432;border-bottom:2px solid #c6f432}
 .m-st{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.3);border-radius:18px;padding:12px;font-size:14px;font-weight:600}.m-st .ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800}
 .m-foot{font-size:12px;color:#7b848f}
-@media(max-width:700px){.m-rail{flex:1 1 100%;flex-direction:row;justify-content:center;padding:12px 0 0;gap:6px}.m-logo{margin:0 8px 0 0;width:40px;height:40px}.m-main{padding:12px 14px 28px}}
+@media(max-width:900px){.m-rail{flex:1 1 100%;flex-direction:row;justify-content:center;padding:12px 0 0;gap:6px}.m-logo{margin:0 8px 0 0;width:40px;height:40px}.m-main{padding:12px 14px 28px}}
 .ng-h{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:var(--mute);font:600 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;padding:12px 12px 6px;cursor:pointer}
 .ng-h:hover{color:var(--text)}.ng-c{font-style:normal;transition:transform .15s}.ng.shut .ng-c{transform:rotate(-90deg)}.ng.shut .ng-b{display:none}
 .ng-b{display:flex;flex-direction:column;gap:2px}
@@ -152,7 +152,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stro
   .content{padding:14px}.r1,.r2,.r3,.grid{grid-template-columns:minmax(0,1fr)}
   .topbar{flex-wrap:wrap}.hide-sm{display:none}.user span{display:none}
 }
-@media(max-width:640px){.kpi{font-size:26px}.prow .nm{width:90px}}
+@media(max-width:900px){.kpi{font-size:26px}.prow .nm{width:90px}}
 
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.7fr) minmax(0,1.1fr);gap:22px;margin-bottom:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--panel)),var(--panel) 60%)}
 .hero h3{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);font-weight:600;margin-bottom:8px}
@@ -197,7 +197,7 @@ td .nm{display:block;font-size:11px;color:var(--mute);max-width:170px;overflow:h
 .tbtn{display:flex;gap:8px;justify-content:flex-end}
 .pbtn{background:linear-gradient(90deg,var(--accent2),var(--accent));color:#fff;border:0}
 @media(max-width:1100px){.hero{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.picks{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.picks{grid-template-columns:minmax(0,1fr)}}
 .chk{list-style:none;margin:6px 0;padding:0}
 .chk li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:6px;align-items:baseline;font-size:12.5px;padding:2px 0;color:var(--text)}
 .chk li i{font-style:normal;font-weight:700}
@@ -240,7 +240,6 @@ td .nm{display:block;font-size:11px;color:var(--mute);max-width:170px;overflow:h
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .skip{position:absolute;left:-9999px;top:8px;z-index:3000;background:var(--panel);color:var(--text);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;text-decoration:none}
 .skip:focus{left:8px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* ---- Wow katmanı: komut paleti, karar yolu, güven rozeti, şeffaflık ---- */
 .pal{position:fixed;inset:0;z-index:2000;background:rgba(5,8,12,.62);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:12vh 14px 0}
@@ -301,7 +300,7 @@ body.kp{background:radial-gradient(1100px 520px at 50% -8%,rgba(18,184,134,.13) 
 .kpline{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.kpline .kps{margin-left:auto;text-align:right}
 .kpn{border-bottom:1px solid var(--line)}.kpn>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 0;flex-wrap:wrap}.kpn>summary::-webkit-details-marker{display:none}.kpn>summary .kps{flex:1;min-width:200px}
 .kpn .kpbody{padding:4px 0 12px}
-@media(max-width:820px){.kpgrid,.kpgrid2{grid-template-columns:1fr}.kpname{font-size:24px}.kpsealbox{align-items:flex-start}.kpsealbox .kps{text-align:left!important}}
+@media(max-width:900px){.kpgrid,.kpgrid2{grid-template-columns:1fr}.kpname{font-size:24px}.kpsealbox{align-items:flex-start}.kpsealbox .kps{text-align:left!important}}
 
 .arena td,.arena th{padding:5px 9px;font-size:12.8px;text-align:right;white-space:nowrap}.arena td:nth-child(-n+2),.arena th:nth-child(-n+2){text-align:left}
 .rbar{display:inline-block;width:70px;height:8px;background:var(--panel2);border-radius:4px;vertical-align:middle;position:relative;overflow:hidden}.rbar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent2)}.rbar b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mute)}
@@ -311,14 +310,6 @@ body.kp{background:radial-gradient(1100px 520px at 50% -8%,rgba(18,184,134,.13) 
 .peert td,.peert th{padding:3px 8px;font-size:12.5px;text-align:right}.peert td:first-child,.peert th:first-child{text-align:left}
 .mdv{line-height:1.55;font-size:14px}.mdv h1{font-size:20px}.mdv h2{font-size:16px;margin-top:18px;border-bottom:1px solid var(--line);padding-bottom:3px}.mdv h3{font-size:14px}
 .mdv table{border-collapse:collapse;font-size:12.5px;margin:8px 0}.mdv td,.mdv th{border:1px solid var(--line);padding:3px 7px}.mdv blockquote{border-left:3px solid var(--warn);margin:8px 0;padding:2px 10px;color:var(--mute)}
-@media print{
-  :root{--bg:#fff;--shell:#fff;--panel:#fff;--panel2:#f3f3f6;--line:#ccc;--text:#111;--mute:#555;--accent2:#0a8f68;--up:#1a7f37;--down:#c0262d;--warn:#8a5a00}
-  body{background:#fff;padding:0}
-  body.printing .shell,body.printing #scrim,body.printing .tour,body.printing #toast{display:none!important}
-  body.printing #drawer{position:static;transform:none;width:100%;box-shadow:none;border:0;overflow:visible;padding:0}
-  body.printing #dClose,body.printing #dFull,body.printing .actions,body.printing .calc{display:none!important}
-  body:not(.printing) #drawer{display:none}
-}
 .meet{margin:10px 0;background:var(--panel2);border-radius:14px;padding:10px 12px}
 .meet summary{font-weight:600;cursor:pointer}
 .say{display:flex;gap:10px;margin:10px 0;align-items:flex-start}
@@ -369,6 +360,12 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .valbar .rg{position:absolute;top:3px;bottom:3px;border-radius:99px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
 .valbar .vv{width:150px;text-align:right;font-weight:600}
 @media print{
+  :root{--bg:#fff;--shell:#fff;--panel:#fff;--panel2:#f3f3f6;--line:#ccc;--text:#111;--mute:#555;--accent2:#0a8f68;--up:#1a7f37;--down:#c0262d;--warn:#8a5a00}
+  body{background:#fff;padding:0}
+  body.printing .shell,body.printing #scrim,body.printing .tour,body.printing #toast{display:none!important}
+  body.printing #drawer{position:static;transform:none;width:100%;box-shadow:none;border:0;overflow:visible;padding:0}
+  body.printing #dClose,body.printing #dFull,body.printing .actions,body.printing .calc{display:none!important}
+  body:not(.printing) #drawer{display:none}
   body.printing-view .side,body.printing-view .topbar,body.printing-view #banner,body.printing-view .view:not(.show),body.printing-view #drawer,body.printing-view #scrim,body.printing-view .actions,body.printing-view button{display:none!important}
   body.printing-view .shell{display:block;border:0;border-radius:0;min-height:0}body.printing-view .content{padding:0}body.printing-view .card{break-inside:avoid;border-color:#ccc;background:#fff}
   body.printing-view .tw{max-height:none!important;overflow:visible!important}
@@ -438,7 +435,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .m-it{border-radius:18px;background:rgba(0,0,0,.3)}.m-it>summary{list-style:none;cursor:pointer;background:none}.m-it>summary::-webkit-details-marker{display:none}
 .m-chev{font-size:22px;color:#a8b0ba;transition:transform .15s}.m-it[open] .m-chev{transform:rotate(90deg)}
 .m-it-b{padding:0 14px 14px 62px;font-size:13px;line-height:1.5;color:#c9d0d8}
-.kp-wrap .kp-brand,.kp-wrap #kpRefresh,.kp-wrap #kpTheme,.kp-wrap .kp-ib[data-go="dashboard"]{display:none}
+.kp-wrap .kp-brand,.kp-wrap #kpRefresh,.kp-wrap #kpTheme,.kp-wrap .kp-ib[data-go="ana"]{display:none}
 [data-theme=light] .m-it{background:#f4f6f8}[data-theme=light] .m-it-b{color:#3a424d}
 
 /* ===== Kalan sayfalar: taslak dili (kartlar, hap sekmeler, yuvarlak tablolar) ===== */
@@ -540,10 +537,11 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .m-k,.m-card,.m-bar,.cand{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 .m-k:hover,.m-card:not(details):hover,.m-bar:hover,.cand:hover{transform:translateY(-3px);box-shadow:0 18px 30px -14px rgba(0,0,0,.7)}
 .nav-main{display:flex;flex-direction:column;gap:3px;margin:4px 0 8px}.nav-main a{font-weight:700;font-size:14.5px;padding:11px 12px;border-radius:14px;transition:transform .2s,background .2s}.nav-main a:hover{transform:translateX(3px)}
-.nav-all{font:700 10.5px/1 inherit;letter-spacing:.1em;text-transform:uppercase;color:#7b848f;margin:12px 12px 2px}
-@media(max-width:900px){.nav-main,.nav-all{display:none}}
+.nav-sub{font:700 10px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7b848f;margin:10px 12px 2px}
+.nav .ng>.ng-h{font-size:12px;letter-spacing:.04em;padding:10px 12px;border-radius:14px}
+@media(max-width:900px){.nav-main{display:contents}.nav-sub{display:none}}
 [data-theme=light] .bt-card{color:#14181d;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 18%,#fff),#fff 75%);box-shadow:0 1px 0 #fff inset,0 14px 24px -14px rgba(0,0,0,.25)}[data-theme=light] .bt-sub{color:#4a5360}
-@media(prefers-reduced-motion:reduce){.bt-card,.view.show,.m-k,.m-card,.m-bar,.cand{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.bt-card,.view.show,.m-k,.m-card,.m-bar,.cand{animation:none!important;transition:none!important}}
 
 /* ===== MİNİMAL 3B KATMANI (en sonda: eski renkli degradeleri sadeleştirir) =====
    İlke: tek vurgu rengi (limon), nötr cam yüzeyler, ince kenar, katmanlı gölge ile derinlik, imleci izleyen parlama ve hafif eğim. Renk yalnız ikon, sayı ve üst kenarda. */
@@ -584,7 +582,17 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .bt-grid{gap:18px}.bt-col{gap:8px}
 .mp-hd h1{font-size:22px!important}
 .m-k .n{font-size:24px}
-.m-card,.m-k,.m-bar{box-shadow:0 14px 24px -22px rgba(0,0,0,.9)}</style>
+.m-card,.m-k,.m-bar{box-shadow:0 14px 24px -22px rgba(0,0,0,.9)}/* ===== ANA SAYFA: bağlantılar, açık ipucu, sade güven bölümü ===== */
+.m-lnk{color:#c6f432;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.m-lnk:hover{text-decoration-thickness:2px}
+[data-theme=light] .m-lnk{color:#4d6b00}
+.bt-card[data-xk] .bt-row::after{content:"›";font-size:20px;line-height:1;color:#7b848f;transition:transform .2s;margin-left:2px}
+.bt-card.open .bt-row::after{transform:rotate(90deg);color:#c6f432}
+.bt-card .m-xp{border-top:1px solid rgba(255,255,255,.08);padding-top:8px}
+[data-theme=light] .bt-card .m-xp{border-top-color:rgba(0,0,0,.08)}
+.bt-trust>summary{list-style:none}.bt-trust>summary::-webkit-details-marker{display:none}
+.m-ic{vertical-align:-2px;margin-right:5px}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -599,31 +607,25 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
         <a data-view="adaylar"><i data-ico="list"></i>Hisseler</a>
         <a data-view="portfoyler"><i data-ico="wallet"></i>Portföyler</a>
         <a data-view="tahmin"><i data-ico="award"></i>Tahmin Karnesi</a>
-        <a data-view="uyari"><i data-ico="shield"></i>Uyarılar</a>
+        <a data-view="uyari"><i data-ico="shield"></i>Uyarılar <span id="alertBadge" class="vb bad" style="margin-left:auto;display:none"></span></a>
       </div>
-      <div class="nav-all">Tüm sayfalar</div>
-      <div class="ng shut" data-g="0"><button class="ng-h" type="button" aria-expanded="false">Bugün<i class="ng-c">▾</i></button><div class="ng-b">
-        <a data-view="ana"><i data-ico="grid"></i>Bugün ve yarın</a>
-        <a data-view="gunici"><i data-ico="bars"></i>Günlük plan &amp; gün içi</a>
-        <a data-view="uyari"><i data-ico="shield"></i>Uyarı Merkezi <span id="alertBadge" class="vb bad" style="margin-left:auto;display:none"></span></a>
+      <div class="ng shut" data-g="0"><button class="ng-h" type="button" aria-expanded="false">Daha fazla<i class="ng-c">▾</i></button><div class="ng-b">
+        <div class="nav-sub">Bugün</div>
+        <a data-view="gunici"><i data-ico="bars"></i>Günlük Plan &amp; Gün İçi</a>
         <a data-view="takvim"><i data-ico="news"></i>Takvim</a>
         <a data-view="haberler"><i data-ico="news"></i>Haberler</a>
-      </div></div>
-      <div class="ng shut" data-g="1"><button class="ng-h" type="button" aria-expanded="false">Hisseler<i class="ng-c">▾</i></button><div class="ng-b">
+        <div class="nav-sub">Hisseler</div>
         <a data-view="kokpit"><i data-ico="award"></i>Hisse kokpiti</a>
         <a data-view="analiz"><i data-ico="search"></i>Analiz Masası</a>
-        <a data-view="adaylar"><i data-ico="list"></i>Aday Hisseler</a>
         <a data-view="tarama"><i data-ico="filter"></i>Tarama Senaryoları</a>
-        <a data-view="tarayici"><i data-ico="filter"></i>Tarayıcı (tüm göstergeler)</a>
+        <a data-view="tarayici"><i data-ico="filter"></i>Tarayıcı</a>
         <a data-view="degerleme"><i data-ico="list"></i>Değerleme Tablosu</a>
         <a data-view="sektorler"><i data-ico="compass"></i>Sektörler</a>
         <a data-view="halkaarz"><i data-ico="award"></i>Halka Arz</a>
         <a data-view="karsilastir"><i data-ico="columns"></i>Karşılaştır</a>
         <a data-view="favoriler"><i data-ico="star"></i>Favoriler</a>
         <a data-view="grafik"><i data-ico="bars"></i>Grafik &amp; Göstergeler</a>
-      </div></div>
-      <div class="ng shut" data-g="2"><button class="ng-h" type="button" aria-expanded="false">Tahmin ve kanıt<i class="ng-c">▾</i></button><div class="ng-b">
-        <a data-view="tahmin"><i data-ico="award"></i>Tahmin Karnesi</a>
+        <div class="nav-sub">Kanıt</div>
         <a data-view="karne"><i data-ico="award"></i>Komite Karnesi</a>
         <a data-view="seffaflik"><i data-ico="shield"></i>Şeffaflık Panosu</a>
         <a data-view="defter"><i data-ico="clipboard"></i>Tahmin Defterim</a>
@@ -632,22 +634,16 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
         <a data-view="geritest"><i data-ico="bars"></i>Geri Test</a>
         <a data-view="arastirma"><i data-ico="flask"></i>Sistem Araştırması</a>
         <a data-view="arsiv"><i data-ico="clipboard"></i>Arşiv (Denetim Notları)</a>
-      </div></div>
-      <div class="ng shut" data-g="3"><button class="ng-h" type="button" aria-expanded="false">Portföy<i class="ng-c">▾</i></button><div class="ng-b">
-        <a data-view="plan"><i data-ico="list"></i>Planlar &amp; Listeler</a>
-        <a data-view="portfoyler"><i data-ico="wallet"></i>Portföyler</a>
+        <div class="nav-sub">Portföy</div>
         <a data-view="portfoyum"><i data-ico="award"></i>Portföyüm</a>
         <a data-view="hesabim"><i data-ico="user"></i>Sanal Hesabım</a>
         <a data-view="gunluk"><i data-ico="clipboard"></i>İşlem Günlüğüm</a>
         <a data-view="risk"><i data-ico="shield"></i>Risk Paneli</a>
         <a data-view="senaryo"><i data-ico="flask"></i>Senaryo / Stres Testi</a>
-      </div></div>
-      <div class="ng shut" data-g="4"><button class="ng-h" type="button" aria-expanded="false">Raporlar<i class="ng-c">▾</i></button><div class="ng-b">
-        <a data-view="dashboard"><i data-ico="grid"></i>Genel bakış (eski)</a>
+        <div class="nav-sub">Raporlar</div>
         <a data-view="rapor"><i data-ico="clipboard"></i>Haftalık Rapor</a>
         <a data-view="aylik"><i data-ico="clipboard"></i>Aylık Rapor</a>
-      </div></div>
-      <div class="ng shut" data-g="5"><button class="ng-h" type="button" aria-expanded="false">Laboratuvar<i class="ng-c">▾</i></button><div class="ng-b">
+        <div class="nav-sub">Laboratuvar</div>
         <a data-view="ekranlar"><i data-ico="filter"></i>Efsane Ekranları</a>
         <a data-view="arena"><i data-ico="award"></i>Ajan Arenası</a>
         <a data-view="atolye"><i data-ico="flask"></i>Backtest Atölyesi</a>
@@ -685,7 +681,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
     <div class="view" id="v-kokpit"><div class="mp-hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;width:auto">Hisse kokpiti</h1></div><div class="kp-wrap">
       <div class="kp-top"><span class="kp-brand"><span class="logo" style="width:30px;height:30px;border-radius:9px"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="#fff"><ellipse cx="11" cy="12" rx="7.6" ry="4.1"/></g></svg></span>Endeksa</span>
         <label class="kp-search"><span class="mute">🔎</span><input id="kpIn" list="tickers" placeholder="Hisse kodu ya da şirket adı (ör. THYAO)" autocomplete="off" spellcheck="false"></label>
-        <button class="kp-ib" id="palBtn" title="Komut paleti (Ctrl+K)">⌘K</button><button class="kp-ib" id="kpRefresh" title="Veriyi yenile">↻</button><button class="kp-ib" id="kpTheme" title="Tema">◐</button><button class="kp-ib" data-go="dashboard" title="Tüm sayfalar ve ayrıntılı tablolar">☰ Tüm sayfalar</button></div>
+        <button class="kp-ib" id="palBtn" title="Komut paleti (Ctrl+K)">⌘K</button><button class="kp-ib" id="kpRefresh" title="Veriyi yenile">↻</button><button class="kp-ib" id="kpTheme" title="Tema">◐</button><button class="kp-ib" data-go="ana" title="Ana sayfa">☰ Ana sayfa</button></div>
       <div class="kp-market" id="kpMarket"></div>
       <div id="kpBody"></div></div></div>
     <div class="view" id="v-dashboard">
@@ -762,7 +758,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
         </div>
       </section>
       <section class="card" style="margin-top:16px">
-        <h2>Aday Hisseler <span class="sub" id="count"></span></h2>
+        <h2>Hisseler <span class="sub" id="count"></span></h2>
         <div class="sub" style="margin:4px 0 8px">Karta basınca özet aynı yerde açılır (neden, plan, senaryo); ayrıntı için kartın içindeki bağlantı. Efsaneler: B Buffett · S Simons · L Livermore · K Kellogg · Ş Şeytanın Avukatı. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</div>
         <div id="candSort" class="cand-sort"></div>
         <div id="candCards" class="cand-grid"></div>
@@ -775,7 +771,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
     <div class="view" id="v-haberler"><section class="card" id="newsView"></section></div>
 
     <!-- EFSANE EKRANLARI -->
-    <div class="view" id="v-ekranlar"><section class="card"><h2>Efsane ekranları</h2><p class="note">Her efsane tüm likit hisseleri kendi ölçütleriyle tarar (alt banda yakın olma şartı yoktur).</p><div class="tabs" id="screenTabs"></div><div id="screenBody"></div></section></div>
+    <div class="view" id="v-ekranlar"><section class="card"><h2>Efsane Ekranları</h2><p class="note">Her efsane tüm likit hisseleri kendi ölçütleriyle tarar (alt banda yakın olma şartı yoktur).</p><div class="tabs" id="screenTabs"></div><div id="screenBody"></div></section></div>
 
     <!-- KARŞILAŞTIR -->
     <div class="view" id="v-karsilastir"><section class="card" id="cmpView"></section></div>
@@ -807,7 +803,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 
     <!-- ANALİZ MASASI -->
     <div class="view" id="v-analiz"><section class="card">
-      <h2>🔎 Analiz Masası</h2>
+      <h2>Analiz Masası</h2>
       <p class="note">Herhangi bir BIST hissesini yazın; efsaneler masaya oturur, kendi ölçütleriyle analiz eder. Varsayımları (enflasyon, risk primi, güvenlik marjı) kendiniz değiştirip kararın nasıl değiştiğini görebilirsiniz. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</p>
       <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="anIn" list="tickers" placeholder="Hisse kodu (örn. THYAO)" style="min-width:220px" autocomplete="off"><button id="anGo" class="pbtn">Analiz et</button><span id="anRecent"></span></div>
       <div id="anBody" style="margin-top:14px"></div>
@@ -846,7 +842,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
     <!-- AYARLAR -->
     <div class="view" id="v-ayarlar">
       <section class="card">
-        <h2>Efsane kuralları</h2>
+        <h2>Efsane Kuralları</h2>
         <p class="note">Eşikleri değiştirin; komite ve tablo anında güncellenir. Ayarlar bu tarayıcıda saklanır.</p>
         <div class="rules" id="rules"></div>
         <p><button id="rulesReset">Varsayılana dön</button></p>
@@ -1182,7 +1178,7 @@ function render() {
     <td class="hide-sm" style="text-align:right">${chipsOf(r)}</td><td class="hide-sm">${mtfCell(s)}</td><td>${badge(r.score)}</td></tr>`).join("")
     : `<tr><td colspan="11" class="mute" style="text-align:center;padding:24px">Kriterlere uyan hisse yok. Filtreleri gevşetmeyi deneyin.</td></tr>`;
   candCards(results);
-  $("extra").innerHTML = "<h2>🪑 Efsaneler masaya ek hisse getiriyor</h2><div class='sub'>Listede olmayan ama kendi kriterlerine uyan hisseler. Tıklayarak inceleyin.</div>" +
+  $("extra").innerHTML = "<h2>Efsaneler masaya ek hisse getiriyor</h2><div class='sub'>Listede olmayan ama kendi kriterlerine uyan hisseler. Tıklayarak inceleyin.</div>" +
     extras(current).map(([who, why, arr]) => `<p><b>${who}:</b> <span class="mute">${why}</span><br>${arr.length ?
       arr.map(s => `<span class="pill" data-x="${s.name}">${s.name}</span>`).join("") : "<span class='mute'>Şu an uygun hisse yok.</span>"}</p>`).join("");
   $("tickers").innerHTML = UNIVERSE.map(s => `<option value="${s.name}">`).join("");
@@ -1248,7 +1244,7 @@ document.addEventListener("click", e => { const k = e.target.closest(".pgk [data
 function renderBacktest() {
   if (!HIST) { $("backtest").innerHTML = "<h2>Geri test</h2><p class='mute'>Fiyat geçmişi henüz yüklenmedi.</p>"; return; }
   const P = HIST.pooled, row = o => ["h5", "h10", "h20"].map(h => o[h] ? `<td>%${fmt(o[h].win, 0)} / ${fmt(o[h].mean, 1)}%</td>` : "<td>–</td>").join("");
-  $("backtest").innerHTML = `<h2>📊 Gerçek geri test özeti <span class="sub">(${Object.keys(HIST.stocks).length} likit hisse, ~${fmt(HIST.bars / 250, 1)} yıl günlük veri)</span></h2>${pgKpi([["lime", "Hisse", Object.keys(HIST.stocks).length, "bars"], ["org", "Alt banda değen sinyal", P.A ? P.A.n : "–", "bolt"], ["vio", "20 gün kazanma", P.A && P.A.h20 ? "%" + pgN(P.A.h20.win, 0) : "–", "ok"]])}
+  $("backtest").innerHTML = `<h2>Gerçek geri test özeti <span class="sub">(${Object.keys(HIST.stocks).length} likit hisse, ~${fmt(HIST.bars / 250, 1)} yıl günlük veri)</span></h2>${pgKpi([["lime", "Hisse", Object.keys(HIST.stocks).length, "bars"], ["org", "Alt banda değen sinyal", P.A ? P.A.n : "–", "bolt"], ["vio", "20 gün kazanma", P.A && P.A.h20 ? "%" + pgN(P.A.h20.win, 0) : "–", "ok"]])}
     <table class="bt" style="margin-top:8px"><thead><tr><th>Sinyal</th><th>Adet</th><th>5 gün</th><th>10 gün</th><th>20 gün</th></tr></thead><tbody>
     <tr><td>A: Alt banda değdi</td><td>${P.A.n}</td>${row(P.A)}</tr>
     <tr><td>B: A + SMA50 altı (düşen bıçak)</td><td>${P.B.n}</td>${row(P.B)}</tr>
@@ -1268,7 +1264,7 @@ function renderNews() {
   Object.entries(NEWS).forEach(([tk, n]) => (n.items || []).forEach(i => items.push({...i, tk})));
   const seen = new Set(), all = items.sort((a, b) => b.ts - a.ts).filter(i => !seen.has(i.t) && seen.add(i.t));
   const selAll = all.filter(i => !newsTag || tagsOf(i.t).some(([n]) => n === newsTag)), list = selAll.slice(0, 80), td0 = new Date().toDateString();
-  $("newsView").innerHTML = `<h2>Son haberler <span class="sub">(likit hisseler, TradingView/KAP akışı)</span></h2>${pgKpi([["lime", "Toplam", all.length, "doc"], ["org", "Seçili", selAll.length, "srch"], ["vio", "Bugün", all.filter(i => new Date(i.ts * 1000).toDateString() === td0).length, "clk"]])}
+  $("newsView").innerHTML = `<h2>Haberler <span class="sub">(likit hisseler, TradingView/KAP akışı)</span></h2>${pgKpi([["lime", "Toplam", all.length, "doc"], ["org", "Seçili", selAll.length, "srch"], ["vio", "Bugün", all.filter(i => new Date(i.ts * 1000).toDateString() === td0).length, "clk"]])}
     <div class="tabs">${[["", "Hepsi"], ...NEWS_TAGS.map(([n]) => [n, n])].map(([k, n]) => `<button class="tab ${newsTag === k ? "on" : ""}" data-ntag="${k}">${n}</button>`).join("")}</div>` + (list.length ?
     `<div class="nlist">${list.map(i => `<div class="nitem"><span class="pill tk" data-x="${esc(i.tk)}">${esc(i.tk)}</span>
       <span>${tagHtml(i.t)}<span class="${i.s > 0 ? "up" : i.s < 0 ? "down" : ""}">${esc(i.t)}</span></span><span class="mute" style="margin-left:auto;white-space:nowrap">${esc(i.src)} · ${new Date(i.ts * 1000).toLocaleDateString("tr-TR")}</span></div>`).join("")}</div>`
@@ -1764,7 +1760,7 @@ function akdSummary(store_) { // her hisse için en son tarihli özet
 AKD_USER = akdSummary(store.get("akdUser", {})); AKD_VOTE = !!store.get("akdVote", false); DEPTH_GATE = !!store.get("depthGate", false);
 function renderOzelVeri() {
   const el = $("ovView"), cur = store.get("akdUser", {}), n = Object.keys(cur).length;
-  el.innerHTML = `<h2>Özel Veri: Takas / AKD içe aktar <span class="sub">kendi aboneliğinizden (Matriks, Fintables vb.)</span></h2>
+  el.innerHTML = `<h2>Özel Veri (Takas/AKD) <span class="sub">içe aktar · kendi aboneliğinizden (Matriks, Fintables vb.)</span></h2>
     <div class="note" style="border-left:3px solid var(--warn);padding-left:10px;margin:8px 0"><b>Neden böyle?</b> Aracı kurum dağılımı (AKD) ve takas verisi Borsa İstanbul'un lisanslı verisidir (2025'ten beri ücretli); TradingView'de ve ücretsiz kaynaklarda yoktur. Bu veri herkese açık bir sitede yayınlanamaz. Bu yüzden <b>yalnızca sizin tarayıcınızda</b> saklanır (sunucuya gönderilmez, depoya yazılmaz). Matriks'ten dışa aktardığınız CSV'yi buraya yükleyin; Akıllı Para Takipçisi bunu hisse analizinde kullanır.</div>
     <h3 style="margin:10px 0 4px">CSV yükle</h3>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label>Dosya<input id="ovFile" type="file" accept=".csv,.txt,.tsv"></label><button data-ovclear="1" ${n ? "" : "disabled"}>Verileri sil</button></div>
@@ -1884,7 +1880,7 @@ document.addEventListener("click", e => {
   }
 });
 
-/* ---------- Uyarı Merkezi ---------- */
+/* ---------- Uyarılar ---------- */
 const alertAck = () => store.get("alertAck", {});
 function computeAlerts() {
   const out = [], today = new Date().toISOString().slice(0, 10), ack = alertAck(), add = (id, sev, icon, text, n) => { if (ack[id] !== today) out.push({id, sev, icon, text, n}); };
@@ -1915,7 +1911,7 @@ function renderAlerts() {
   const row = a => { const sv = SV[a.sev] || SV[1]; return `<div class="m-st"><div class="ic" style="background:${sv[1]};color:${sv[2]}">${anSvg(sv[3], 18)}</div><div style="flex:1;min-width:0"><div>${esc(a.text)}</div><div class="m-sub">${sv[0]}</div></div>${a.n ? `<button class="m-pill" data-x="${esc(a.n)}">Aç</button>` : ""}<button class="m-pill" data-alack="${esc(a.id)}">Gizle</button></div>`; };
   el.classList.add("m-page", "mp2");
   el.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
-    <div class="mp-hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;width:auto">Uyarı Merkezi</h1><span class="m-pill">${A.length} uyarı</span></div>
+    <div class="mp-hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;width:auto">Uyarılar</h1><span class="m-pill">${A.length} uyarı</span></div>
     <div class="m-kp">${kc("m-red", "warn", "Acil", cnt(3))}${kc("m-org", "bars", "Önemli", cnt(2))}${kc("m-vio", "clk", "Bilgi", cnt(1))}</div>
     ${A.length ? `<div class="m-card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px"><div class="m-h" style="flex:1">Aktif uyarılar</div><button class="m-pill" data-alackall="1">Tümünü bugünlük gizle</button></div>${A.map(row).join("")}</div>` : '<div class="m-card"><p class="mute">Şu an aktif uyarı yok. 🎉</p></div>'}
     <details class="m-card"><summary style="cursor:pointer;font-weight:700">Nasıl çalışır?</summary><p class="note" style="margin-top:10px">Pozisyonlarınız (İşlem Günlüğüm + Portföyüm), alarmlarınız, risk limitleriniz, veri/skor sağlığı ve favorileriniz tek yerde. "Gizle" uyarıyı bugünlük kapatır; koşul sürerse yarın yeniden görünür. Sayfa açıkken ve veri her yenilendiğinde güncellenir.</p><p class="note">Telegram/telefon bildirimi için Telegram kurulumu gerekir (henüz bağlı değil). Tarayıcı bildirimleri Yardım sayfasındaki anahtarla açılır.</p></details></div>`;
@@ -1955,7 +1951,7 @@ document.addEventListener("change", e => {
 document.addEventListener("click", e => { if (view === "kalite" && e.target.closest("[data-qdreset]")) { qdP = {minQual: 55, p1m: -8, dd52: -25}; store.set("qdP", qdP); renderQualityDip(); } });
 
 /* ---------- Planlar & Listeler: günlük / haftalık / aylık / yıllık alış adayları + her hisse için ufka göre beklenti ve senaryolar ---------- */
-const PLAN_TABS = [["haftalik", "Haftalık", 5], ["gunluk", "Günlük", 1], ["aylik", "Aylık", 21], ["yillik", "Yıllık", 252], ["tavan", "🚀 Tavan", 1], ["guvenli", "🎯 Güvenli İfadeler", 5], ["ders", "🧭 Ders Defteri", 5]];
+const PLAN_TABS = [["haftalik", "Haftalık", 5], ["gunluk", "Günlük", 1], ["aylik", "Aylık", 21], ["yillik", "Yıllık", 252], ["tavan", "🚀 Tavan", 1], ["guvenli", "🎯 Güvenli İfadeler", 5], ["ders", "Ders Defteri", 5]];
 let GKAR = null;
 let planTab = store.get("planTab", "haftalik"), VALEVAL = null, TAVT = null, TAVM = null, TAVL = null, ONSM = null, ONST = null, ONSL = null, YONM = null, YONT = null, YONL = null, DERS = null;
 const ONS_EV = {bedelsiz: "bedelsiz", ihale: "ihale/sözleşme", ozel_durum: "özel durum açıklaması", devre_kesici: "devre kesici", pay_ihrac: "pay ihracı", temettu: "temettü", geri_alim: "geri alım", bilanco: "bilanço", dava: "dava/ceza", pay_satis: "pay satışı", bedelli: "bedelli artırım", tedbir: "tedbir/işlem yasağı"};
@@ -2273,7 +2269,7 @@ function kpMarketHtml() {
   const g = REGIME, cm = (() => { try { return crowdMeter(); } catch (e) { return null; } })(), sh = (() => { try { return macroShield(); } catch (e) { return null; } })();
   const crit = (() => { try { return marketAlarms({watch: [...FAVS]}).filter(a => a.sev >= 3).length; } catch (e) { return 0; } })();
   const cal = (() => { try { const c = calendarContext(); return c ? `<span class="kb" title="${esc(c.text)}">📅 ${esc(c.short)}</span>` : ""; } catch (e) { return ""; } })();
-  const rkp = (() => { try { const r = regimeKeeper(); return r && (r.ok.length + r.flip.length) ? `<span class="kb ${r.flip.length ? "warn" : ""}" title="${esc(r.text)}">🧭 Rejim bekçisi: ${r.ok.length}/${r.ok.length + r.flip.length} kanıtlı sinyal bu rejimde olumlu</span>` : ""; } catch (e) { return ""; } })();
+  const rkp = (() => { try { const r = regimeKeeper(); return r && (r.ok.length + r.flip.length) ? `<span class="kb ${r.flip.length ? "warn" : ""}" title="${esc(r.text)}">Rejim bekçisi: ${r.ok.length}/${r.ok.length + r.flip.length} kanıtlı sinyal bu rejimde olumlu</span>` : ""; } catch (e) { return ""; } })();
   const rg = g ? `<span class="kb ${g.trend === "bull" ? "up" : g.trend === "bear" ? "down" : "warn"}">BIST: ${esc(g.label)} rejimi · hisselerin %${fmt(g.a50, 0)}'i SMA50 üstünde (${g.n || '?'} hisse, likit olmayanlar dahil)</span>` : "";
   return `${rg}${cm ? `<span class="kb ${cm.idx >= 70 || cm.idx <= 30 ? "warn" : ""}">Duygu: ${esc(cm.label)} (${fmt(cm.idx, 0)}/100)</span>` : ""}${sh ? `<span class="kb ${sh.count >= 3 ? "down" : sh.count >= 2 ? "warn" : "up"}">Makro risk: ${esc(sh.level)} (${sh.count}/7)</span>` : ""}<span class="kb ${crit ? "down" : "up"}" ${crit ? "data-go=\"uyari\" style=\"cursor:pointer\" title=\"Uyarı Merkezi\"" : ""}>${crit ? "🚨 " + crit + " kritik alarm" : "Kritik alarm yok"}</span>${DH ? `<span class="kb ${DH.label === "İYİ" ? "up" : DH.label === "KÖTÜ" ? "down" : "warn"}">Veri: ${esc(DH.label)} · ${esc(DATA && DATA.generated || "")}</span>` : ""}${cal}${rkp}`;
 }
@@ -2381,7 +2377,7 @@ function kpHome() {
     <div class="kpcard"><div class="kpl">⚠ Risk / veto altındakiler (aday listesinden)</div><div>${risk.length ? risk.map(([s, r]) => chip(s, r.veto ? "veto" : "uzman itirazı")).join("") : '<span class="kps">Yok.</span>'}</div></div>
     <div class="kpcard"><div class="kpl">🔍 Kaliteli ama düşüşte (izleme)</div><div>${qd.length ? qd.map(x => chip(x.s, "kalite " + fmt(x.qual, 0))).join("") : '<span class="kps">Yok.</span>'}</div></div></div>
     ${kpPlan()}${kpValue()}${kpBasket()}${kpTrust()}${kpTech()}
-    <p class="note" style="text-align:center;margin-top:14px">Eğitim amaçlıdır, yatırım tavsiyesi değildir. · <a href="#seffaflik" data-go="seffaflik">Şeffaflık Panosu</a> · <a href="#defter" data-go="defter">Tahmin Defterim</a> · <a href="#dashboard" data-go="dashboard">Tüm sayfalar ve ayrıntılı tablolar →</a></p>`;
+    <p class="note" style="text-align:center;margin-top:14px">Eğitim amaçlıdır, yatırım tavsiyesi değildir. · <a href="#seffaflik" data-go="seffaflik">Şeffaflık Panosu</a> · <a href="#defter" data-go="defter">Tahmin Defterim</a> · <a href="#ana" data-go="ana">Ana sayfa →</a></p>`;
 }
 function renderKokpit() {
   const m = $("kpMarket"), b = $("kpBody"); if (!m || !b) return;
@@ -2390,7 +2386,7 @@ function renderKokpit() {
   if (!s) { b.innerHTML = kpHome(); return; }
   const r = committee(s);
   b.innerHTML = kpDecision(s, r) + kpPath(s, r) + kpOutlook(s) + kpScenarios(s) + kpSealHist(s) + `<div class="kpaccs">${kpAcc("leg", "🏛️ Efsaneler &amp; Uzmanlar Görüşü", "9 oy · masa toplantısı · boğa/ayı münazarası", kpLegends(s, r))}${kpAcc("smart", "🐋 Akıllı Para &amp; Tahta Derinliği", "para akışı · takas/AKD · Level-2 spoofing", kpSmart(s, r))}${kpAcc("risk", "💣 Risk, Kara Kuğu &amp; Monte Carlo", "10.000 senaryo · şok testleri · Kelly", kpRisk(s, r))}${kpAcc("fund", "📰 Bilanço &amp; KAP Duygu Taraması", "hakiki PD/DD · enflasyon düzeltmesi · haber duygusu", kpFund(s, r))}</div>
-    <p class="note" style="text-align:center;margin-top:14px">Eğitim amaçlıdır, yatırım tavsiyesi değildir. Mühür, ajanların oy özetidir; kazanç garantisi vermez. · <a href="#dashboard" data-go="dashboard">Tüm sayfalar →</a> · <a href="#" data-kp="">Seçimi temizle</a></p>`;
+    <p class="note" style="text-align:center;margin-top:14px">Eğitim amaçlıdır, yatırım tavsiyesi değildir. Mühür, ajanların oy özetidir; kazanç garantisi vermez. · <a href="#ana" data-go="ana">Ana sayfa →</a> · <a href="#" data-kp="">Seçimi temizle</a></p>`;
 }
 function kpSelect(name) {
   name = String(name || "").trim().toUpperCase(); kpSym = name && UNIVERSE.some(s => s.name === name) ? name : null;
@@ -2403,12 +2399,14 @@ document.addEventListener("keydown", e => { if (e.target.id === "kpIn" && e.key 
 document.addEventListener("click", e => { if (e.target.closest("#kpRefresh")) loadData(true); if (e.target.closest("#kpTheme")) $("theme").click(); });
 
 /* ---------- ENDEKSA ANA SAYFA: az yazı, tek bakışta durum (neon taslak) ---------- */
-let anTab = "emir", KARNE = null;
+let KARNE = null;
 const AN_ICO = {
   home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
   srch: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', bars: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', wal: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   doc: '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/>', ok: '<path d="M5 12l5 5L20 7"/>', clk: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-  star: '<path d="M12 3l2.5 6.5L21 10l-5 4.5L17.5 21 12 17.5 6.5 21 8 14.5 3 10l6.5-.5z"/>', warn: '<path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'};
+  star: '<path d="M12 3l2.5 6.5L21 10l-5 4.5L17.5 21 12 17.5 6.5 21 8 14.5 3 10l6.5-.5z"/>', warn: '<path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'};
+const anIc = (k, s = 15) => anSvg(k, s).replace("<svg ", '<svg class="m-ic" ');
 const anSvg = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AN_ICO[k]}</svg>`;
 const KARNE_WHY = {
   komite5: "Komite oyları trend ve güç sinyallerini topluyor. Düşen piyasada bu hisseler de piyasa gibi düşmüş olabilir; oylar hangisinin daha az düşeceğini ayırt edememiş olabilir. Gözlemler birbiriyle örtüştüğü için örnek büyük görünür.",
@@ -2439,73 +2437,67 @@ function karneItems(K, limit, order) { // tıklanınca açılan iddia kartları:
     return `<details class="m-it"><summary class="m-st"><div class="ic" style="background:${ic[0]};color:${ic[1]}">${anSvg(ic[2], 18)}</div><div style="flex:1;min-width:0">${esc(x.lab)}<div class="m-sub">${KARNE_CLS[x.c] || ""}</div></div><span class="m-chev">›</span></summary>
       <div class="m-it-b">${x.line ? `<div><b>Sonuç:</b> ${esc(x.line)}</div>` : ""}${x.v ? `<div><b>Hüküm:</b> ${esc(x.v)}</div>` : ""}${why ? `<div style="margin-top:6px"><b>Olası neden:</b> ${esc(why)}</div>` : '<div class="m-sub" style="margin-top:6px">Ayrıntı bir sonraki günlük güncellemeyle gelir.</div>'}</div></details>`; }).join("");
 }
-const AN_NAV = [["ana", "home", "Ana sayfa"], ["gunici", "cal", "Yarının planı"], ["analiz", "srch", "Hisseler"], ["tahmin", "bars", "Tahmin ve kanıt"], ["portfoyum", "wal", "Portföy"], ["rapor", "doc", "Raporlar ve ayar"]];
-function anGaugeArcs(parts) { // yarım daire: [[değer, renk], ...]
-  const tot = parts.reduce((a, x) => a + x[0], 0); if (!tot) return ""; const cx = 200, cy = 187, r = 150, gap = 0.035; let th = Math.PI; const pt = a => [(cx + r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)];
-  return parts.filter(x => x[0] > 0).map(([v, col]) => { const span = Math.PI * v / tot, a0 = th - (parts.filter(x => x[0] > 0).length > 1 ? gap / 2 : 0), a1 = th - span + (parts.filter(x => x[0] > 0).length > 1 ? gap / 2 : 0); th -= span; const [x0, y0] = pt(a0), [x1, y1] = pt(a1); return `<path d="M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="44"/>`; }).join("");
-}
 function anGateDate(start, n) { // başlangıçtan n işlem günü sonrası (hafta sonu atlanır; tatiller hesaba katılmaz)
   if (!start) return ""; const d = new Date(start + "T12:00:00"); let k = 1; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k++; } return "~" + d.toLocaleDateString("tr-TR", {day: "numeric", month: "long"});
 }
 function anNextDay() { const d = new Date(); d.setDate(d.getDate() + 1); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1); return d.toLocaleDateString("tr-TR", {weekday: "long", day: "2-digit", month: "2-digit"}); }
 function planScen(s0, hz) { const r = FORECAST && FORECAST.s && FORECAST.s[s0.name], F = r && r.f && r.f[hz]; if (!F) return "<div><b>Senaryo:</b> bu hisse için olasılık konisi yok; yalnızca stop/hedef planı geçerli.</div>"; const P = i => ogPrice(ogP(r.p, F[i])), G = i => ogSg(F[i]) + "%";
-  return `<div><b>Beklenen (${OG_S[hz]}):</b> ortanca ${P(2)} (${G(2)}) · %80 aralık ${P(0)} – ${P(4)}</div><div><span class="up">▲ Yükseliş senaryosu</span> (%10 olasılık): ${P(4)} üstü · <span class="down">▼ Düşüş senaryosu</span> (%10): ${P(0)} altı</div><div class="m-sub">%10'dan çok kayıp olasılığı ${ogPct(F[5])}. Bu bir fiyat hedefi değil, geçmiş oynaklığa dayalı olasılık aralığıdır.</div>`;
+  return `<div><b>Beklenen (${OG_S[hz]}):</b> ortanca ${P(2)} (${G(2)}) · %80 aralık ${P(0)} – ${P(4)}</div><div><span class="up">▲ Yükseliş senaryosu</span> (%10 olasılık): ${P(4)} üstü · <span class="down">▼ Düşüş senaryosu</span> (%10): ${P(0)} altı</div><div class="m-sub">%10'dan çok kayıp olasılığı ${ogPct(F[5])}. Fiyat hedefi değil.</div>`;
 }
 let anPlan = "gunluk";
 const lblTav = r => ((r.why || []).map(k => (TAVM && TAVM.labels && TAVM.labels[k]) || k).join(", ")) || "birden çok işaretin birleşimi";
 const AN_PLAN_TABS = [["gunluk", "Günlük"], ["haftalik", "Haftalık"], ["tavan", "Tavan"], ["onset", "Tavan öncesi"], ["dusmez", "Düşmez"], ["deger", "Ucuz kalmış"]];
 const AN_PLAN_GO = {gunluk: ["plan", "gunluk"], haftalik: ["plan", "haftalik"], tavan: ["plan", "tavan"], onset: ["plan", "tavan"], dusmez: ["plan", "guvenli"], deger: ["plan", "yillik"]};
 function anPlanHtml() { // ana sayfada sekmeli plan kartları: her kart tıklanınca hisse ayrıntısı açılır
-  const card = (n, sub, big, col, why, more) => `<details class="m-card m-pc" style="padding:14px"><summary style="list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:12px;background:${col};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#10170a">${esc(String(n).slice(0, 3))}</div><div style="flex:1;min-width:0"><div class="m-h">${esc(n)}</div><div class="m-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div></div><span style="font-size:19px;font-weight:800;color:${col}">${big}</span></div>${why ? `<div class="m-sub">${why}</div>` : ""}</summary><div class="m-xp2">${more || ""}<div style="margin-top:8px"><a data-x="${esc(n)}" style="cursor:pointer;color:#c6f432;font-weight:700">Hisse ayrıntısını aç →</a></div></div></details>`;
+  const card = (n, sub, big, col, why, more) => `<details class="m-card m-pc" style="padding:14px"><summary style="list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:12px;background:${col};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#10170a">${esc(String(n).slice(0, 3))}</div><div style="flex:1;min-width:0"><div class="m-h">${esc(n)}</div><div class="m-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div></div><span style="font-size:19px;font-weight:800;color:${col}">${big}</span></div>${why ? `<div class="m-sub">${why}</div>` : ""}</summary><div class="m-xp2">${more || ""}<div style="margin-top:8px"><a data-x="${esc(n)}" class="m-lnk">Hisse ayrıntısı →</a></div></div></details>`;
   const scen = planScen;
   const id = anPlan, N = 12; let items = [], note = "";
   try {
     if (id === "gunluk" || id === "haftalik") items = planScan(id).slice(0, N).map(s => { const pl = scanPlan(s), ch = s.change;
-      return card(s.name, esc(s.description || ""), `${ch > 0 ? "+" : ""}${fmt(ch, 1)}%`, ch < 0 ? "#ff8a8c" : "#c6f432", planWhy(id, s), `<div><b>Neden listede:</b> ${planWhy(id, s)}. ${id === "haftalik" ? "Haftalık güç lideri: trendi yukarı, piyasaya göre güçlü." : "Haftalık zemini sağlam, günlük giriş zamanlaması uygun."}</div>${pl.stop ? `<div><b>Plan:</b> giriş ${fmt(pl.entry, 2)} · stop ${fmt(pl.stop, 2)} · hedef ${fmt(pl.target, 2)} (risk 1R, hedef 2R)</div>` : ""}${scen(s, id === "haftalik" ? 5 : 1)}`); });
-    else if (id === "tavan") items = (TAVT && TAVT.rows ? TAVT.rows.filter(r => r.p >= 0.05).slice(0, N) : []).map(r => { const b = tavBand(r.pm != null ? r.pm : r.p); return card(r.n, esc(r.d || ""), tavPct(r.p, 0), "#ff9f1c", `ham ${tavPct(r.pm, 0)}${r.tl < 50 ? " · işlem hacmi küçük" : ""}`, `<div><b>Neden yüksek:</b> ${esc(lblTav(r))}.</div>${b ? `<div><b>Senaryolar:</b> tavan kapatırsa ertesi açılışta kilitli kalma olasılığı ${tavPct(b.lock, 0)} (alınamaz); tavan olmazsa ortalama ${b.cc_miss == null ? "–" : fmt(b.cc_miss, 1) + "%"}; taban riski ${tavPct(b.taban, 0)}.</div>` : ""}<div class="m-sub">Aynı bantta geçmişte gerçekleşen oran: ${b ? tavPct(b.ci[0], 0) + "–" + tavPct(b.ci[1], 0) : "–"}. Tavan kapanışında hisse alınamaz.</div>`); });
-    else if (id === "onset") items = (ONST && ONST.rows ? ONST.rows.slice().sort((a, c) => c.p - a.p).slice(0, N) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.p, 0), "#8b5cf6", "3 işlem günü içinde tavan olasılığı", `<div><b>Neden:</b> ${esc((r.why || []).map(k => (ONSM && ONSM.labels && ONSM.labels[k]) || k).join(", ") || "birden çok zayıf işaretin birleşimi")}. Son 5 günde tavan kapatmadı; sessiz birikim işaretleri taşıyor.</div><div class="m-sub">Bu bir kesinlik değil: alt bantlarda model geçmişte biraz iddialı çıktı; yön iddiası yoktur.</div>`));
-    else if (id === "dusmez") items = (YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD).slice(0, N) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.pD, 0), "#c6f432", "5 günde %5'ten fazla düşmeme olasılığı", `<div><b>Neden:</b> düşük oynaklıklı ve likit; modelin risk özellikleri 5 günde %5'ten fazla kayıp ihtimalini düşük görüyor.</div>${r.pF != null ? `<div><b>Senaryo:</b> 5 gün sonunda ±%8 içinde kalma olasılığı ${tavPct(r.pF, 0)}.</div>` : ""}<div class="m-sub">Bu "yükselir" demek değildir; yalnızca büyük düşüş ihtimalinin düşük olduğunu söyler. Evren tabanının üstündeki katkı küçüktür (karnede görünür).</div>`));
-    else { const v = valueScreens(UNIVERSE), seen = new Set(); items = [...v.both, ...v.book, ...v.fair].filter(r => !seen.has(r.s.name) && seen.add(r.s.name)).slice(0, N).map(r => card(r.s.name, esc(r.s.description || ""), `%${fmt(r.disc, 0)}`, "#c6f432", `PD/DD ${fmt(r.pb, 2)} · ROE %${fmt(r.roe, 0)} · model değerinin altı`, `<div><b>Neden listede:</b> kâr eden, ROE yüksek, borcu düşük ve defter ya da model değerinin altında işlem görüyor (PD/DD ${fmt(r.pb, 2)}, ROE %${fmt(r.roe, 0)}${r.disc != null ? ", model değerinin %" + fmt(r.disc, 0) + " altı" : ""}).</div><div class="m-sub">Ucuz görünmek tek başına yükseliş nedeni değildir (değer tuzağı olabilir); model değeri geçmişte doğrulanamadı. Alım sinyali değildir.</div>`)); note = "Alım sinyali değildir; yön iddiası yok."; }
+      return card(s.name, esc(s.description || ""), `${ch > 0 ? "+" : ""}${fmt(ch, 1)}%`, ch < 0 ? "#ff8a8c" : "#c6f432", planWhy(id, s), `<div><b>Neden listede:</b> ${planWhy(id, s)}.</div>${pl.stop ? `<div><b>Plan:</b> giriş ${fmt(pl.entry, 2)} · stop ${fmt(pl.stop, 2)} · hedef ${fmt(pl.target, 2)} (risk 1R, hedef 2R)</div>` : ""}${scen(s, id === "haftalik" ? 5 : 1)}`); });
+    else if (id === "tavan") items = (TAVT && TAVT.rows ? TAVT.rows.filter(r => r.p >= 0.05).slice(0, N) : []).map(r => { const b = tavBand(r.pm != null ? r.pm : r.p); return card(r.n, esc(r.d || ""), tavPct(r.p, 0), "#ff9f1c", `ham ${tavPct(r.pm, 0)}${r.tl < 50 ? " · işlem hacmi küçük" : ""}`, `<div><b>Neden yüksek:</b> ${esc(lblTav(r))}.</div>${b ? `<div><b>Senaryo:</b> tavan olursa kilitli kalma ${tavPct(b.lock, 0)}; olmazsa ortalama ${b.cc_miss == null ? "–" : fmt(b.cc_miss, 1) + "%"}; taban riski ${tavPct(b.taban, 0)}.</div>` : ""}<div class="m-sub">Aynı bantta geçmişte gerçekleşen: ${b ? tavPct(b.ci[0], 0) + "–" + tavPct(b.ci[1], 0) : "–"}.</div>`); });
+    else if (id === "onset") items = (ONST && ONST.rows ? ONST.rows.slice().sort((a, c) => c.p - a.p).slice(0, N) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.p, 0), "#8b5cf6", "3 işlem günü içinde tavan olasılığı", `<div><b>Neden:</b> ${esc((r.why || []).map(k => (ONSM && ONSM.labels && ONSM.labels[k]) || k).join(", ") || "birden çok zayıf işaretin birleşimi")}.</div><div class="m-sub">Kesin değil; alt bantlarda model geçmişte iddialı çıktı.</div>`));
+    else if (id === "dusmez") items = (YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD).slice(0, N) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.pD, 0), "#c6f432", "5 günde %5'ten fazla düşmeme olasılığı", `<div><b>Neden:</b> düşük oynaklıklı ve likit.${r.pF != null ? ` 5 gün sonunda ±%8 içinde kalma olasılığı ${tavPct(r.pF, 0)}.` : ""}</div><div class="m-sub">"Yükselir" demek değildir.</div>`));
+    else { const v = valueScreens(UNIVERSE), seen = new Set(); items = [...v.both, ...v.book, ...v.fair].filter(r => !seen.has(r.s.name) && seen.add(r.s.name)).slice(0, N).map(r => card(r.s.name, esc(r.s.description || ""), `%${fmt(r.disc, 0)}`, "#c6f432", `PD/DD ${fmt(r.pb, 2)} · ROE %${fmt(r.roe, 0)} · model değerinin altı`, `<div><b>Neden listede:</b> kârlı, ROE yüksek, borcu düşük; defter ya da model değerinin altında (PD/DD ${fmt(r.pb, 2)}, ROE %${fmt(r.roe, 0)}${r.disc != null ? ", model değerinin %" + fmt(r.disc, 0) + " altı" : ""}).</div><div class="m-sub">Değer tuzağı olabilir; alım sinyali değildir.</div>`)); note = "Alım sinyali değil."; }
   } catch (e) { items = []; }
   const g = AN_PLAN_GO[id], go = `<a data-go="${g[0]}" data-plan="${g[1]}" style="cursor:pointer;color:var(--mute);font-size:13px">tümü →</a>`;
   return `<div class="m-card" style="margin-top:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="m-h">Planlar ve listeler</div>${go}</div>
     <div class="m-tab2" style="margin:10px 0">${AN_PLAN_TABS.map(([k, n]) => `<a data-anplan="${k}" class="${anPlan === k ? "on" : ""}">${n}</a>`).join("")}</div>
     ${items.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">${items.join("")}</div>${note ? `<div class="m-sub" style="margin-top:8px">${note}</div>` : ""}` : '<div class="m-sub">Şu an bu listede aday yok.</div>'}</div>`;
 }
+/* Yeniden çizimde açık kalan <details> ve kartlar korunur (veri/haber geç gelince açık kart kapanmasın) */
+function keepOpen(el, draw) {
+  const sig = n => n.tagName + "|" + ((n.querySelector("summary,.bt-t small,.m-h") || n).textContent || "").trim().slice(0, 60);
+  const was = new Set([...el.querySelectorAll("details[open],[data-xk].open")].map(sig));
+  draw();
+  if (was.size) el.querySelectorAll("details,[data-xk]").forEach(n => { if (was.has(sig(n))) { if (n.tagName === "DETAILS") n.open = true; else n.classList.add("open"); } });
+}
+const anLk = n => `<a class="m-lnk" data-x="${esc(n)}">${esc(n)}</a>`; /* kart içindeki hisse bağlantısı: tıklayınca hisse ayrıntısı açılır */
 function renderAna() {
   const b = $("anaBody"); if (!b) return;
   if (!UNIVERSE.length) { b.innerHTML = '<div class="m-root"><div class="m-main"><div class="m-card">Veri yükleniyor…</div></div></div>'; return; }
   if (!PORT && !renderAna.req) { renderAna.req = 1; Promise.resolve(loadPort()).then(() => { renderAna.req = 0; if (view === "ana" && PORT) renderAna(); }, () => { renderAna.req = 0; }); }
   const Z = PORT && PORT.p && PORT.p.zaman, buys = Z ? Z.orders.filter(o => o.side === "buy") : [];
-  const safeAll = YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD) : [], safe = safeAll.slice(0, 3);
+  const safe = (YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD) : []).slice(0, 3);
   const tav = TAVT && TAVT.rows ? TAVT.rows.slice().sort((a, c) => c.p - a.p).slice(0, 3) : [], ons = ONST && ONST.rows ? ONST.rows.slice().sort((a, c) => c.p - a.p).slice(0, 3) : [];
   let tl = null, ol = null; try { tl = tavanLiveStats(); } catch (e) { /* kayıt yok */ } try { ol = onsetLiveStats(); } catch (e) { /* kayıt yok */ }
   const agg = (rows, lo) => { const xs = (rows || []).filter(r => r.lo >= lo); const n = xs.reduce((a, r) => a + r.n, 0); return n ? {n, pred: xs.reduce((a, r) => a + r.pred * r.n, 0) / n, real: xs.reduce((a, r) => a + r.k, 0) / n} : null; };
   const tc = agg(tl && tl.rows, 0.2), oc = agg(ol && ol.rows, 0.12);
   const K = KARNE && typeof KARNE.good === "number" ? KARNE : null, nTot = K ? K.good + K.bad + (K.mixed || 0) + K.wait : 0;
   const g = GKAR && GKAR.ozet ? GKAR : null, gd = g ? g.ozet.gun : 0, gt = g ? g.muhur.gun : 30;
-  const reg = REGIME ? ({bull: "Boğa", bear: "Ayı"}[REGIME.trend] || REGIME.label) : "–", regCol = REGIME && REGIME.trend === "bull" ? "#c6f432" : REGIME && REGIME.trend === "bear" ? "#ff6b6d" : "#ff9f1c";
-  const names = rs => rs.slice(0, 2).map(r => esc(r.n)).join(" · ") + (rs.length > 2 ? " +" + (rs.length - 2) : "") || "–", top = rs => rs.length ? tavPct(rs[0].p, 0) : "";
-  const lr = (r, p) => `<div class="m-lr" data-xk="1" style="cursor:pointer"><div><span>${esc(r.n)}</span><span>${tavPct(p, 0)}</span></div><div class="m-pb"><i style="width:${Math.max(3, Math.min(100, p * 100))}%"></i></div><div class="m-xp"><b>Neden:</b> 5 günde %5'ten fazla düşmeme olasılığı %${Math.round(p * 100)}; hisse likit ve oynaklığı düşük, modelin risk özellikleri büyük kayıp ihtimalini düşük görüyor.${r.pF != null ? ` Senaryo: 5 gün sonunda ±%8 içinde kalma olasılığı ${tavPct(r.pF, 0)}.` : ""}<br>Bu "yükselir" demek değildir; yalnızca büyük düşüş ihtimalinin düşük olduğunu söyler. <a data-x="${esc(r.n)}" style="cursor:pointer;color:#c6f432;font-weight:700">Hisse ayrıntısını aç →</a></div></div>`;
-  const o1 = buys[0];
+  const bear = REGIME && REGIME.trend === "bear";
+  const reg = REGIME ? ({bull: "Boğa", bear: "Ayı"}[REGIME.trend] || REGIME.label) : "–", regCol = REGIME && REGIME.trend === "bull" ? "#c6f432" : bear ? "#ff6b6d" : "#ff9f1c";
+  const top = rs => rs.length ? tavPct(rs[0].p, 0) : "";
   const lblT = r => ((r.why || []).map(k => (TAVM && TAVM.labels && TAVM.labels[k]) || k).slice(0, 3).join(", ")) || "–";
-  const xpc = h => `<div class="m-xp">${h}</div>`, cc = (c, nm) => c ? `Canlı kayıtta (${nm}) iddia %${Math.round(c.pred * 100)}, gerçekleşen %${Math.round(c.real * 100)} (${c.n} gözlem).` : "Canlı kayıt toplanıyor.";
+  const cc = (c, nm) => c ? `Canlı kayıtta (${nm}) iddia %${Math.round(c.pred * 100)}, gerçekleşen %${Math.round(c.real * 100)} (${c.n} gözlem).` : "Canlı kayıt toplanıyor.";
+  // kart içi açıklamalar: en çok 1-2 cümle; hisse adları tıklanabilir bağlantı
   const XP = {
-    emir: xpc(buys.length ? `Sanal Zaman Modeli yarın için ${buys.length} alış emri verdi: ${buys.slice(0, 4).map(o => esc(o.n)).join(", ")}. Emirler çok zamanlı skor eşiğini geçen hisselere, stop = 2,5×ATR kuralıyla verilir. Bu bir yön iddiası değildir; sanal portföyün kuralıdır.` : `Yarın için alış emri yok: hiçbir hisse çok zamanlı skor eşiklerini geçemedi. ${REGIME && REGIME.trend === "bear" ? "Piyasa ayı rejiminde olduğu için bu olağandır." : "Eşikler sıkı tutulur; her gün emir çıkması beklenmez."}`),
-    kapsam: xpc(`Gelecek Görünümü her hisse için %80'lik fiyat aralığı verir. Gerçekleşen fiyatlar bu aralıkların %${K && K.kapsam != null ? K.kapsam : "–"}'ine düştü (hedef %80). ${K && K.kapsam != null && K.kapsam < 77 ? "Hedefin altında: aralıklar biraz dar, yani model riski hafife alıyor olabilir." : "Hedefe yakın: aralıklar dengeli."}`),
-    tutmayan: xpc(K && K.badL && K.badL.length ? `Karnede tutmayan iddialar: ${K.badL.slice(0, 7).map(esc).join(" · ")}. Ayrıntı ve olası nedenler için aşağıdaki "Karne" sekmesinde her iddiaya basın.` : "Şu an tutmayan iddia yok."),
-    kapi: xpc(`Gün içi model 30 günlük canlı kayıt dolunca değerlendirilir: şu an ${gd} / ${gt} gün. Kayıt dolmadan bu modele güvenilmez (ayırt etme gücü yazı-tura düzeyine yakın); karar kapısı bu yüzden bekletilir.`),
-    tavan: xpc(`Tavan modeli (ileri doğrulamalı AUC ${TAVM && TAVM.wf && TAVM.wf.auc ? fmt(TAVM.wf.auc, 2) : "–"}) şu işaretlere bakar: ${tav.map(r => esc(r.n) + ": " + esc(lblT(r))).join("; ") || "–"}. ${cc(tc, "yüksek bant ≥%20")} Yüksek olasılıklar geçmişte abartılı çıktı, bu yüzden sayıları kesin değil, sıralama olarak okuyun.`),
-    onset: xpc(`Tavan öncesi modeli, son 5 günde tavan kapatmamış hissenin önümüzdeki 3 işlem günü içinde tavan görme olasılığını tahmin eder (sessiz birikim işaretleri: hacim, oynaklık, zirveye yakınlık). ${cc(oc, "≥%12")}`)
+    emir: buys.length ? `${buys.length} sanal alış emri: ${buys.slice(0, 4).map(o => anLk(o.n)).join(", ")}. Stop 2,5×ATR; yön iddiası değil, sanal portföyün kuralı.` : `Hiçbir hisse çok zamanlı skor eşiğini geçmedi.${bear ? " Ayı rejiminde olağan." : ""}`,
+    tavan: `${tav.map(r => anLk(r.n) + " (" + esc(lblT(r)) + ")").join("; ") || "–"}. ${cc(tc, "bant ≥%20")}`,
+    onset: `Son 5 günde tavan kapatmamış hissenin 3 işlem günü içinde tavan görme olasılığı. ${cc(oc, "bant ≥%12")}`,
+    kapi: `30 günlük canlı kayıt dolunca değerlendirilir (${gd}/${gt} gün); o zamana dek bu modele güvenilmez.`
   };
-  const tabs = [["emir", "Emirler"], ["karne", "Karne"]];
-  const stk = (n, sub, right, col = "#ff4d4f") => `<div style="display:flex;align-items:center;gap:12px"><div style="width:46px;height:46px;border-radius:14px;background:${col};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#10170a">${esc(String(n).slice(0, 3))}</div><div style="flex:1"><div class="m-h">${esc(n)}</div><div class="m-sub">${sub}</div></div>${right}</div>`;
-  let detail = "";
-  if (anTab === "emir") detail = o1 ? `${stk(o1.n, "sanal Zaman Modeli · alış emri", o1.stop ? `<span class="m-pill" style="padding:5px 10px;font-size:12px">stop ${fmt(o1.stop, 2)}</span>` : "", "#c6f432")}<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.1)"><div style="width:62%;height:8px;border-radius:999px;background:linear-gradient(90deg,#ff9f1c,#c6f432);box-shadow:0 0 14px rgba(198,244,50,.5)"></div></div><span style="font-size:20px;font-weight:800;color:#c6f432">${o1.amount ? fmt(o1.amount, 0) + " TL" : ""}</span></div>${buys.length > 1 ? `<div class="m-sub">+${buys.length - 1} emir daha · yön iddiası yok</div>` : '<div class="m-sub">Sanal portföy emri; yön iddiası yok.</div>'}` : '<div class="m-sub">Yarın için alış emri yok.</div>';
-  else if (anTab === "tavan") detail = tav.length ? tav.map(r => stk(r.n, `tavan olasılığı · ${tavPct(r.pm, 0)} ham`, `<span style="font-size:20px;font-weight:800;color:#ff9f1c">${tavPct(r.p, 0)}</span>`, "#ff9f1c")).join("") : '<div class="m-sub">Aday yok.</div>';
-  else if (anTab === "dusmez") detail = safe.length ? safe.map(r => stk(r.n, "5 günde %5'ten fazla düşmez", `<span style="font-size:20px;font-weight:800;color:#c6f432">${tavPct(r.pD, 0)}</span>`, "#c6f432")).join("") : '<div class="m-sub">Henüz tahmin yok.</div>';
-  else detail = K ? karneItems(K, 6) || '<div class="m-sub">Sonuçlanan kayıt yok.</div>' : '<div class="m-sub">Karne özeti yarınki güncellemeyle gelir.</div>';
-  // yükseliş/kalibrasyon eğrisi: canlı bantlar (iddia → gerçek)
+  // chart: tavan modeli canlı bantlar (iddia → gerçek)
   const bins = (tl && tl.rows || []).filter(r => r.n >= 5), W = 300, H = 150;
   const mx = Math.max(0.1, ...bins.map(r => Math.max(r.pred, r.k / r.n))), X = i => bins.length > 1 ? i * W / (bins.length - 1) : W / 2, Y = v => H - 15 - v / mx * (H - 40);
   const pts = bins.map((r, i) => [X(i), Y(r.k / r.n)]), ref = bins.map((r, i) => [X(i), Y(r.pred)]);
@@ -2514,7 +2506,6 @@ function renderAna() {
     <path d="${smooth(ref)}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 5"/>
     <path d="${smooth(pts)} L ${W} ${H} L 0 ${H} Z" fill="url(#anfl)"/><path d="${smooth(pts)}" fill="none" stroke="url(#anln)" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 8px rgba(198,244,50,.6))"/>
     ${pts.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6" fill="#0b0e12" stroke="#c6f432" stroke-width="3"/>`).join("")}</svg><div style="display:flex;justify-content:space-between" class="m-sub"><span>düşük olasılık dilimi</span><span>yüksek dilim</span></div>` : '<div class="m-sub" style="margin-top:8px">Canlı kayıt toplanıyor.</div>';
-  const cal = (cls, lbl, c, lbl2) => `<div class="m-k ${cls}"><div class="l">${lbl}</div><div class="n" style="font-size:26px;margin-top:0">${c ? tavPct(c.pred, 0) : "–"}</div><div class="l" style="margin-top:0">${c ? "gerçek " + tavPct(c.real, 0) : "kayıt toplanıyor"}</div></div>`;
   // ---- BUGÜN / YARIN düzeni ----
   const nowD = Date.now(), liqU = UNIVERSE.filter(u => u.tl >= 20 && u.change != null), ups = liqU.slice().sort((a, c) => c.change - a.change).slice(0, 3), dns = liqU.slice().sort((a, c) => a.change - c.change).slice(0, 3);
   const tt = (TAVT && TAVT.tavanToday) || [], ttHit = tt.filter(t => t.pPrev != null && t.pPrev >= 0.05).length;
@@ -2524,20 +2515,20 @@ function renderAna() {
   const bc = (i, col, ico, title, big, sub, xp) => `<div class="bt-card m-go" data-xk="1" style="--c:${col};--i:${i}"><div class="bt-row"><div class="bt-ic">${anSvg(ico, 22)}</div><div class="bt-t"><small>${title}</small><div class="bt-sub">${sub}</div></div><div class="bt-big">${big}</div></div><div class="m-xp">${xp}</div></div>`;
   const colLime = "#c6f432", colOrg = "#ff9f1c", colRed = "#ff5a5c", colVio = "#8b5cf6";
   const todayCards = [
-    bc(0, regCol, "bars", "Piyasa", esc(reg), `yükselen ${ups.map(u => esc(u.name) + " " + fp(u.change)).join(" · ") || "–"}<br>düşen ${dns.map(u => esc(u.name) + " " + fp(u.change)).join(" · ") || "–"}`, `Piyasa rejimi <b>${esc(reg)}</b> (${REGIME ? esc(REGIME.label || "") : ""}). Rejim, endeksin ve hisselerin genel eğilimini özetler. ${REGIME && REGIME.trend === "bear" ? "Ayı rejiminde modelimiz daha az alış emri verir ve tavan olasılıkları geçmişten daha az tutuyor." : "Rejim değişince emir sayısı ve tahminlerin tutma oranı değişebilir."} Yukarıdaki satırlar likit hisselerde günün en çok yükselen ve düşenleridir.`),
-    bc(1, colOrg, "bolt", "Tavan kapatanlar", tt.length ? tt.length + " hisse" : "–", tt.length ? tt.slice(0, 3).map(t => esc(t.n) + (t.pPrev != null ? " (dün %" + Math.round(t.pPrev * 100) + ")" : "")).join(" · ") + (tt.length > 3 ? " +" + (tt.length - 3) : "") : "bugün veri yok", tt.length ? `${esc(TAVT.asof)} günü ${tt.length} hisse tavan kapattı. Bunların ${ttHit} tanesine önceki gün %5 ya da daha yüksek tavan olasılığı vermiştik (parantez içi: dünkü tahminimiz). Tavan olasılığı düşük verdiğimiz hisselerin tavan yapması normaldir: model her tavanı öngöremez (ayırt etme gücü ${TAVM && TAVM.wf && TAVM.wf.auc ? fmt(TAVM.wf.auc, 2) : "–"}, kusursuz değil).<br>Tümü: ${tt.map(t => esc(t.n)).join(", ")}.` : "Tavan günlüğü henüz yok."),
-    bc(2, alr.length ? colRed : colLime, "warn", "Uyarılar", alr.length || "Yok", alr.length ? esc(alr[0].text).slice(0, 70) + (alr[0].text.length > 70 ? "…" : "") : "önemli uyarı yok", alr.length ? alr.slice(0, 5).map(a => `<div>${esc(a.text)}</div>`).join("") + `<div style="margin-top:6px"><a data-go="uyari" style="cursor:pointer;color:#c6f432;font-weight:700">Uyarı Merkezi →</a></div>` : "Önemli (orta ve yüksek) uyarı yok: portföy limitleri, stop yakınlığı, hacim patlaması ve veri sağlığı normal."),
-    bc(3, K && K.bad > K.good ? colRed : colLime, "ok", "Tahminlerimiz nasıl gidiyor?", K ? `${K.good}/${nTot}` : "–", K ? `tutuyor ${K.good} · karışık ${K.mixed || 0} · tutmuyor ${K.bad}${tc ? "<br>tavan iddiası %" + Math.round(tc.pred * 100) + " → gerçek %" + Math.round(tc.real * 100) : ""}` : "karne yarın gelir", K ? `Karne ${nTot} iddiadan ${K.good} tanesinin canlıda tuttuğunu gösteriyor. ${cc(tc, "tavan, yüksek bant")} Ayrıntı için aşağıdaki "Tahminlerimize ne kadar güvenmeli?" bölümüne bakın.` : "Karne özeti bir sonraki günlük güncellemeyle gelir.")
+    bc(0, regCol, "bars", "Piyasa", esc(reg), `yükselen ${ups.map(u => esc(u.name) + " " + fp(u.change)).join(" · ") || "–"}<br>düşen ${dns.map(u => esc(u.name) + " " + fp(u.change)).join(" · ") || "–"}`, `Rejim: <b>${esc(reg)}</b>${REGIME && REGIME.label ? " (" + esc(REGIME.label) + ")" : ""}. ${bear ? "Ayı rejiminde alış emri azalır, tavan olasılıkları geçmişten az tutar." : "Rejim değişince emir sayısı ve isabet değişebilir."}`),
+    bc(1, colOrg, "bolt", "Tavan kapatanlar", tt.length ? tt.length + " hisse" : "–", tt.length ? tt.slice(0, 3).map(t => esc(t.n) + (t.pPrev != null ? " (dün %" + Math.round(t.pPrev * 100) + ")" : "")).join(" · ") + (tt.length > 3 ? " +" + (tt.length - 3) : "") : "bugün veri yok", tt.length ? `${esc(TAVT.asof)}: ${tt.length} hisse tavan kapattı, ${ttHit} tanesine dün %5+ vermiştik. Tümü: ${tt.map(t => anLk(t.n)).join(", ")}.` : "Tavan günlüğü henüz yok."),
+    bc(2, alr.length ? colRed : colLime, "warn", "Uyarılar", alr.length || "Yok", alr.length ? esc(alr[0].text).slice(0, 70) + (alr[0].text.length > 70 ? "…" : "") : "önemli uyarı yok", alr.length ? alr.slice(0, 4).map(a => `<div>${esc(a.text)}</div>`).join("") + `<div style="margin-top:6px"><a data-go="uyari" class="m-lnk">Uyarılar →</a></div>` : "Orta ve yüksek uyarı yok."),
+    bc(3, K && K.bad > K.good ? colRed : colLime, "ok", "Tahminlerimiz nasıl gidiyor?", K ? `${K.good}/${nTot}` : "–", K ? `tutuyor ${K.good} · karışık ${K.mixed || 0} · tutmuyor ${K.bad}${tc ? "<br>tavan iddiası %" + Math.round(tc.pred * 100) + " → gerçek %" + Math.round(tc.real * 100) : ""}` : "karne yarın gelir", `${K ? `${nTot} iddianın ${K.good} tanesi canlıda tutuyor. ` : "Karne özeti bir sonraki güncellemeyle gelir. "}<a data-go="tahmin" class="m-lnk">Tahmin Karnesi →</a>`)
   ].join("");
   const tomCards = [
-    bc(0, colLime, "ok", "Yarının emirleri", buys.length ? buys.length + " AL" : "Yok", buys.length ? buys.slice(0, 3).map(o => esc(o.n)).join(" · ") + (buys.length > 3 ? " +" + (buys.length - 3) : "") : "emir yok", XP.emir.replace('<div class="m-xp">', "").replace(/<\/div>$/, "")),
-    bc(1, colOrg, "bolt", "Tavan adayları", top(tav) || "–", nm3(tav), XP.tavan.replace('<div class="m-xp">', "").replace(/<\/div>$/, "")),
-    bc(2, colVio, "star", "Tavan öncesi (3 gün)", top(ons) || "–", nm3(ons), XP.onset.replace('<div class="m-xp">', "").replace(/<\/div>$/, "")),
-    bc(3, colLime, "ok", "Düşmez: en güvenli", safe.length ? tavPct(safe[0].pD, 0) : "–", safe.length ? safe.map(r => esc(r.n) + " %" + Math.round(r.pD * 100)).join(" · ") : "tahmin yok", safe.length ? `5 işlem gününde %5'ten fazla düşmeme olasılığı en yüksek hisseler: ${safe.map(r => `<a data-x="${esc(r.n)}" style="cursor:pointer;color:#c6f432;font-weight:700">${esc(r.n)}</a> %${Math.round(r.pD * 100)}`).join(", ")}. Bu "yükselir" demek değildir; yalnızca büyük düşüş ihtimalinin düşük olduğunu söyler, evren tabanının üstündeki katkısı küçüktür (karnede görünür).` : "Henüz tahmin yok."),
-    bc(4, cal3.length ? colOrg : colLime, "cal", "Takvim (3 gün)", cal3.length || "Boş", cal3.length ? cal3.slice(0, 3).map(c => esc(c[1]) + " " + c[2]).join(" · ") : "bilanço/temettü yok", cal3.length ? cal3.map(c => `<div>${new Date(c[0]).toLocaleDateString("tr-TR", {day: "numeric", month: "long"})}: <b>${esc(c[1])}</b> ${c[2]}</div>`).join("") + `<div class="m-sub" style="margin-top:6px">Bilanço öncesi pozisyon açmak sürpriz riski taşır; tarihler TradingView tahminidir.</div>` : "Önümüzdeki 3 günde likit hisselerde bilanço ya da temettü tarihi yok."),
-    bc(5, colVio, "clk", "Gün içi karar kapısı", `${gd}/${gt}`, esc(g && g.karar ? ({tuttu: "Tuttu", tutmadi: "Tutmadı", uzat: "Uzatıldı"}[g.karar] || g.karar) : anGateDate(g && g.baslangic, gt)), XP.kapi.replace('<div class="m-xp">', "").replace(/<\/div>$/, ""))
+    bc(0, colLime, "ok", "Yarının emirleri", buys.length ? buys.length + " AL" : "Yok", buys.length ? buys.slice(0, 3).map(o => esc(o.n)).join(" · ") + (buys.length > 3 ? " +" + (buys.length - 3) : "") : "emir yok", XP.emir),
+    bc(1, colOrg, "bolt", "Tavan adayları", top(tav) || "–", nm3(tav), XP.tavan),
+    bc(2, colVio, "star", "Tavan öncesi (3 gün)", top(ons) || "–", nm3(ons), XP.onset),
+    bc(3, colLime, "ok", "Düşmez: en güvenli", safe.length ? tavPct(safe[0].pD, 0) : "–", safe.length ? safe.map(r => esc(r.n) + " %" + Math.round(r.pD * 100)).join(" · ") : "tahmin yok", safe.length ? `5 günde %5'ten fazla düşmeme olasılığı en yüksekler: ${safe.map(r => anLk(r.n) + " %" + Math.round(r.pD * 100)).join(", ")}. "Yükselir" demek değildir.` : "Henüz tahmin yok."),
+    bc(4, cal3.length ? colOrg : colLime, "cal", "Takvim (3 gün)", cal3.length || "Boş", cal3.length ? cal3.slice(0, 3).map(c => esc(c[1]) + " " + c[2]).join(" · ") : "bilanço/temettü yok", cal3.length ? cal3.map(c => `<div>${new Date(c[0]).toLocaleDateString("tr-TR", {day: "numeric", month: "long"})}: ${anLk(c[1])} ${c[2]}</div>`).join("") + `<div class="m-sub" style="margin-top:6px">Tarihler TradingView tahminidir.</div>` : "Likit hisselerde 3 gün içinde bilanço ya da temettü yok."),
+    bc(5, colVio, "clk", "Gün içi karar kapısı", `${gd}/${gt}`, esc(g && g.karar ? ({tuttu: "Tuttu", tutmadi: "Tutmadı", uzat: "Uzatıldı"}[g.karar] || g.karar) : anGateDate(g && g.baslangic, gt)), XP.kapi)
   ].join("");
-  b.innerHTML = `<div class="m-root flat">
+  keepOpen(b, () => { b.innerHTML = `<div class="m-root flat">
   <main class="m-main">
     <div class="mp-hd" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;width:auto">Bugün ve yarın</h1><span class="m-pill">Piyasa: <span style="color:${regCol}">${esc(reg)}</span></span><span class="m-pill">Veri: ${esc(TAVT && TAVT.asof || "–")} kapanışı</span><span class="m-pill">Yarın: ${esc(anNextDay())}</span></div>
     <div class="bt-grid">
@@ -2545,23 +2536,21 @@ function renderAna() {
       <section class="bt-col"><div class="bt-h"><span class="bt-dot" style="background:#c6f432"></span><b>Yarın</b><span>ne planlandı</span></div>${tomCards}</section>
     </div>
     <details class="m-card bt-trust" style="margin-top:14px;padding:12px 16px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Tahminlerimize ne kadar güvenmeli? <span class="m-sub" style="font-weight:500">(açmak için basın)</span></summary>
-      <div class="bt-trust-in" style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:start">
-        <div><div class="m-sub">Karne</div>${K && nTot ? `<div style="font-size:22px;font-weight:800;line-height:1.2">${K.good} / ${nTot} <span class="m-sub" style="font-weight:500">tutuyor</span></div><div class="m-sub">karışık ${K.mixed || 0} · tutmuyor ${K.bad} · bekliyor ${K.wait}</div>` : '<div class="m-sub">Yarınki güncellemeyle gelir.</div>'}</div>
-        <div><div class="m-sub">Tavan iddiası → gerçek</div><div style="font-size:22px;font-weight:800;line-height:1.2">${tc ? tavPct(tc.pred, 0) + " → " + tavPct(tc.real, 0) : "–"}</div><div class="m-sub">tavan öncesi: ${oc ? tavPct(oc.pred, 0) + " → " + tavPct(oc.real, 0) : "kayıt toplanıyor"}</div></div>
-        <div style="max-width:220px"><div class="m-sub">Dilime göre (kesikli: iddia)</div>${chart}</div>
-<div class="m-sub" style="grid-column:1/-1">Bilinen sınırlar: model bugünün likit hisseleriyle eğitildi (geçmişte elenen hisseler yok), canlı tavan iddiası geçmiş testten biraz yüksek çıkıyor; olasılıkları kesin değil, sıralama olarak okuyun.</div>
+      <div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:start">
+        <div><div class="m-sub">Tavan öncesi: iddia → gerçek</div><div style="font-size:22px;font-weight:800;line-height:1.2">${oc ? tavPct(oc.pred, 0) + " → " + tavPct(oc.real, 0) : "–"}</div><div class="m-sub">${oc ? oc.n + " gözlem" : "canlı kayıt toplanıyor"}</div></div>
+        <div style="max-width:220px"><div class="m-sub">Tavan, dilime göre (kesikli: iddia)</div>${chart}</div>
+        <div class="m-sub" style="grid-column:1/-1">Olasılıkları kesin değil, sıralama olarak okuyun. <a data-go="tahmin" class="m-lnk">Tahmin Karnesi →</a></div>
       </div></details>
     ${anPlanHtml()}
     <div class="m-foot">${esc(TAVT && TAVT.asof || "")} kapanış verisi. Eğitim amaçlı, yatırım tavsiyesi değil; renkler kâr/zarar değil kanıt durumunu gösterir.</div>
-  </main></div>`;
+  </main></div>`; });
 }
 document.addEventListener("click", e => {
-  if (view !== "ana") return;
+  if (view !== "ana") return; /* diğer sayfaların data-x / data-xk tıklamalarına dokunmaz */
   const x = e.target.closest("[data-x]"); if (x && x.dataset.x) { e.preventDefault(); e.stopPropagation(); openDetail(x.dataset.x); return; }
+  if (e.target.closest(".m-xp")) return; /* açık kartın metnine basmak kartı kapatmaz; başlık satırı açar/kapatır */
   const xk = e.target.closest("[data-xk]"); if (xk) { xk.classList.toggle("open"); return; }
-  const tb = e.target.closest("[data-antab]"); if (tb) { anTab = tb.dataset.antab; renderAna(); return; }
   const tp = e.target.closest("[data-anplan]"); if (tp) { anPlan = tp.dataset.anplan; renderAna(); return; }
-  if (e.target.closest("#anTheme")) $("theme").click(); if (e.target.closest("#anRef")) loadData(true);
 }, true);
 /* 3B eğim: bt-kartlar imleci izler (dokunmatikte ve azaltılmış harekette kapalı) */
 (function () { if (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse)").matches) return;
@@ -2569,7 +2558,6 @@ document.addEventListener("click", e => {
   document.addEventListener("pointermove", e => { const c = e.target.closest && e.target.closest(SEL); if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); c.style.setProperty("--my", (y * 100).toFixed(1) + "%"); if (c.matches(TILT) && r.width < 700) { c.style.setProperty("--ry", ((x - .5) * 6).toFixed(2) + "deg"); c.style.setProperty("--rx", (-(y - .5) * 5).toFixed(2) + "deg"); } });
   document.addEventListener("pointerout", e => { const c = e.target.closest && e.target.closest(TILT); if (c && !c.contains(e.relatedTarget)) { c.style.setProperty("--ry", "0deg"); c.style.setProperty("--rx", "0deg"); } });
 })();
-document.addEventListener("change", e => { if (e.target.id === "anQ") { const n = e.target.value.trim().toUpperCase(); e.target.value = ""; if (UNIVERSE.some(s => s.name === n)) openDetail(n); } });
 
 /* ---------- WOW KATMANI: Şeffaflık Panosu, karar yolu, güven rozeti, komut paleti, paylaşım kartı, Tahmin Defterim ---------- */
 const trFold = s => String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
@@ -2582,7 +2570,7 @@ function kpPath(s, r) {
   const endDir = SEAL_DIR[pp.label] || 0;
   const view1 = st => st.ends ? (endDir < 0 ? ["fail", "✗"] : ["pass", "★"]) : (st.id === "guclu" || st.id === "al" || st.id === "uzak") ? ["skip", "–"] : ["pass", "✓"];
   const live = sl.gated ? `<div class="kpstep fail"><span class="ic">!</span><div><b>Canlı karne kapısı</b><div class="kps">${esc(sl.why[0])}</div></div></div>` : "";
-  return `<details class="meet" style="margin:0 0 16px"><summary>🧭 Mühür nasıl çıktı? <b>${esc(sl.label)}</b> <span class="kps">${pp.steps.length} kapı denendi · son durak: ${esc(pp.label)}</span></summary><div class="kppath" style="margin-top:8px">${pp.steps.map(st => { const [c, ic] = view1(st); return `<div class="kpstep ${c} ${st.ends ? "ends" : ""}"><span class="ic">${ic}</span><div><b>${esc(st.title)}</b>${st.ends ? ` <span class="kb">➜ ${esc(pp.label)}</span>` : ""}<div class="kps">${esc(st.detail)}</div></div></div>`; }).join("")}${live}</div>
+  return `<details class="meet" style="margin:0 0 16px"><summary>${anIc("compass")}Mühür nasıl çıktı? <b>${esc(sl.label)}</b> <span class="kps">${pp.steps.length} kapı denendi · son durak: ${esc(pp.label)}</span></summary><div class="kppath" style="margin-top:8px">${pp.steps.map(st => { const [c, ic] = view1(st); return `<div class="kpstep ${c} ${st.ends ? "ends" : ""}"><span class="ic">${ic}</span><div><b>${esc(st.title)}</b>${st.ends ? ` <span class="kb">➜ ${esc(pp.label)}</span>` : ""}<div class="kps">${esc(st.detail)}</div></div></div>`; }).join("")}${live}</div>
     <p class="note">Kapılar yukarıdan aşağıya sırayla denenir; geçilen ya da takılan ilk belirleyici kapı mührü verir (✓ geçti, – koşul sağlanmadı, ★/✗ mührü belirledi). Mühür ajanların oy özetidir, kazanç garantisi değildir.</p></details>`;
 }
 function kpConf(sl, s) {
@@ -2599,15 +2587,11 @@ function sfSeals() {
   rows.forEach(x => (by[x.label] = by[x.label] || []).push(x)); return SF_CACHE = {key, rows, by};
 }
 const sfBadge = (lv, tx) => `<span class="sfbadge ${lv === "kanıtlı" ? "up" : lv === "çürütüldü" ? "down" : lv === "ilk işaret" ? "warn" : "mute"}">${esc(tx || lv)}</span>`;
-function sfPrinciples() {
-  const P = ["<b>Her mühür kaydedilir</b> ve sonradan gerçek sonuçla ölçülür; kayıt silinmez (depo geçmişi değişmez bir ön kayıt işlevi görür).", "<b>Piyasaya göre ölçülür:</b> fazla getiri = hisse − aynı günün ~300 likit hissesinin eşit ağırlıklı ortalaması.", "<b>Şans testi:</b> aynı gün aynı sayıda rastgele hisse seçilseydi sonuç ne olurdu? (permütasyon)", "<b>Örtüşme ve çoklu test düzeltmesi:</b> aynı hisse art arda pencerelerde tekrarlanır; çok test yapıldıkça yanlış keşif artar, ikisi de düzeltilir.", "<b>Kanıt yoksa söylemeyiz:</b> yeterli gözlem yoksa \"yetersiz veri\" yazarız; tahmin vaat etmeyiz.", "<b>Kanıt tersini gösterirse sistem kendini düzeltir:</b> otomatik kapılar (ör. AL mührü anlamlı biçimde piyasanın gerisinde kalırsa NÖTR'e düşer)."];
-  return `<div class="card" style="margin:10px 0"><h3>Dürüstlük ilkelerimiz</h3><ol style="margin:6px 0 0 18px;line-height:1.55">${P.map(p => `<li>${p}</li>`).join("")}</ol></div>`;
-}
 function sfToday() {
   const S = sfSeals(), order = ["GÜÇLÜ AL", "AL", "NÖTR", "UZAK DUR", "OYNAK", "KİLİTLİ"], tot = S.rows.length || 1, rows10 = SEALCARD && SEALCARD.h && SEALCARD.h[10] ? SEALCARD.h[10].rows : {};
   const evTxt = l => { const e = rows10[l]; return e ? `${e.mean > 0 ? "+" : ""}${fmt(e.mean, 2)} puan · ${e.nEff} bağımsız gözlem · <b class="${KT_COL[e.verdict] || "mute"}">${esc(e.verdict)}</b>` : '<span class="mute">henüz ölçülmedi</span>'; };
-  return `<div class="card" style="margin:10px 0"><h3>Bugünün mühürleri <span class="sub">(${S.rows.length} likit hisse)</span></h3><div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Mühür</th><th>Hisse</th><th>Pay</th><th style="text-align:left">Canlı karne (10 iş günü)</th></tr></thead><tbody>${order.map(l => { const n = (S.by[l] || []).length; return `<tr><td style="text-align:left"><span class="kpseal ${SEAL_CLS[l]}" style="font-size:12px;padding:3px 12px">${esc(l)}</span></td><td>${n}</td><td>%${fmt(n / tot * 100, 0)}</td><td style="text-align:left">${evTxt(l)}</td></tr>`; }).join("")}</tbody></table></div>
-    <p class="note">${!(S.by["AL"] || []).length && !(S.by["GÜÇLÜ AL"] || []).length ? "Şu an hiçbir hisse AL ya da GÜÇLÜ AL mührü almıyor: ayı rejiminde kapılar sıkı kalıyor. Bu yüzden AL tarafının doğruluğu şimdilik ölçülemiyor; bunu saklamıyoruz. " : ""}Bir mührün üstüne tıklamak için Kokpit'te hisseyi arayın; komut paleti (Ctrl+K) ile "GÜÇLÜ AL" ya da "OYNAK" yazarak listeleri açabilirsiniz.</p></div>`;
+  return `<div class="m-card"><div class="m-h">Bugünün mühürleri <span class="m-sub">${S.rows.length} likit hisse</span></div><div class="tw" style="margin-top:8px"><table class="peert"><thead><tr><th style="text-align:left">Mühür</th><th>Hisse</th><th>Pay</th><th style="text-align:left">Canlı karne (10 iş günü)</th></tr></thead><tbody>${order.map(l => { const n = (S.by[l] || []).length; return `<tr><td style="text-align:left"><span class="kpseal ${SEAL_CLS[l]}" style="font-size:12px;padding:3px 12px">${esc(l)}</span></td><td>${n}</td><td>%${fmt(n / tot * 100, 0)}</td><td style="text-align:left">${evTxt(l)}</td></tr>`; }).join("")}</tbody></table></div>
+    ${!(S.by["AL"] || []).length && !(S.by["GÜÇLÜ AL"] || []).length ? '<p class="m-sub" style="margin-top:8px">AL / GÜÇLÜ AL mührü yok: kapılar sıkı, bu tarafın doğruluğu ölçülemiyor.</p>' : ""}</div>`;
 }
 function sfScoreboard() {
   const rows = [], T = TECHSEAL, aud = (() => { try { return researchAudit(); } catch (e) { return null; } })(), rs10 = SEALCARD && SEALCARD.h && SEALCARD.h[10] ? SEALCARD.h[10] : null;
@@ -2622,28 +2606,24 @@ function sfScoreboard() {
   const cr = CALRES && CALRES.tests ? CALRES : null, lv = (() => { try { return Math.max(...[1, 2, 3, 4, 5].map(w => (calendarLive(w) || {n: 0}).n)); } catch (e) { return 0; } })();
   if (cr) rows.push(["Takvim etkileri", "Haftanın günü / tatil / ay; canlı doğrulama", `${cr.from} → ${cr.to}`, `örneklem içi ${cr.survivors.length}/${cr.family} anlamlı; canlı doğrulama en çok ${lv} gözlem`, "ilk işaret", "Doğrulama için aynı günden ≥ 30 gözlem (≈ 7 ay)"]);
   const cb = SEALCARD && SEALCARD.calib;
-  rows.push(["Kelly olasılık kalibrasyonu", "Modelin \"hedefe stop'tan önce ulaşma\" olasılığı ↔ gerçekleşen", cb ? `${cb.n} sonuç` : "pencere dolmadı", cb ? `model %${fmt(cb.pPred * 100, 0)} ↔ gerçekleşen %${fmt(cb.pReal * 100, 0)}` : "~24 Kasım'da başlar", cb && cb.ok ? "kanıtlı" : "ölçülmedi", "≥ 30 bağımsız sonuç gerekir"]);
-  return `<div class="card" style="margin:10px 0"><h3>Doğruluk tablosu <span class="sub">hangi iddia hangi aşamada?</span></h3><div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Ölçüm</th><th style="text-align:left">Ne ölçüyor · dönem</th><th style="text-align:left">Sonuç</th><th>Aşama</th></tr></thead><tbody>${rows.map(r => `<tr><td style="text-align:left;white-space:normal;vertical-align:top"><b>${esc(r[0])}</b></td><td style="text-align:left;white-space:normal;vertical-align:top">${esc(r[1])}<div class="mute" style="font-size:11.5px">${esc(r[2])}</div></td><td style="text-align:left;white-space:normal;vertical-align:top">${esc(r[3])}<div class="mute" style="font-size:11.5px">${esc(r[5])}</div></td><td style="vertical-align:top">${sfBadge(r[4])}</td></tr>`).join("")}</tbody></table></div>
-    <p class="note">Aşamalar: <b>kanıtlı</b> = çoklu test düzeltmesi sonrası anlamlı; <b>ilk işaret</b> = olumlu ama örnek ya da dönem sınırlı; <b>ölçülmedi</b> = henüz hüküm için yeterli veri yok.</p></div>`;
+  rows.push(["Kelly olasılık kalibrasyonu", "Modelin \"hedefe stop'tan önce ulaşma\" olasılığı ↔ gerçekleşen", cb ? `${cb.n} sonuç` : "pencere dolmadı", cb ? `model %${fmt(cb.pPred * 100, 0)} ↔ gerçekleşen %${fmt(cb.pReal * 100, 0)}` : "20 iş günlük pencere dolunca", cb && cb.ok ? "kanıtlı" : "ölçülmedi", "≥ 30 bağımsız sonuç gerekir"]);
+  return `<div class="m-card"><div class="m-h">Doğruluk tablosu <span class="m-sub">hangi iddia hangi aşamada?</span></div><div class="tw" style="margin-top:8px"><table class="peert"><thead><tr><th style="text-align:left">Ölçüm · dönem</th><th style="text-align:left">Sonuç</th><th>Aşama</th></tr></thead><tbody>${rows.map(r => `<tr><td style="text-align:left;white-space:normal;vertical-align:top" title="${esc(r[1])}"><b>${esc(r[0])}</b><div class="mute" style="font-size:11.5px">${esc(r[2])}</div></td><td style="text-align:left;white-space:normal;vertical-align:top" title="${esc(r[5])}">${esc(r[3])}</td><td style="vertical-align:top">${sfBadge(r[4])}</td></tr>`).join("")}</tbody></table></div>
+    <p class="m-sub" style="margin-top:8px"><b>kanıtlı</b> = çoklu test düzeltmesi sonrası anlamlı · <b>ilk işaret</b> = olumlu ama sınırlı · <b>ölçülmedi</b> = veri yetersiz. Ayrıntı için satırın üstüne gelin.</p></div>`;
 }
 function sfMisses() {
   const w = worstMisses(SEALHIST, 5);
-  if (!w.n) return `<div class="card" style="margin:10px 0"><h3>En büyük hatalarımız</h3><p class="mute">Henüz sonuçlanan yönlü mühür yok. Mühür kaydı 27 Ekim'de başladı; ilk 5 günlük sonuçlar 4 Kasım'dan sonra görünür. Hatalarımızı burada saklamadan listeleyeceğiz.</p></div>`;
-  return `<div class="card" style="margin:10px 0"><h3>En büyük hatalarımız</h3><p class="note">Yönlü mühürlerin (AL / GÜÇLÜ AL / UZAK DUR / OYNAK / KİLİTLİ) sonuçlanan ${w.n} tanesinden ${w.hit}'i haklı çıktı, ${w.miss}'i çıkmadı (%${fmt(w.hit / w.n * 100, 0)} isabet; tek başına bir kanıt değildir). En büyük yanılgılar:</p>
-    <div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Hisse</th><th>Tarih</th><th>Mühür</th><th>Ufuk</th><th>Piyasaya göre</th></tr></thead><tbody>${w.top.map(x => `<tr><td style="text-align:left"><b data-kp="${esc(x.name)}" style="cursor:pointer">${esc(x.name)}</b></td><td>${esc(x.d)}</td><td>${esc(x.seal)}</td><td>${x.h} gün</td><td class="${x.ex > 0 ? "up" : "down"}"><b>${x.ex > 0 ? "+" : ""}${fmt(x.ex, 1)} puan</b></td></tr>`).join("")}</tbody></table></div></div>`;
+  if (!w.n) return `<p class="m-sub">Sonuçlanan yönlü mühür yok${SEALCARD && SEALCARD.first ? " (kayıt " + esc(SEALCARD.first) + " tarihinde başladı; ilk sonuçlar 5 iş günü sonra)" : ""}. Hatalar oluştukça burada listelenir.</p>`;
+  return `<p class="m-sub">Sonuçlanan ${w.n} yönlü mühürden ${w.hit}'i haklı çıktı, ${w.miss}'i çıkmadı (%${fmt(w.hit / w.n * 100, 0)}). En büyük yanılgılar:</p>
+    <div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Hisse</th><th>Tarih</th><th>Mühür</th><th>Ufuk</th><th>Piyasaya göre</th></tr></thead><tbody>${w.top.map(x => `<tr><td style="text-align:left"><b data-kp="${esc(x.name)}" style="cursor:pointer">${esc(x.name)}</b></td><td>${esc(x.d)}</td><td>${esc(x.seal)}</td><td>${x.h} gün</td><td class="${x.ex > 0 ? "up" : "down"}"><b>${x.ex > 0 ? "+" : ""}${fmt(x.ex, 1)} puan</b></td></tr>`).join("")}</tbody></table></div>`;
 }
 function sfCalib() {
   const pts = reliabilityPts(SEALCARD), cb = SEALCARD && SEALCARD.calib;
-  if (!pts.length) return `<div class="card" style="margin:10px 0"><h3>Güvenilirlik grafiği</h3><p class="mute">Modelin olasılıkları ile gerçekleşen sonuçların karşılaştırması, 20 iş günlük pencere dolunca burada çizilir (yaklaşık 24 Kasım). İyi kalibre bir model noktaları köşegenin üzerinde toplar.</p></div>`;
+  if (!pts.length) return `<p class="m-sub">Model olasılığı ile gerçekleşenin karşılaştırması, 20 iş günlük pencere dolunca çizilir.</p>`;
   const W = 340, H = 300, L = 38, B = 34, X = v => L + v / 100 * (W - L - 10), Y = v => H - B - v / 100 * (H - B - 10);
   const grid = [0, 25, 50, 75, 100].map(v => `<line x1="${L}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="10" fill="var(--mute)">${v}</text><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" font-size="10" fill="var(--mute)">${v}</text>`).join("");
   const dots = pts.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${Math.max(4, Math.min(14, Math.sqrt(p.n) / 3))}" fill="var(--accent)" fill-opacity=".7"><title>model %${fmt(p.x, 0)} → gerçekleşen %${fmt(p.y, 0)} (n ${p.n})</title></circle>`).join("");
-  return `<div class="card" style="margin:10px 0"><h3>Güvenilirlik grafiği <span class="sub">model olasılığı ↔ gerçekleşen</span></h3><svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px">${grid}<line x1="${X(0)}" y1="${Y(0)}" x2="${X(100)}" y2="${Y(100)}" stroke="var(--mute)" stroke-dasharray="4 4"/>${dots}<text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="var(--mute)">modelin olasılığı %</text><text x="12" y="${H / 2}" font-size="11" fill="var(--mute)" transform="rotate(-90 12 ${H / 2})" text-anchor="middle">gerçekleşen %</text></svg>
-    <p class="note">${cb ? `Ortalama: model %${fmt(cb.pPred * 100, 0)}, gerçekleşen %${fmt(cb.pReal * 100, 0)} (${cb.n} sonuç, ${cb.nEff} bağımsız${cb.skill != null ? `, Brier becerisi ${fmt(cb.skill, 2)}` : ""}). Köşegenin altındaki noktalar modelin aşırı iyimser olduğunu gösterir.` : ""}</p></div>`;
-}
-function sfObservers() {
-  const st = (() => { try { return observerStatus(); } catch (e) { return {}; } })(), N = {istat: "López de Prado · Baş İstatistikçi", risk: "Ed Thorp · Risk Hakemi", takvim: "Yale Hirsch · Takvim", analist: "Peter Lynch · Analist ve Kurumsal Olaylar", portfoy: "Ray Dalio · Portföy Mimarı", rejim: "Howard Marks · Rejim Bekçisi"};
-  return `<div class="card" style="margin:10px 0"><h3>Gözlemci kadro <span class="sub">oy hakkı kanıtla kazanılır</span></h3><div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Uzman</th><th>Durum</th><th style="text-align:left">Terfi ilerlemesi</th></tr></thead><tbody>${Object.keys(N).map(k => { const x = st[k]; if (!x) return ""; const pr = x.progress; return `<tr><td style="text-align:left;white-space:normal;vertical-align:top"><b>${esc(N[k])}</b></td><td style="vertical-align:top;white-space:nowrap">${x.state === "oy hakkı kazandı" ? "● oy hakkı kazandı" : x.state === "aday" ? "◔ aday" : x.state === "danışman" ? "◇ danışman" : x.state === "yetki sorgulanıyor" ? "⚠ yetki sorgulanıyor" : "◌ gözlemci"}</td><td style="text-align:left;white-space:normal">${pr ? `<div>${fmt(pr.have, 0)} / ${pr.need} ${esc(pr.unit)} <span class="rbar" style="display:inline-block;width:110px;vertical-align:middle"><i style="width:${Math.min(100, pr.have / pr.need * 100)}%"></i><b></b></span></div>` : ""}<div class="mute" style="font-size:11.5px">${esc(x.why || "")}</div></td></tr>`; }).join("")}</tbody></table></div><p class="note">${esc(OBS_RULE)}</p></div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px">${grid}<line x1="${X(0)}" y1="${Y(0)}" x2="${X(100)}" y2="${Y(100)}" stroke="var(--mute)" stroke-dasharray="4 4"/>${dots}<text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="var(--mute)">modelin olasılığı %</text><text x="12" y="${H / 2}" font-size="11" fill="var(--mute)" transform="rotate(-90 12 ${H / 2})" text-anchor="middle">gerçekleşen %</text></svg>
+    ${cb ? `<p class="m-sub">Model %${fmt(cb.pPred * 100, 0)} ↔ gerçekleşen %${fmt(cb.pReal * 100, 0)} (${cb.n} sonuç, ${cb.nEff} bağımsız). Köşegenin altı: aşırı iyimser.</p>` : ""}`;
 }
 function sfAge(str) { // "YYYY-MM-DD HH:MM" (TR) ya da "YYYY-MM-DD" → dakika
   if (!str) return null; const m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); if (!m) return null;
@@ -2652,11 +2632,7 @@ function sfAge(str) { // "YYYY-MM-DD HH:MM" (TR) ya da "YYYY-MM-DD" → dakika
 function sfFresh() {
   const D = 1440, src = [["Fiyatlar (TradingView)", DATA && DATA.generated, 45], ["Fiyat geçmişi (kapanış)", HIST && HIST.generated, D * 4.5], ["Mühür kaydı (kapanış)", SEALCARD && SEALCARD.last, D * 4.5], ["Komite karnesi (kapanış)", PICKS && PICKS.updated, D * 4.5], ["Sinyal araştırması (haftalık)", RESEARCH && RESEARCH.generated, D * 9], ["Teknik mühür testi (haftalık)", TECHSEAL && TECHSEAL.generated, D * 9], ["Takvim araştırması (haftalık)", CALRES && CALRES.generated, D * 9]]; // sınırlar: seans verisi 45 dk; kapanış kayıtları hafta sonunu/tatili tolere eder (4,5 gün); haftalık araştırmalar 9 gün
   const fmtAge = m => m == null ? "–" : m < 90 ? `${m} dk önce` : m < 2880 ? `${Math.round(m / 60)} saat önce` : `${Math.round(m / 1440)} gün önce`;
-  return `<div class="card" style="margin:10px 0"><h3>Veri tazeliği</h3><div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Kaynak</th><th>Zaman damgası</th><th>Yaş</th></tr></thead><tbody>${src.map(([n, t, lim]) => { const a = sfAge(t); return `<tr><td style="text-align:left">${esc(n)}</td><td>${esc(t || "–")}</td><td class="${a == null ? "mute" : a <= Math.min(lim, 45) ? "up" : a <= lim ? "" : "down"}">${fmtAge(a)}</td></tr>`; }).join("")}</tbody></table></div><p class="note">Fiyat verisi TradingView'den gecikmeli gelir ve piyasa saatlerinde yaklaşık 10 dakikada bir yenilenir; canlı (tick) veri değildir.</p></div>`;
-}
-function sfLimits() {
-  const L = ["<b>Tek rejim:</b> canlı kayıt kısa ve çoğunlukla ayı/düşüş döneminde; boğa rejiminde sonuçlar farklı olabilir.", "<b>Hayatta kalma yanlılığı:</b> geriye dönük testlerde evren bugünün likit hisseleridir; düşenler/çıkanlar yoktur.", "<b>Bilanço verisinin geçmişi yok:</b> değer/kalite bileşenleri geçmişte sınanamaz; noktasal kayıt biriktiriyoruz (≈ 4 Aralık'ta ilk test).", "<b>Etki kararlı değil:</b> göreli güç etkisi son ~19 ayda güçlü, ilk yarıda zayıftı.", "<b>Veri:</b> tek kaynak (TradingView), gecikmeli; takas/AKD ve tahta derinliği lisanslı olduğundan yalnızca kullanıcı verisiyle.", "<b>Mühür bir oy özetidir:</b> kazanç garantisi ya da yatırım tavsiyesi değildir; eğitim amaçlıdır."];
-  return `<div class="card" style="margin:10px 0"><h3>Sistemin bilinen sınırları</h3><ul style="margin:6px 0 0 18px;line-height:1.55">${L.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+  return `<div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Kaynak</th><th>Zaman damgası</th><th>Yaş</th></tr></thead><tbody>${src.map(([n, t, lim]) => { const a = sfAge(t); return `<tr><td style="text-align:left">${esc(n)}</td><td>${esc(t || "–")}</td><td class="${a == null ? "mute" : a <= Math.min(lim, 45) ? "up" : a <= lim ? "" : "down"}">${fmtAge(a)}</td></tr>`; }).join("")}</tbody></table></div>`;
 }
 let POLICE = null, TECHSEAL_L = null;
 function kpTechLong() {
@@ -2669,19 +2645,19 @@ function sfPolice() {
   const P = POLICE; if (!P || !P.checks) return "";
   const cls = {"tamam": "up", "uyarı": "down", "bilinen sınır": "mute"}, ico = {"tamam": "✔", "uyarı": "⚠", "bilinen sınır": "ℹ"};
   const rows = P.checks.map(c => `<tr><td style="text-align:left"><span class="${cls[c.durum] || ""}">${ico[c.durum] || ""}</span> <b>${esc(c.ad)}</b></td><td class="${cls[c.durum] || ""}">${esc(c.durum)}</td><td style="text-align:left">${esc(c.ayrinti)}</td></tr>`).join("");
-  return `<div class="kpcard" style="margin:12px 0"><div class="kpl">🛡 Veri Polisi: veri ve tahmin hattı kendini her gün denetliyor ${P.uyari ? `<span class="down">(${P.uyari} uyarı)</span>` : '<span class="up">(uyarı yok)</span>'}</div><div class="kps">Son denetim ${esc(P.generated)}. "Bilinen sınır" hata değildir; dürüstçe duyurduğumuz yapısal eksiktir.</div><div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Denetim</th><th>Durum</th><th style="text-align:left">Ayrıntı</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  return `<p class="m-sub">Veri Polisi: son denetim ${esc(P.generated)} · ${P.uyari ? `<span class="down">${P.uyari} uyarı</span>` : '<span class="up">uyarı yok</span>'} · "bilinen sınır" hata değil, duyurulmuş yapısal eksiktir.</p><div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Denetim</th><th>Durum</th><th style="text-align:left">Ayrıntı</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 let sfNL = false;
 function renderSeffaflik() {
   const el = $("sfView"); if (!el) return; if (!UNIVERSE.length) { el.innerHTML = "<p class='mute'>Veri yükleniyor…</p>"; return; }
   if (!NEWSLOG && !sfNL) { sfNL = true; loadNewsLog().then(() => { if (view === "seffaflik" && NEWSLOG) renderSeffaflik(); }); }
-  const dt = (t, b) => `<details class="m-card"><summary style="cursor:pointer;font-weight:700">${t}</summary><div style="margin-top:10px">${b}</div></details>`;
+  const dt = (t, b) => b ? `<details class="m-card"><summary style="cursor:pointer;font-weight:700">${t}</summary><div style="margin-top:10px">${b}</div></details>` : "";
   el.classList.add("m-page");
-  el.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em">Şeffaflık</h1><span class="m-pill">sistem kendini nasıl sınıyor</span></div>
+  keepOpen(el, () => { el.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em">Şeffaflık Panosu</h1><span class="m-pill">sistem kendini nasıl sınıyor</span></div>
     <div id="sfToday"><div class="m-card"><p class="mute">Bugünün mühürleri hesaplanıyor…</p></div></div>
-    <div class="m-card">${sfScoreboard()}</div>
-    ${dt("Kurallarımız", sfPrinciples())}${dt("En büyük hatalarımız", sfMisses())}${dt("Kalibrasyon", sfCalib())}${dt("Gözlemciler", sfObservers())}${dt("Taze veri", sfFresh())}${dt("Denetim", sfPolice())}${dt("Sınırlar", sfLimits())}
-    <p class="m-sub" style="text-align:center">Eğitim amaçlıdır, yatırım tavsiyesi değildir. · <a href="#kokpit" data-go="kokpit">Kokpit'e dön</a></p></div>`;
+    ${sfScoreboard()}
+    ${dt("En büyük hatalarımız", sfMisses())}${dt("Güvenilirlik grafiği", sfCalib())}${dt("Veri tazeliği", sfFresh())}${dt("Veri Polisi", sfPolice())}
+    <p class="m-sub" style="text-align:center">Her mühür kaydedilir, piyasaya göre ölçülür; kanıt yoksa "yetersiz veri" yazılır. Eğitim amaçlıdır, yatırım tavsiyesi değildir. · <a href="#kokpit" data-go="kokpit" class="m-lnk">Hisse kokpiti</a></p></div>`; });
   setTimeout(() => { if (view === "seffaflik" && $("sfToday")) $("sfToday").innerHTML = sfToday(); }, 30);
 }
 document.addEventListener("click", e => { if (view !== "seffaflik") return; const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); show(g.dataset.go); return; } const k = e.target.closest("[data-kp]"); if (k) { e.preventDefault(); kpSelect(k.dataset.kp); } });
@@ -2836,9 +2812,9 @@ function ogUniverse() {
 }
 function renderOngoru() {
   const el = $("ogView"); if (!el) return;
-  if (!FORECAST) { el.innerHTML = "<h2>🧭 Gelecek Görünümü</h2><p class='mute'>Yükleniyor (ya da araştırma çalışması henüz üretmedi)…</p>"; AUX_LATE.then(() => { if (view === "ongoru" && FORECAST) renderOngoru(); }); return; }
+  if (!FORECAST) { el.innerHTML = "<h2>Gelecek Görünümü</h2><p class='mute'>Yükleniyor (ya da araştırma çalışması henüz üretmedi)…</p>"; AUX_LATE.then(() => { if (view === "ongoru" && FORECAST) renderOngoru(); }); return; }
   const F = FORECAST, names = Object.keys(F.s).sort(), tab = (v, l, a, d) => `<button class="tab ${v === a ? "on" : ""}" ${d}="${v}">${l}</button>`;
-  el.innerHTML = `<h2>🧭 Gelecek Görünümü <span class="sub">haftalık · aylık · 6 aylık · yıllık olası aralık</span></h2>${pgKpi([["lime", "Seçili", ogSym, "bars"], ["org", "Güvenilirlik ufku", OG_L[ogH] || ogH, "clk"], ["vio", "Evren", names.length, "doc"]])}
+  el.innerHTML = `<h2>Gelecek Görünümü <span class="sub">haftalık · aylık · 6 aylık · yıllık olası aralık</span></h2>${pgKpi([["lime", "Seçili", ogSym, "bars"], ["org", "Güvenilirlik ufku", OG_L[ogH] || ogH, "clk"], ["vio", "Evren", names.length, "doc"]])}
     <p class="note"><b>Bu bir fiyat hedefi değil.</b> Kimse "şu hisse şu fiyata gider" diye doğru söyleyemez; bu sayfa bunun yerine <b>getirinin olası aralığını</b> verir ve o aralığın geçmişte ne kadar tuttuğunu <b>her zaman yanında</b> gösterir. Aralık, hissenin kendi son dönem oynaklığından ve tüm hisselerin gerçek geçmiş getiri dağılımından (kalın kuyruklar dahil) kurulur; hisseye özel "yükselir/düşer" iddiası yoktur, çünkü kanıtlı sinyallerimiz 5–20 günde bile zayıf, 6–12 ayda ölçülemiyor. Nominal veri: ${esc(F.from)} → ${esc(F.to)} (${F.days} gün, ${F.stocks} hisse)${F.long ? `; reel ve dolar kipleri ${esc(F.long.from)} → ${esc(F.long.to)} uzun geçmişle sınanır` : ""}; üretim ${esc(F.generated)}.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0"><label>Hisse / endeks<input id="ogIn" list="ogList" value="${esc(ogSym)}" style="width:130px" autocomplete="off" spellcheck="false"></label><datalist id="ogList">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist><span class="kps">XU100 = BIST 100 endeksi</span></div>
     <div class="tabs" role="group" aria-label="Getiri türü">${Object.keys(F.modes || {n: 1}).map(k => tab(k, OG_M[k] || k, ogMo(), "data-ogm")).join("")}</div>
@@ -2866,7 +2842,7 @@ document.addEventListener("input", e => { if (view !== "ongoru" || e.target.id !
 function kpOutlook(s) {
   const r = FORECAST && FORECAST.s && FORECAST.s[s.name]; if (!r) return "";
   const rows = OG_H.filter(h => r.f[h]).map(h => { const f = r.f[h], m = ogMetaN(h) || {}; return `<tr><td style="text-align:left"><b>${OG_S[h]}</b></td><td>${ogPrice(ogP(r.p, f[0]))} – ${ogPrice(ogP(r.p, f[4]))}<div class="kps">${ogSg(f[0])} / ${ogSg(f[4])}%</div></td><td>${ogPrice(ogP(r.p, f[2]))}</td><td>${ogPct(f[7])}</td><td>${ogPct(f[5])}</td><td>${fcAccCell(s.name, h)}</td><td class="${m.confidence === "orta" ? "" : "mute"}">${esc(m.confidence || "–")}</td></tr>`; }).join("");
-  return `<div class="kpcard" style="margin:0 0 16px"><div class="kpl">🧭 Olası fiyat aralığı ve olasılıklar (fiyat hedefi değil; %80 aralık)</div><div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Ufuk</th><th>%80 aralık (TL)</th><th>Ortanca</th><th title="Tüm hisseler için aynı ortak oran: geçmiş getiri dağılımından gelir, hisseye özel yön iddiası değildir">Yukarı olasılığı (ortak)</th><th>%10'dan çok kayıp olasılığı</th><th title="Bu hissenin geçmiş pencerelerinde gerçekleşen getiri, o günkü %80 aralığın içinde kaldı mı? Hedef %80">Bu hissede geçmişte tuttu (hedef %80)</th><th>Genel güvenilirlik</th></tr></thead><tbody>${rows}</tbody></table></div><div class="kps">Aralık hissenin kendi oynaklığından, olasılıklar tüm hisselerin geçmiş getiri dağılımından ölçülür; <b>hisseye özel yön iddiası yoktur</b>, "yukarı olasılığı" bu yüzden her hissede aynıdır.${(() => { const m = ogMetaN(21); return m && m.cov80Recent3m != null && m.cov80Recent3m < 0.75 ? ` <b class="down">Güncel uyarı: son 3 ayda %80'lik aralıklar vakaların yalnızca %${fmt(m.cov80Recent3m * 100, 0)}'ini tuttu (uzun dönem ortalaması %80); bandı bir kademe daha geniş okuyun.</b>` : ""; })()} "Bu hissede geçmişte tuttu": parantezde %95 güven aralığı ve bağımsız pencere sayısı; 10'dan az pencerede örnek yetersizdir. <a href="#ongoru" data-go="ongoru">Ayrıntı ve doğrulama →</a></div></div>`;
+  return `<div class="kpcard" style="margin:0 0 16px"><div class="kpl">${anIc("compass")}Olası fiyat aralığı ve olasılıklar (fiyat hedefi değil; %80 aralık)</div><div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Ufuk</th><th>%80 aralık (TL)</th><th>Ortanca</th><th title="Tüm hisseler için aynı ortak oran: geçmiş getiri dağılımından gelir, hisseye özel yön iddiası değildir">Yukarı olasılığı (ortak)</th><th>%10'dan çok kayıp olasılığı</th><th title="Bu hissenin geçmiş pencerelerinde gerçekleşen getiri, o günkü %80 aralığın içinde kaldı mı? Hedef %80">Bu hissede geçmişte tuttu (hedef %80)</th><th>Genel güvenilirlik</th></tr></thead><tbody>${rows}</tbody></table></div><div class="kps">Aralık hissenin kendi oynaklığından, olasılıklar tüm hisselerin geçmiş getiri dağılımından ölçülür; <b>hisseye özel yön iddiası yoktur</b>, "yukarı olasılığı" bu yüzden her hissede aynıdır.${(() => { const m = ogMetaN(21); return m && m.cov80Recent3m != null && m.cov80Recent3m < 0.75 ? ` <b class="down">Güncel uyarı: son 3 ayda %80'lik aralıklar vakaların yalnızca %${fmt(m.cov80Recent3m * 100, 0)}'ini tuttu (uzun dönem ortalaması %80); bandı bir kademe daha geniş okuyun.</b>` : ""; })()} "Bu hissede geçmişte tuttu": parantezde %95 güven aralığı ve bağımsız pencere sayısı; 10'dan az pencerede örnek yetersizdir. <a href="#ongoru" data-go="ongoru">Ayrıntı ve doğrulama →</a></div></div>`;
 }
 /* Senaryolar (hisse arayınca Kokpit ve yan panelde): olasılık konisinin kantillerinden beş senaryo, haftalık ve aylık fiyat basamaklarıyla; teyit seviyeleri ve stop olasılığı.
    Olasılıklar yöntem gereği kantil aralıklarıdır (%10/15/50/15/10) ve tüm hisselerde aynıdır; hisseye özgü olan fiyat basamakları (oynaklık) ve altındaki geçmiş doğruluktur. Fiyat hedefi değildir. */
@@ -2909,7 +2885,7 @@ function dfStats(list) {
 }
 async function renderDefter() {
   const el = $("dfView"); if (!el) return; if (!UNIVERSE.length) { el.innerHTML = ""; return; }
-  el.innerHTML = '<h2>📝 Tahmin Defterim</h2><p class="mute">Yükleniyor…</p>'; await loadCandles(); if (view !== "defter") return;
+  el.innerHTML = '<h2>Tahmin Defterim</h2><p class="mute">Yükleniyor…</p>'; await loadCandles(); if (view !== "defter") return;
   const list = dfList(), S = dfStats(list), cm = PICKS && PICKS.picks ? arenaStats(PICKS.picks, 10).rows.find(x => x.id === "komite") : null, pct = v => v == null ? "–" : "%" + fmt(v * 100, 0);
   const kc = (cls, ic, l, n, sub) => `<div class="m-k ${cls}"><div class="ic">${anSvg(ic, 20)}</div><div class="l">${l}</div><div class="n">${n}</div><div class="m-sub" style="margin-top:6px">${sub}</div></div>`;
   el.classList.add("m-page");
@@ -3179,7 +3155,7 @@ function lvDetail(P, s) {
 let arenaH = store.get("arenaH", 10), arenaReg = store.get("arenaReg", "all");
 const REG_LABEL = {all: "Tüm rejimler", bull: "Boğa", mixed: "Yatay/geçiş", bear: "Ayı"};
 async function renderArena() {
-  const el = $("arenaView"), head = `<h2>Ajan İsabet Arenası <span class="sub">geçmiş oyların sonradan ölçülen başarısı ve dinamik ağırlık</span></h2>`;
+  const el = $("arenaView"), head = `<h2>Ajan Arenası <span class="sub">geçmiş oyların sonradan ölçülen başarısı ve dinamik ağırlık</span></h2>`;
   el.innerHTML = head + "<p class='mute'>Yükleniyor…</p>";
   await Promise.all([loadPicks(), loadPort()]); if (view !== "arena") return;
   const RM = (PICKS && PICKS.regime) || {}, all = PICKS && PICKS.picks ? PICKS.picks : [], sub = arenaReg === "all" ? all : all.filter(p => RM[p.d] && RM[p.d].trend === arenaReg);
@@ -3237,7 +3213,7 @@ function renderCrit() {
   b.style.display = "";
   b.innerHTML = `<b class="t">🚨 Kritik Piyasa Alarmı</b> <span class="mute">${crit.length} kritik · ${A.filter(a => a.sev === 2).length} önemli · veri ${esc(DATA && DATA.generated || "")}</span>
     <ul>${crit.slice(0, 6).map(a => `<li>${a.n ? `<a href="#" data-x="${esc(a.n)}" style="color:inherit"><b>${esc(a.n)}</b></a>: ${esc(a.text.slice(a.n.length + 2))}` : esc(a.text)}</li>`).join("")}${crit.length > 6 ? `<li class="mute">… ve ${crit.length - 6} alarm daha</li>` : ""}</ul>
-    <button data-critack="1">Bugünlük gizle</button> <button data-go="uyari">Uyarı Merkezi</button> <span class="mute" style="font-size:12px">Eğitim amaçlıdır; bu bir al/sat çağrısı değildir.</span>`;
+    <button data-critack="1">Bugünlük gizle</button> <button data-go="uyari">Uyarılar</button> <span class="mute" style="font-size:12px">Eğitim amaçlıdır; bu bir al/sat çağrısı değildir.</span>`;
   b.querySelector("[data-go]").addEventListener("click", () => show("uyari"));
 }
 document.addEventListener("click", e => {
@@ -3265,12 +3241,12 @@ function mdToHtml(md) {
 let ARCH = null, ARCH_DAY = null;
 async function renderArsiv() {
   const el = $("arView");
-  el.innerHTML = `<h2>Arşiv: Denetim ve Yatırım Notları <span class="sub">her seans kapanışında otomatik</span></h2><p class="note">Konsey tartışması, efsane oyları, Monte Carlo sonuçları, Baş Denetçi ve Hata Avcısı mührü, gün içi alarmlar ve geri test skor kartı. Dosyalar depoda <b>Arsiv/</b> klasöründe de saklanır (Markdown + geri test için JSON). Yüklüyor…</p>`;
+  el.innerHTML = `<h2>Arşiv (Denetim Notları) <span class="sub">her seans kapanışında otomatik</span></h2><p class="note">Konsey tartışması, efsane oyları, Monte Carlo sonuçları, Baş Denetçi ve Hata Avcısı mührü, gün içi alarmlar ve geri test skor kartı. Dosyalar depoda <b>Arsiv/</b> klasöründe de saklanır (Markdown + geri test için JSON). Yüklüyor…</p>`;
   if (!ARCH) { ARCH = (await getJson("Arsiv/index.json?t=" + Math.floor(Date.now() / 36e5))) || {days: []}; }
   const AL = (await getJson("alarm_log.json?t=" + Math.floor(Date.now() / 6e4))) || {alarms: []};
   if (view !== "arsiv") return;
   const days = ARCH.days.slice().reverse();
-  el.innerHTML = `<h2>Arşiv: Denetim ve Yatırım Notları <span class="sub">${days.length} rapor</span></h2>
+  el.innerHTML = `<h2>Arşiv (Denetim Notları) <span class="sub">${days.length} rapor</span></h2>
     <p class="note">Her seans kapanışında (hafta içi 18:45'ten sonra) otomatik üretilir. Dosyalar depoda <b>Arsiv/</b> klasöründe (Markdown + geri test için JSON). Eğitim amaçlıdır, yatırım tavsiyesi değildir.</p>
     ${days.length ? `<div class="nlist">${days.map(d => `<div class="nitem" style="align-items:center"><b>${esc(d.d)}</b> <span class="vt ${d.audit.startsWith("RED") ? "down" : d.audit === "ONAY" ? "up" : ""}">${esc(d.audit)}</span> <span class="mute" style="flex:1;margin-left:8px">${esc(d.regime || "")} · ${d.n} aday${d.strong.length ? " · güçlü: " + esc(d.strong.join(", ")) : ""}${d.locked.length ? " · 🔒 " + esc(d.locked.join(", ")) : ""}${d.alarms ? " · " + d.alarms + " alarm" : ""}</span><button data-ardoc="${esc(d.d)}">Oku</button> <a href="Arsiv/${esc(d.file)}" download>.md</a></div>`).join("")}</div>` : '<p class="mute">Henüz arşiv yok: ilk rapor bir sonraki seans kapanışında oluşur.</p>'}
     <div id="arDoc"></div>
@@ -3449,7 +3425,7 @@ async function renderGunIci() {
     <h2 style="margin-top:14px">4) "Kapanışta al, sabah sat" neden kural yapılmadı? <span class="sub">(bulgu ve düzeltme)</span></h2>
     ${tv ? `<div class="note" style="border-left:3px solid var(--down);padding-left:10px;margin:8px 0"><b>İlk bulgu yanıltıcıydı:</b> kapanışı günün en yükseğine yakın ve hacimli hisselerin ertesi sabah +%1,1 brüt yükseldiği görülmüştü (t ≈ 3,9). Ancak bu sinyallerin <b>%${fmt(tv.share, 0)}'i tavan kapatan hisseler</b>ydi; tavandaki hisse kuyrukta olduğundan kapanışta <b>alınamaz</b>. Tavan hariç alınabilir kısımda sonuç <b>negatif</b>: ${sgn(tv.ex_tavan.gross)} brüt, ${sgn(tv.ex_tavan["net0.5"])} net (n ${tv.ex_tavan.n}, t ${fmt(tv.ex_tavan["t0.5"], 1)}). Yalnızca tavanlarda ise ertesi sabah ortalama ${sgn(tv.only_tavan.gross)} (isabet %${fmt(tv.only_tavan["hit0.5"], 0)}) ama bunlara giriş mümkün değil. Bu yüzden Gün Sonu (BTST) modeli <b>kurulmadı</b>.</div>` : ""}
     <h2 style="margin-top:14px">Günlük kullanım önerisi</h2>
-    <ul class="note"><li><b>Sabah:</b> Genel Bakış'ta piyasa rejimine ve bu sayfadaki "yarın açılışta" listesine bakın.</li><li><b>Gün içi:</b> işlem aramayın; alarmlar (Analiz Masası'ndan fiyat/skor alarmı) sizi uyarsın.</li><li><b>Akşam:</b> skor kaydı güncellenir; lider değişimini ve Zaman Modeli emirlerini kontrol edin.</li><li><b>Tutma süresi:</b> en az 3-5 gün, tercihen haftalık skor liderliği bozulana kadar (20 gün civarı); stop her zaman önceden belirlenir (Pozisyon Hesaplayıcı).</li><li>Eğitim amaçlıdır, yatırım tavsiyesi değildir.</li></ul>`;
+    <ul class="note"><li><b>Sabah:</b> Bugün ve yarın sayfasında piyasa rejimine ve bu sayfadaki "yarın açılışta" listesine bakın.</li><li><b>Gün içi:</b> işlem aramayın; alarmlar (Analiz Masası'ndan fiyat/skor alarmı) sizi uyarsın.</li><li><b>Akşam:</b> skor kaydı güncellenir; lider değişimini ve Zaman Modeli emirlerini kontrol edin.</li><li><b>Tutma süresi:</b> en az 3-5 gün, tercihen haftalık skor liderliği bozulana kadar (20 gün civarı); stop her zaman önceden belirlenir (Pozisyon Hesaplayıcı).</li><li>Eğitim amaçlıdır, yatırım tavsiyesi değildir.</li></ul>`;
 }
 
 /* ---------- Tahmin Karnesi & Doğrulama: canlı sonuçlar, kalibrasyon, ileri doğrulama, maliyet, dayanıklılık ---------- */
@@ -3561,9 +3537,10 @@ function regimeHtml() {
   return `<div class="tw"><table><thead><tr><th>Rejim</th><th>Bağımsız dönem</th><th>Günlük (RS)</th><th>Haftalık</th><th>Aylık</th></tr></thead><tbody>${Object.entries(r).map(([k, o]) => `<tr><td>${L[k]}</td><td>${o.n}</td><td>${sgn(o.top10.gunluk)}</td><td>${sgn(o.top10.haftalik)}</td><td>${sgn(o.top10.aylik)}</td></tr>`).join("")}</tbody></table></div>
     <p class="note"><b>Sonuç: rejime göre ağırlık değiştirmiyoruz.</b> Her rejimde yalnızca 6-13 bağımsız 20 günlük dönem var; bu kadar az veriyle rejim bazlı ağırlık aşırı uyum olur. Haftalık skor üç rejimde de pozitif kaldığı için sabit ağırlıklar (%25 / %50 / %25) korunuyor. Veri biriktikçe (canlı kayıt) yeniden denenecek.</p>`;
 }
+let thNL = false;
 async function renderTahmin() {
   const el = $("thView");
-  el.innerHTML = "<h2>Tahmin Karnesi &amp; Doğrulama</h2><p class='mute'>Yükleniyor…</p>";
+  if (!el.dataset.drawn) el.innerHTML = "<h2>Tahmin Karnesi</h2><p class='mute'>Yükleniyor…</p>"; /* ikinci çizimde ekranı boşaltma: açık bölümler kapanmasın */
   if (!MTFW || !MLOG || !MTFR) await loadAux();
   const L = liveEval(), have = L.H[5].used + L.H[10].used + L.H[20].used > 0;
   const rowsL = [["Uyumlu lider", "tier:uyumlu"], ["Haftalık lider", "tier:hlider"], ["Haftalık skor en iyi %10", "top10"], ["Nötr", "tier:notr"], ["Zayıf", "tier:zayif"], ["Tüm skorlu hisseler (tabanı)", "all"]];
@@ -3578,8 +3555,8 @@ async function renderTahmin() {
     canli: `${have ? `<div class="tw"><table><thead><tr><th style="text-align:left">Grup (kayıt gününde)</th>${hs.map(h => `<th>${h} gün sonra <span class="mute" style="font-weight:400">(${L.H[h].used} kayıt günü)</span></th>`).join("")}</tr></thead><tbody>${rowsL.map(([n, k]) => `<tr><td style="text-align:left">${n}</td>${hs.map(h => `<td>${liveCell(L.H[h].g[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       <p class="note">Kapanıştan kapanışa, piyasa ortalamasına göre; örtüşen gözlemler olduğundan n büyük görünür. En az 20-30 bağımsız gün biriksin.</p>` : `<p class="mute">Canlı kayıt başladı (${L.days} gün). İlk 5 günlük sonuçlar için en az 6 işlem günü gerekir.</p>`}`,
   };
-  el.innerHTML = `<div style="display:flex;flex-direction:column;gap:16px">
-    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em">Tahmin kanıtı</h1><span class="m-pill">Garanti yok · yatırım tavsiyesi değil</span></div>
+  keepOpen(el, () => { el.innerHTML = `<div style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em">Tahmin Karnesi</h1><span class="m-pill">Garanti yok · yatırım tavsiyesi değil</span></div>
     <div class="m-kp">${kp(hcls, hic, "Skor sağlığı", esc(H0.label))}${kp("m-lime", "clk", "Canlı kayıt günü", L.days)}${KARNE && typeof KARNE.good === "number" ? kp("m-org", "bars", "İddia karnesi", KARNE.good + " / " + (KARNE.good + KARNE.bad + (KARNE.mixed || 0) + KARNE.wait)) : ""}</div>
     <div class="m-cols"><section class="m-col m-c1"><div class="m-card" style="display:flex;flex-direction:column;gap:12px"><div class="m-h">Canlı sonuç <span class="m-sub">piyasaya göre fazla getiri</span></div>${have ? rowsL.map(lrow).join("") : '<div class="m-sub">Canlı kayıt birikiyor.</div>'}</div></section>
     <section class="m-col m-c2"><div class="m-card"><div class="m-h">Skor sağlığı</div><div class="m-sub" style="margin-top:6px;font-size:13px">${esc(H0.detail)}</div>${H0.rows.length ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${H0.rows.map(r => `<div class="m-st"><div style="flex:1">${r.h} gün</div><span>canlı ${sgnTxt(r.m)}</span><span class="m-sub">beklenti ${sgnTxt(r.exp)} · n ${r.n}</span></div>`).join("")}</div>` : ""}</div></section></div>
@@ -3589,10 +3566,11 @@ async function renderTahmin() {
     ${dt("İleri doğrulama: görülmemiş dönemde sınama", `<p class="note">Göstergeler yalnızca eğitim verisiyle seçilip görülmemiş 60 günde ölçüldü. Sade göreceli güç (RS) her evrende tutarlı çıktı; günlük skor RS, haftalık skor bileşik + RS.</p>${wfHtml(MTFW && MTFW.core, "Çekirdek evren")}${MTFW && MTFW.wide ? wfHtml(MTFW.wide, "Geniş evren") : ""}`)}
     ${dt("İşlem maliyeti ve kurulumlar (20 gün)", `${eventsHtml2()}<p class="note">Komisyon+BSMV %0,15 ve kayma %0,10, alış ve satış için; gidiş-dönüş %${MTFR ? MTFR.cost : 0.5}.</p>`)}
     ${dt("Hata analizi: skor nerede yanılıyor?", missHtml())}
-    ${(() => { if (!NEWSLOG) loadNewsLog().then(() => { if (view === "tahmin") renderTahmin(); }); return NEWSLOG ? dt("Haber etkisi", newsStudyHtml()) : ""; })()}
+    ${(() => { if (!NEWSLOG && !thNL) { thNL = true; loadNewsLog().then(() => { if (view === "tahmin") renderTahmin(); }); } return NEWSLOG ? dt("Haber etkisi", newsStudyHtml()) : ""; })()}
     ${dt("Dayanıklılık: geniş evren", wideHtml())}
     ${dt("Rejime göre", regimeHtml())}
-    ${dt("Sınırlar", `<ul class="note"><li>Veri ~3 yıl ve tek rejim; sonuçlar kanıt değil ipucudur.</li><li>Evren bugünün hisseleridir (hayatta kalma yanlılığı): sonuçlar iyimser olabilir.</li><li>Avantaj, kazananların kaybedenlerden çok kazanmasından gelir; tek tahminin tutma olasılığı yüksek değildir.</li><li>Skor tanımları ileri doğrulamaya bakılarak güncellendi: hafif seçim yanlılığı. Asıl hakem canlı kayıttır.</li><li>Temel veriler (F/K, adil değer) geçmişte test edilemez; noktasal kayıt şu an ${RESEARCH && RESEARCH.pit ? RESEARCH.pit.snapshots + "/" + RESEARCH.pit.needed : "0/8"} hafta.</li></ul>`)}</div>`;
+    ${dt("Sınırlar", `<ul class="note"><li>Veri ~3 yıl ve tek rejim; sonuçlar kanıt değil ipucudur.</li><li>Evren bugünün hisseleridir (hayatta kalma yanlılığı): sonuçlar iyimser olabilir.</li><li>Avantaj, kazananların kaybedenlerden çok kazanmasından gelir; tek tahminin tutma olasılığı yüksek değildir.</li><li>Skor tanımları ileri doğrulamaya bakılarak güncellendi: hafif seçim yanlılığı. Asıl hakem canlı kayıttır.</li><li>Temel veriler (F/K, adil değer) geçmişte test edilemez; noktasal kayıt şu an ${RESEARCH && RESEARCH.pit ? RESEARCH.pit.snapshots + "/" + RESEARCH.pit.needed : "0/8"} hafta.</li></ul>`)}</div>`; });
+  el.dataset.drawn = "1";
 }
 /* ---------- Grafik & Göstergeler: TradingView gelişmiş grafik (kendi göstergeni ekleyebilirsin) ---------- */
 let chSym = store.get("chSym", "THYAO"), chIv = store.get("chIv", "D"), chSt = store.get("chSt", ["Volume@tv-basicstudies"]), chLoaded = false;
@@ -3685,7 +3663,7 @@ function toggleCmp(n) {
 }
 function renderCompare() {
   const stocks = CMP.map(n => UNIVERSE.find(s => s.name === n)).filter(Boolean);
-  const head = `<h2>Hisse karşılaştırma</h2><div class="controls" style="margin:8px 0;display:flex;gap:8px"><input id="cmpAdd" list="tickers" placeholder="Hisse ekle (en fazla 3)"><button data-cmpadd="1">Ekle</button></div>`;
+  const head = `<h2>Karşılaştır</h2><div class="controls" style="margin:8px 0;display:flex;gap:8px"><input id="cmpAdd" list="tickers" placeholder="Hisse ekle (en fazla 3)"><button data-cmpadd="1">Ekle</button></div>`;
   if (stocks.length < 1) { $("cmpView").innerHTML = head + pgKpi([["lime", "Karşılaştırılan", 0, "bars"], ["org", "Kapasite", "en fazla 3", "star"], ["vio", "Evren", UNIVERSE.length, "doc"]]) + "<p class='mute'>Karşılaştırmak için hisse ekleyin ya da hisse detayında “⇄ Karşılaştır” düğmesini kullanın.</p>"; return; }
   const cm = stocks.map(s => [s, committee(s)]), mcs = stocks.map(s => monteCarlo(s));
   const ROWS = [
@@ -3754,9 +3732,9 @@ function updateInboxBadge() {
 }
 function renderInbox() {
   const el = $("inboxView"), rd = new Set(store.get("readNews", [])), w = watchNames();
-  if (!w.size) { el.innerHTML = "<h2>📥 Haber Kutusu</h2>" + pgKpi([["lime", "Takipli hisse", 0, "star"], ["org", "Okunmamış", 0, "doc"], ["vio", "KAP / haber", 0, "bars"]]) + "<p class='mute'>Henüz takip ettiğiniz hisse yok. Favoriye (★) ekleyin, Portföyüm/Sanal Hesabım'a hisse ekleyin ya da bir fiyat alarmı kurun; o hisselerin KAP ve haber akışı burada toplanır.</p>"; return; }
+  if (!w.size) { el.innerHTML = "<h2>Haber Kutusu</h2>" + pgKpi([["lime", "Takipli hisse", 0, "star"], ["org", "Okunmamış", 0, "doc"], ["vio", "KAP / haber", 0, "bars"]]) + "<p class='mute'>Henüz takip ettiğiniz hisse yok. Favoriye (★) ekleyin, Portföyüm/Sanal Hesabım'a hisse ekleyin ya da bir fiyat alarmı kurun; o hisselerin KAP ve haber akışı burada toplanır.</p>"; return; }
   const all = inboxItems(), list = all.filter(i => !inboxTag || tagsOf(i.t).some(([n]) => n === inboxTag) || (inboxTag === "KAP" && /kap/i.test(i.t + " " + i.src))).slice(0, 120);
-  el.innerHTML = `<h2>📥 Haber Kutusu <span class="sub">(${[...w].length} takipli hisse · ${all.filter(i => !rd.has(i.key)).length} okunmamış)</span></h2>${pgKpi([["lime", "Takipli hisse", [...w].length, "star"], ["org", "Okunmamış", all.filter(i => !rd.has(i.key)).length, "doc"], ["vio", "Toplam haber", all.length, "bars"]])}<p><button data-inbox-read="1">Tümünü okundu say</button></p>
+  el.innerHTML = `<h2>Haber Kutusu <span class="sub">(${[...w].length} takipli hisse · ${all.filter(i => !rd.has(i.key)).length} okunmamış)</span></h2>${pgKpi([["lime", "Takipli hisse", [...w].length, "star"], ["org", "Okunmamış", all.filter(i => !rd.has(i.key)).length, "doc"], ["vio", "Toplam haber", all.length, "bars"]])}<p><button data-inbox-read="1">Tümünü okundu say</button></p>
     <p class="note">Takipli hisseler: ${[...w].map(n => `<span class="pill" data-an="${esc(n)}">${esc(n)}</span>`).join("")}</p>
     <div class="tabs">${[["", "Hepsi"], ["KAP", "KAP"], ...NEWS_TAGS.map(([n]) => [n, n])].map(([k, n]) => `<button class="tab ${inboxTag === k ? "on" : ""}" data-inbox-tag="${k}">${n}</button>`).join("")}</div>
     <div class="nlist">${list.length ? list.map(i => `<div class="nitem" data-inbox-item="${esc(i.key)}" style="${rd.has(i.key) ? "opacity:.55" : ""}"><span class="pill tk" data-an="${esc(i.tk)}">${esc(i.tk)}</span>
@@ -3815,7 +3793,7 @@ async function renderAccount() {
   if (PORT) { Object.keys(PORT.p).forEach(k => { const a = PORT.p[k].nav, i0 = Math.max(0, a.findIndex(x => x.d >= startD)); if (a.length > 1 && i0 < a.length) cmp.push([LNAMES[k], (a[a.length - 1].v / a[i0].v - 1) * 100]); });
     const b = PORT.bench, j0 = Math.max(0, b.findIndex(x => x.d >= startD)); if (b.length > 1) { cmp.push(["Likit 150 hisse", (b[b.length - 1].ew / b[j0].ew - 1) * 100]); if (b[0].xu) cmp.push(["BIST 100", (b[b.length - 1].xu / b[j0].xu - 1) * 100]); } }
   cmp.sort((a, b) => b[1] - a[1]);
-  el.innerHTML = `<h2>👤 Sanal Hesabım <span class="sub">(1.000.000 TL ile başladı · ${ACC.start} · verileriniz bu tarayıcıda saklanır)</span></h2>
+  el.innerHTML = `<h2>Sanal Hesabım <span class="sub">(1.000.000 TL ile başladı · ${ACC.start} · verileriniz bu tarayıcıda saklanır)</span></h2>
     <p class="note">Efsanelerle aynı kurallar: komisyon+BSMV %${fmt(ACC_COST * 100, 2)} ve kayma %${fmt(ACC_SLIP * 100, 2)} (taraf başına), nakit tahvil faizine yakın faiz kazanır, yalnızca uzun pozisyon. Emirler <b>güncel fiyattan</b> işlenir; stop ve hedef, sayfa açıkken veri yenilendikçe kontrol edilir. Gerçek para değildir.</p>
     <div class="lgrid"><div class="lcard"><div class="mute">Hesap değeri</div><div class="nv">${fmt(nav, 0)} TL</div><div class="${sign(mine)}">${mine > 0 ? "+" : ""}${fmt(mine, 2)}% başlangıçtan</div></div>
       <div class="lcard"><div class="mute">Nakit</div><div class="nv">${fmt(ACC.cash, 0)} TL</div><div class="mute">yatırımda %${fmt(nav ? inv / nav * 100 : 0, 0)}</div></div>
@@ -3863,7 +3841,7 @@ async function renderReport() {
   const my = MY.pos.map(p => { const w = wk[p.n]; return {p, w}; }).filter(x => x.w != null);
   const myW = my.length ? my.reduce((s, x) => s + x.w * (lastPx(x.p.n) || 0) * x.p.sh, 0) / my.reduce((s, x) => s + (lastPx(x.p.n) || 0) * x.p.sh, 0) : null;
   const ps = PORT ? Object.keys(PORT.p).map(kk => [LNAMES[kk], retOf(PORT.p[kk].nav.map(x => x.v), 5), retOf(PORT.p[kk].nav.map(x => x.v), 21)]) : [];
-  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2>📋 Haftalık Rapor <span class="sub">(${d0 && d1 ? d0 + " → " + d1 : "veri birikiyor"} · hazırlanma ${new Date().toLocaleString("tr-TR")})</span></h2><button data-repprint="1">🖨 PDF / Yazdır</button></div>
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2>Haftalık Rapor <span class="sub">(${d0 && d1 ? d0 + " → " + d1 : "veri birikiyor"} · hazırlanma ${new Date().toLocaleString("tr-TR")})</span></h2><button data-repprint="1">🖨 PDF / Yazdır</button></div>
     <p class="note">Bu rapor, sistemdeki güncel veriden otomatik üretilir. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</p>
     <div class="lgrid"><div class="lcard"><div class="mute">BIST 100 (5 gün)</div><div class="nv ${sign(xw)}">${xw == null ? "–" : (xw > 0 ? "+" : "") + fmt(xw, 2) + "%"}</div></div>
       <div class="lcard"><div class="mute">Likit hisse ortalaması (5 gün)</div><div class="nv ${sign(mkt)}">${mkt == null ? "–" : (mkt > 0 ? "+" : "") + fmt(mkt, 2) + "%"}</div></div>
@@ -3953,10 +3931,10 @@ function btStats(ev) {
 function btFieldLabel(id) { const f = BT_FIELDS.find(x => x[0] === id); return f ? f[1] : id; }
 async function renderBacktestLab() {
   const el = $("btView"); if (!el) return;
-  if (!OHLC) { el.innerHTML = "<h2>🧪 Backtest Atölyesi</h2><p class='mute'>3 yıllık fiyat/hacim verisi yükleniyor (~1 MB)…</p>"; await loadOhlc(); }
-  if (!OHLC || !IND) { el.innerHTML = "<h2>🧪 Backtest Atölyesi</h2><p class='mute'>Fiyat geçmişi verisi (ohlcv.json) bulunamadı. Günlük geçmiş güncellemesinden sonra tekrar deneyin.</p>"; return; }
+  if (!OHLC) { el.innerHTML = "<h2>Backtest Atölyesi</h2><p class='mute'>3 yıllık fiyat/hacim verisi yükleniyor (~1 MB)…</p>"; await loadOhlc(); }
+  if (!OHLC || !IND) { el.innerHTML = "<h2>Backtest Atölyesi</h2><p class='mute'>Fiyat geçmişi verisi (ohlcv.json) bulunamadı. Günlük geçmiş güncellemesinden sonra tekrar deneyin.</p>"; return; }
   store.set("bt", BT);
-  el.innerHTML = `<h2>🧪 Backtest Atölyesi <span class="sub">(${IND.names.length} likit hisse · ${OHLC.dates[0]} → ${OHLC.dates[OHLC.dates.length - 1]} · günlük kapanış)</span></h2>
+  el.innerHTML = `<h2>Backtest Atölyesi <span class="sub">(${IND.names.length} likit hisse · ${OHLC.dates[0]} → ${OHLC.dates[OHLC.dates.length - 1]} · günlük kapanış)</span></h2>
     <p class="note">Kendi kuralını kur: koşullar sağlandığında hisseyi <b>ertesi günün kapanışından</b> alıp seçtiğin süre sonra satmış olsaydın, aynı dönemde evrenin ortalamasına göre ne olurdu? Maliyet düşülür. Uyarılar: ~3 yıl tek rejim, bugünün likit listesi (hayatta kalma yanlılığı), aynı dönemdeki sinyaller birbirinden bağımsız değildir (t değeri iyimser olabilir). Sonuçlar ipucudur, kanıt değil.</p>
     <div class="tabs">${BT_PRESETS.map(([n], i) => `<button class="tab" data-btpreset="${i}">${esc(n)}</button>`).join("")}</div>
     <div id="btConds">${BT.conds.map((c, i) => `<div class="fb"><select data-btf="${i}">${BT_FIELDS.map(([k, l]) => `<option value="${k}" ${k === c[0] ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
@@ -4084,10 +4062,10 @@ let scrWatchTick = 0;
 async function renderScreener() {
   const el = $("scrView"); if (!el) return;
   if (!UNIVERSE.length) { el.innerHTML = ""; return; }
-  if (!WIDE || !FIELDS) { el.innerHTML = "<h2>🔭 Tarayıcı</h2><p class='mute'>TradingView verileri yükleniyor (ilk açılışta ~3 MB)…</p>"; await loadScreener(); }
-  if (!WIDE || !FIELDS) { el.innerHTML = "<h2>🔭 Tarayıcı</h2><p class='mute'>Geniş veri tablosu yüklenemedi. Biraz sonra tekrar deneyin.</p>"; return; }
+  if (!WIDE || !FIELDS) { el.innerHTML = "<h2>Tarayıcı</h2><p class='mute'>TradingView verileri yükleniyor (ilk açılışta ~3 MB)…</p>"; await loadScreener(); }
+  if (!WIDE || !FIELDS) { el.innerHTML = "<h2>Tarayıcı</h2><p class='mute'>Geniş veri tablosu yüklenemedi. Biraz sonra tekrar deneyin.</p>"; return; }
   const saved = store.get("scrSaved", {}), rows = scrRows(), shown = rows.slice(0, 300), seen = scrWatchSeen();
-  el.innerHTML = `<h2>🔭 Tarayıcı <span class="sub">(${FIELDS.length + COMP_DEFS.length} alan: TradingView göstergeleri, temel veriler ve masanın hesapladıkları · ${WIDE.names.length} hisse · ${WIDE.generated})</span></h2>${pgKpi([["lime", "Eşleşen hisse", rows.length, "srch"], ["org", "Alan", FIELDS.length + COMP_DEFS.length, "bars"], ["vio", "Evren", WIDE.names.length, "doc"]])}
+  el.innerHTML = `<h2>Tarayıcı <span class="sub">(${FIELDS.length + COMP_DEFS.length} alan: TradingView göstergeleri, temel veriler ve masanın hesapladıkları · ${WIDE.names.length} hisse · ${WIDE.generated})</span></h2>${pgKpi([["lime", "Eşleşen hisse", rows.length, "srch"], ["org", "Alan", FIELDS.length + COMP_DEFS.length, "bars"], ["vio", "Evren", WIDE.names.length, "doc"]])}
     <p class="note">Filtreleri kendiniz kurun (hepsi VE ile birleşir). Sağdaki değer bir sayı ya da <b>başka bir alan</b> olabilir (örn. fiyat &gt; SMA200 × 1,05). “c:” ile başlayanlar masanın hesapladığı alanlardır (RS, adil değer, komite oyları). Bu bir araştırma aracıdır; sonuçlar tavsiye değildir.</p>
     <div class="tabs">${SCR_PRESETS.map(([n], i) => `<button class="tab" data-spreset="${i}">${esc(n)}</button>`).join("")}</div>
     <div id="scrFilters">${scr.f.map(filterRowHtml).join("")}</div>
@@ -4322,9 +4300,9 @@ function portfolioConeCalc(names, vals, cash, F, O) {
 async function myConeFill(live, cash) {
   const box = $("myCone"); if (!box || !live.length) return; await loadOhlc(); const b2 = $("myCone"); if (!b2 || view !== "portfoyum") return;
   const R = portfolioConeCalc(live.map(x => x.s.name), live.map(x => x.val), cash, FORECAST, OHLC);
-  if (R.err) { b2.innerHTML = `<div class="kpcard" style="margin:12px 0"><div class="kpl">🧭 Portföyüm: olası aralık</div><div class="kps">${esc(R.err)}</div></div>`; return; }
+  if (R.err) { b2.innerHTML = `<div class="kpcard" style="margin:12px 0"><div class="kpl">${anIc("compass")}Portföyüm: olası aralık</div><div class="kps">${esc(R.err)}</div></div>`; return; }
   const rows = [5, 21, 126, 252].filter(h => R.h[h]).map(h => { const x = R.h[h]; return `<tr><td style="text-align:left"><b>${OG_S[h]}</b><div class="kps">${esc(x.conf || "")}</div></td><td style="min-width:140px">${ogBar(x.q.concat([0, 0, 0]))}</td><td>${fmt(x.val[0], 0)} – ${fmt(x.val[4], 0)}<div class="kps">${ogSg(x.q[0])} / ${ogSg(x.q[4])}%</div></td><td>${fmt(x.val[2], 0)}<div class="kps">${ogSg(x.q[2])}%</div></td><td>${x.tail ? "≤ " : ""}${ogPct(x.pLoss)}</td></tr>`; }).join("");
-  b2.innerHTML = `<div class="kpcard" style="margin:12px 0"><div class="kpl">🧭 Portföyüm: olası değer aralığı (fiyat hedefi değil)</div><div class="kps">Şekil, 10 yılda sınanmış hisse dağılımından; ölçek, sepetinizin <b>gerçek ortak oynaklığı</b> (korelasyonlar dahil, son ${R.days} gün): yıllık %${fmt(R.sigmaYr, 0)}. Nakit payı getiriyi sıfır sayarak hesaba katılır. Aralık %80'dir; koyu bant %50.</div>
+  b2.innerHTML = `<div class="kpcard" style="margin:12px 0"><div class="kpl">${anIc("compass")}Portföyüm: olası değer aralığı (fiyat hedefi değil)</div><div class="kps">Şekil, 10 yılda sınanmış hisse dağılımından; ölçek, sepetinizin <b>gerçek ortak oynaklığı</b> (korelasyonlar dahil, son ${R.days} gün): yıllık %${fmt(R.sigmaYr, 0)}. Nakit payı getiriyi sıfır sayarak hesaba katılır. Aralık %80'dir; koyu bant %50.</div>
     <div class="tw"><table class="peert"><thead><tr><th style="text-align:left">Ufuk</th><th>Olası aralık</th><th>Toplam değer, %80 (TL)</th><th>Ortanca (TL)</th><th>Portföyün %10'undan çoğunu kaybetme</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="kps">Dürüst not: tek hisse dağılımının şekli kullanıldığı için çeşitlendirilmiş sepetlerde kuyruklar biraz geniş kalır (temkinli yön). Portföy ölçeğinde doğrudan geriye dönük sınama henüz yok; ufuk güvenilirliği Gelecek Görünümü'ndeki etiketle aynıdır. Aynı merkez uyarısı geçerli: nominal TL ortanca enflasyon içerir.</div></div>`;
 }
@@ -4348,7 +4326,7 @@ function renderMyPort() {
   live.forEach(x => { if (x.r.l.seytan.veto) { score -= 8; issues.push(`${x.s.name}: Şeytanın Avukatı veto etti (${x.r.l.seytan.severe.join(", ")}).`); } else if (x.r.score <= -2) { score -= 6; issues.push(`${x.s.name}: masa çok olumsuz (skor ${x.r.score}).`); } });
   if (MY.cash > 0 && tot && MY.cash / tot < 0.05 && live.length) issues.push("Nakit payı %5'in altında: fırsat/riskte esneklik az.");
   score = Math.max(0, Math.round(score));
-  el.innerHTML = `<h2>💼 Portföyüm <span class="sub">(kendi hisselerini efsanelere sor · veriler bu tarayıcıda saklanır)</span></h2>${pgKpi([["lime", "Hisse", rows.length, "wal"], ["org", "Portföy değeri", live.length ? fmt(tot, 0) + " TL" : "–", "bars"], ["vio", "Sağlık", live.length ? score + "/100" : "–", "ok"]])}
+  el.innerHTML = `<h2>Portföyüm <span class="sub">(kendi hisselerini efsanelere sor · veriler bu tarayıcıda saklanır)</span></h2>${pgKpi([["lime", "Hisse", rows.length, "wal"], ["org", "Portföy değeri", live.length ? fmt(tot, 0) + " TL" : "–", "bars"], ["vio", "Sağlık", live.length ? score + "/100" : "–", "ok"]])}
     <p class="note">Elinizdeki hisseleri ve maliyetlerini girin; masa her biri için güncel görüşünü, stop seviyesini ve portföyün genel risk durumunu söyler. Kurallara dayalı bilgilendirmedir; yatırım tavsiyesi değildir.</p>
     <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0">
       <label>Hisse<input id="myN" list="tickers" style="width:120px" autocomplete="off"></label><label>Adet<input id="mySh" type="number" min="0" step="1" style="width:100px"></label>
@@ -4393,7 +4371,7 @@ async function renderSectors() {
   const rows = computeSectorStats(UNIVERSE), nsn = SNAPS ? Object.keys(SNAPS).length : 0, r5 = sectorRel(5), r20 = sectorRel(20);
   const lab = r => { const n = trSector(r.name), a = r5[n], b = r20[n]; if (nsn < 6 || a == null) return ["", ""]; const acc = a - b / 4; return acc > 0.3 ? ["ivme kazanıyor", "up"] : acc < -0.3 ? ["ivme kaybediyor", "down"] : ["yatay", "mute"]; };
   const ranked = rows.map(r => ({r, l: lab(r)})), up3 = ranked.filter(x => x.l[1] === "up").slice(0, 3), dn3 = ranked.filter(x => x.l[1] === "down").slice(-3);
-  el.innerHTML = `<h2>🧭 Sektör gücü ve rotasyon <span class="sub">(likit hisselerin göreceli gücüne göre; ${rows.length} sektör)</span></h2>${pgKpi([["vio", "Sektör", rows.length, "bars"], ["lime", "İvme kazanan", up3.length ? trSector(up3[0].r.name) : "–", "ok"], ["red", "İvme kaybeden", dn3.length ? trSector(dn3[dn3.length - 1].r.name) : "–", "warn"]])}
+  el.innerHTML = `<h2>Sektörler <span class="sub">(güç ve rotasyon · likit hisselerin göreceli gücüne göre; ${rows.length} sektör)</span></h2>${pgKpi([["vio", "Sektör", rows.length, "bars"], ["lime", "İvme kazanan", up3.length ? trSector(up3[0].r.name) : "–", "ok"], ["red", "İvme kaybeden", dn3.length ? trSector(dn3[dn3.length - 1].r.name) : "–", "warn"]])}
     <p class="note">Liderler sektörleriyle birlikte yükselir: Livermore bir hissenin sektörü RS sıralamasında ilk %40'taysa ek puan verir. Rotasyon sütunu, sektörün son 5 günlük göreli getirisini son 20 günle kıyaslar (günlük kayıt: ${nsn} gün${nsn < 6 ? "; en az 6 gün gerekir, veri birikiyor" : ""}).</p>
     ${nsn >= 6 ? `<p><b class="up">İvme kazanan:</b> ${up3.map(x => esc(trSector(x.r.name))).join(", ") || "–"} · <b class="down">ivme kaybeden:</b> ${dn3.map(x => esc(trSector(x.r.name))).join(", ") || "–"}</p>` : ""}
     <div class="tw"><table class="karne"><thead><tr><th style="text-align:left">Sektör</th><th>Hisse</th><th>Medyan RS</th><th>Sıra</th><th>1 ay %</th><th>3 ay %</th><th>SMA50 üstü</th><th>Göreli 5g</th><th>Göreli 20g</th><th>Rotasyon</th></tr></thead><tbody>
@@ -4460,7 +4438,7 @@ function fundHtml() {
   const cm = FUND_K.map(a => FUND_K.map(b => a === b ? 1 : corr(rets[a], rets[b])));
   const col = v => v == null ? "" : `background:color-mix(in srgb,${v > 0 ? "var(--down)" : "var(--up)"} ${Math.min(60, Math.abs(v) * 60)}%,transparent)`;
   const colors = {buffett: "#3b82f6", simons: "#a855f7", livermore: "#f59e0b", kellogg: "#ec4899"};
-  return `<h2 style="margin-top:16px">🏦 Ofis Fonu <span class="sub">(dört efsanenin birleşik portföyü; Komite dahil değil)</span></h2>
+  return `<h2 style="margin-top:16px">Ofis Fonu <span class="sub">(dört efsanenin birleşik portföyü; Komite dahil değil)</span></h2>
     <div class="tabs">${[["eq", "Eşit ağırlık"], ["perf", "Performansa göre"], ["rejim", "Rejime göre"]].map(([k, l]) => `<button class="tab ${fundMode === k ? "on" : ""}" data-fm="${k}">${l}</button>`).join("")}</div>
     <div class="wbar">${FUND_K.map(k => `<i style="width:${w[k] * 100}%;background:${colors[k]}" title="${LNAMES[k]} %${fmt(w[k] * 100, 0)}"></i>`).join("")}</div>
     <div class="note">${FUND_K.map(k => `<span style="color:${colors[k]}">■</span> ${LNAMES[k]} %${fmt(w[k] * 100, 0)}`).join(" · ")}${fundMode === "rejim" ? ` · rejim: ${REGIME ? REGIME.label : "–"} (${FUND_K.every(k => (regimeStats()[k][REGIME ? REGIME.trend : "mixed"] || []).length >= 20) ? "kendi verimizle" : "başlangıç önerisi: karnede ≥20 gün birikince veriyle güncellenir"})` : ""}</div>
@@ -4579,9 +4557,9 @@ function pbtCard() {
   </details>`;
 }
 function renderPortfolios() {
-  const el = $("portView"); el.innerHTML = "<h2>Sanal portföyler</h2><p class='mute'>Yükleniyor…</p>";
+  const el = $("portView"); el.innerHTML = "<h2>Portföyler</h2><p class='mute'>Yükleniyor…</p>";
   loadPort().then(() => {
-    if (!PORT) { el.innerHTML = "<h2>Sanal portföyler</h2><p class='mute'>Henüz portföy verisi yok. Her işlem günü kapanıştan sonra efsaneler işlem yapar.</p>"; return; }
+    if (!PORT) { el.innerHTML = "<h2>Portföyler</h2><p class='mute'>Henüz portföy verisi yok. Her işlem günü kapanıştan sonra efsaneler işlem yapar.</p>"; return; }
     const sel = PORT.p[portSel], by = Object.fromEntries(UNIVERSE.map(s => [s.name, s]));
     const pos = sel.pos.map(x => { const px = by[x.n] ? by[x.n].close : x.lastClose || x.avg; return {...x, px, pnl: (px / x.avg - 1) * 100, val: px * x.sh}; });
     const first = PORT.start, days = PORT.p[portSel].nav.length;
@@ -4590,7 +4568,7 @@ function renderPortfolios() {
     const dt = (t, b, open) => `<details class="m-card" ${open ? "open" : ""}><summary style="cursor:pointer;font-weight:700">${t}</summary><div style="margin-top:10px">${b}</div></details>`;
     el.classList.add("m-page");
     el.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em">Sanal portföyler</h1><span class="m-pill">${fmt(PORT.config.capital, 0)} TL · ${first} · ${days} işlem günü</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em">Portföyler</h1><span class="m-pill">${fmt(PORT.config.capital, 0)} TL · ${first} · ${days} işlem günü</span></div>
       <div class="m-kp">${bestP ? kc(bestP.all >= 0 ? "m-lime" : "m-org", "ok", "En iyi portföy", sg(bestP.all), esc(bestP.name)) : ""}${xuP ? kc("m-red", "bars", "BIST 100", sg(xuP.all), "başlangıçtan") : ""}${ewP ? kc("m-vio", "clk", "Likit 150 eşit ağırlık", sg(ewP.all), "başlangıçtan") : ""}</div>
       ${guardBadges()}
       <div class="m-card">${perfTable()}
@@ -4632,7 +4610,7 @@ async function renderResearch() {
   const sigRow = s => { const h = s.h10, r = s.recent; return h ? `<tr><td style="text-align:left;white-space:normal">${esc(s.label)}</td><td>${s.who}</td><td>${h.n}</td><td class="${sign(h.excess)}">${h.excess > 0 ? "+" : ""}${fmt(h.excess, 2)}%</td><td>%${fmt(h.win, 0)}</td><td>${fmt(h.t, 1)}</td><td>${fmt(h.h1, 2)} / ${fmt(h.h2, 2)}</td><td>${h.bull == null ? "–" : fmt(h.bull, 2)} / ${h.bear == null ? "–" : fmt(h.bear, 2)}</td><td class="${r ? sign(r.excess) : ""}">${r ? (r.excess > 0 ? "+" : "") + fmt(r.excess, 2) + "% (t=" + fmt(r.t, 1) + ")" : "–"}</td><td>${vb(s.verdict)} ${status(s)}</td></tr>` : ""; };
   const facRow = s => { const h = s.h10; return h ? `<tr><td style="text-align:left;white-space:normal">${esc(s.label)}</td><td>${s.who}</td><td class="${sign(h.ic)}">${fmt(h.ic, 3)}</td><td>${fmt(h.t, 1)}</td><td class="${sign(h.spread)}">${h.spread > 0 ? "+" : ""}${fmt(h.spread, 2)}%</td><td>%${fmt(h.pos, 0)}</td><td>${vb(s.verdict)}</td></tr>` : ""; };
   const dec = Rr.rs_deciles, mx = Math.max(...dec.map(Math.abs), 0.5), alerts = researchAlerts(), pit = Rr.pit || {snapshots: 0, needed: 8, factors: []};
-  el.innerHTML = `<h2>🔬 Sistem araştırması <span class="sub">(${Rr.stocks} likit hisse · ${Rr.from} → ${Rr.to} · ${Rr.days} gün · 10 günlük taban %${fmt(Rr.base10, 2)} · ${RESHIST.length} haftalık kayıt)</span></h2>${pgKpi([["lime", "Kanıtlı", good.length, "ok"], ["red", "Ters kanıt", bad.length, "x"], ["org", "Uyarı", alerts.length, "warn"]])}
+  el.innerHTML = `<h2>Sistem araştırması <span class="sub">(${Rr.stocks} likit hisse · ${Rr.from} → ${Rr.to} · ${Rr.days} gün · 10 günlük taban %${fmt(Rr.base10, 2)} · ${RESHIST.length} haftalık kayıt)</span></h2>${pgKpi([["lime", "Kanıtlı", good.length, "ok"], ["red", "Ters kanıt", bad.length, "x"], ["org", "Uyarı", alerts.length, "warn"]])}
     <p class="note">Bu sayfa sistemin <b>neyi bildiğini</b> gösterir. Her sinyalden sonra ertesi gün açılıştan 10 iş günü tutulsaydı, aynı dönemde evrenin ortalamasına göre ne kazanılırdı? Efsanelerin kuralları bu sonuçlara bağlıdır: bir sinyal <b>yaşlanırsa</b> (son 1 yılda avantaj kaybolursa) ya da ters kanıt çıkarsa ilgili kurallar yeni pozisyon açmaz. Uyarı: ~3 yıl, tek rejim (enflasyonlu nominal TL), bugünün likit listesi, maliyet yok; sonuçlar <b>ipucudur, kanıt değil</b>.</p>
     ${alerts.length ? `<div class="card" style="background:var(--panel2);border-color:var(--warn);margin:10px 0"><b>⚠ Yaşlanma / değişim uyarıları</b><ul>${alerts.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>` : `<p class="up">✔ Yaşlanma uyarısı yok: kanıtlı sinyallerin hiçbiri son 1 yılda avantajını kaybetmedi.</p>`}
     <div class="card" style="background:var(--panel2);margin:10px 0"><b>Ne öğrendik?</b><ul>
@@ -4663,7 +4641,7 @@ function regimeTable() {
 let NEWSLOG = null, nlAt = 0;
 async function loadNewsLog() { if (NEWSLOG && Date.now() - nlAt < 3600e3) return; const n = await getJson("news_log.json?t=" + Math.floor(Date.now() / 36e5)); if (n && n.events) { NEWSLOG = n; nlAt = Date.now(); } }
 function newsStudyHtml() {
-  const head = "<h2 style='margin-top:18px'>📰 Haber etkisi <span class='sub'>(etiketli haberden sonra hisse, aynı likiditedeki haberi olmayan komşulara göre ne yaptı?)</span></h2>";
+  const head = "<h2 style='margin-top:18px'>Haber etkisi <span class='sub'>(etiketli haberden sonra hisse, aynı likiditedeki haberi olmayan komşulara göre ne yaptı?)</span></h2>";
   if (!NEWSLOG || !NEWSLOG.events.length) return head + "<p class='mute'>Haber olayları birikiyor; sonuçlar 5 iş günü sonra görünür.</p>";
   const S5 = eventStudy(NEWSLOG.events, 5), S10 = eventStudy(NEWSLOG.events, 10), g = (S, n) => S.find(r => r.tag === n), pm = v => (v > 0 ? "+" : "") + fmt(v, 1) + "%";
   const cell = r => !r || !r.nEw ? "<span class='mute'>bekliyor</span>" : `<div>Piyasa ort.: <span class="${sign(r.ew.mean)}">${pm(r.ew.mean)}</span> · isabet %${fmt(r.ew.hit, 0)} <span class="mute">(n=${r.nEw})</span></div><div><b>Eşleşen kontrol:</b> ${r.mt ? `<span class="${sign(r.mt.mean)}">${pm(r.mt.mean)}</span> · isabet %${fmt(r.mt.hit, 0)} <span class="mute">(n=${r.nM}, ${r.days} gün)</span>` : "<span class='mute'>kontrol yok</span>"}</div><div><b class="${KT_COL[r.verdict] || "mute"}">${esc(r.verdict)}</b></div>`;
@@ -4681,7 +4659,7 @@ async function loadPicks() {
 async function renderKarne() {
   const el = $("karneView"); el.innerHTML = "<p class='mute'>Yükleniyor…</p>";
   await Promise.all([loadPicks(), loadPort(), loadNewsLog()]);
-  const perf = PORT ? `<h2>💼 Portföy karnesi <span class="sub">(satıra tıklayın)</span></h2>${perfTable()}${regimeTable()}<p class="note">Her portföy ${fmt(PORT.config.capital, 0)} TL ile ${PORT.start} tarihinde başladı. Kıyaslar: BIST 100 ve likit 150 hissenin eşit ağırlıklı endeksi.</p>` : "";
+  const perf = PORT ? `<h2>Portföy karnesi <span class="sub">(satıra tıklayın)</span></h2>${perfTable()}${regimeTable()}<p class="note">Her portföy ${fmt(PORT.config.capital, 0)} TL ile ${PORT.start} tarihinde başladı. Kıyaslar: BIST 100 ve likit 150 hissenin eşit ağırlıklı endeksi.</p>` : "";
   let det = "";
   if (PICKS && PICKS.picks.length) {
     const P = PICKS.picks, ex = (p, h) => p.r && p.r[h] != null && p.b && p.b[h] != null ? p.r[h] - p.b[h] : null;
@@ -4693,7 +4671,7 @@ async function renderKarne() {
     const comm = P.filter(p => p.src === "komite" && p.v);
     const votes = PERSONAS.map(([, n], i) => [n, comm.filter(p => p.v[i] > 0), comm.filter(p => p.v[i] < 0)]);
     const days = [...new Set(P.map(p => p.d))].sort(), pending = P.filter(p => !p.r || p.r[5] == null).length;
-    det = `<h2 style="margin-top:14px">🏅 Karar karnesi <span class="sub">(${P.length} kayıt · ${days[0]} → ${days[days.length - 1]} · ${pending} bekliyor)</span></h2>
+    det = `<h2 style="margin-top:14px">Karar karnesi <span class="sub">(${P.length} kayıt · ${days[0]} → ${days[days.length - 1]} · ${pending} bekliyor)</span></h2>
     <p class="note">Fazla getiri = hisse − piyasa ortalaması (5/10/20 iş günü, maliyetsiz). n&lt;20 ise sonuç anlamsızdır.</p>
     <div class="tw"><table class="karne"><thead><tr><th style="text-align:left">Grup</th><th>5 iş günü</th><th>10 iş günü</th><th>20 iş günü</th></tr></thead><tbody>
     ${grp.map(([n, arr]) => `<tr><td style="text-align:left">${n} <span class="mute">(${arr.length})</span></td>${[5, 10, 20].map(h => `<td>${cell(stat(arr, h))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
@@ -4715,7 +4693,7 @@ async function renderKarne() {
   const tcal = tb.length ? tb.map(r => { const re = r.k / r.n; return `<div class="m-lr"><div><span>%${Math.round(r.lo * 100)}+ dilimi <span class="m-sub">(${r.n})</span></span><span>iddia ${tavPct(r.pred, 0)} · gerçek ${tavPct(re, 0)}</span></div><div class="m-pb" style="position:relative"><i style="width:${Math.max(2, r.pred * 100)}%;background:rgba(255,255,255,.28);box-shadow:none"></i><i style="position:absolute;left:0;top:0;width:${Math.max(2, re * 100)}%;background:${re >= r.pred * 0.85 ? "#c6f432" : "#ff9f1c"}"></i></div></div>`; }).join("") : '<div class="m-sub">Canlı kayıt toplanıyor.</div>';
   el.classList.add("m-page");
   el.innerHTML = `<div style="display:flex;flex-direction:column;gap:16px">
-    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em">Karne</h1><span class="m-pill">Sonuç gelmeden iddia sayılmaz</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em">Komite Karnesi</h1><span class="m-pill">Sonuç gelmeden iddia sayılmaz</span></div>
     ${kpis}
     <div class="m-cols">
       <section class="m-col m-c1"><div class="m-card" style="display:flex;flex-direction:column;gap:10px"><div class="m-h">İddialar</div>${claims || '<div class="m-sub">Karne özeti bir sonraki güncellemeyle gelir.</div>'}</div></section>
@@ -5202,6 +5180,7 @@ function show(v) {
   render();
   if (location.hash.slice(1) !== activeKey) history.replaceState(null, "", "#" + activeKey);
   window.scrollTo(0, 0); try { polishA11y(); } catch (e) { /* cila isteğe bağlı */ }
+  if (matchMedia("(max-width:900px)").matches) { const ac = document.querySelector(".nav a.active"); if (ac && ac.scrollIntoView) ac.scrollIntoView({inline: "center", block: "nearest"}); }
 }
 document.querySelectorAll(".ng-h").forEach(h => h.addEventListener("click", () => { const g = h.parentElement, s = g.classList.toggle("shut"); h.setAttribute("aria-expanded", s ? "false" : "true"); }));
 document.querySelectorAll(".nav a").forEach(a => a.addEventListener("click", () => { closeDetail(); if (a.dataset.view === "kokpit") kpSym = null; /* menüden Kokpit'e her girişte seçim sıfırlanır */ show(a.dataset.view); }));
@@ -5217,7 +5196,7 @@ $("anIn").addEventListener("keydown", e => { if (e.key === "Enter") openAnalysis
 /* ---------- İlk açılış turu ---------- */
 const TOUR = [
   ["Hoş geldiniz 👋", "Burası BIST için çalışan sanal bir trading ofisi. Veriler TradingView'den her 15 dakikada taranır; 5 \"efsane yatırımcı\" hisseleri kendi kurallarıyla yorumlar."],
-  ["Genel Bakış", "Üstteki özet bugünün resmini verir: kaç hisse alt banda yakın, komite kimi öne çıkarıyor, Baş Denetçi nelere dikkat çekiyor. Kartlara tıklayarak ilgili listeye geçebilirsiniz."],
+  ["Bugün ve yarın", "Ana sayfa bugün ne olduğunu, yarın ne planlandığını ve tahminlerimizin ne kadar tuttuğunu özetler. Kartlara basınca açılır; içindeki hisse adına basınca ayrıntısı gelir."],
   ["Oyları okumak", "Her hissenin yanında B S L K Ş harfleri var: Buffett, Simons, Livermore, Kellogg ve Şeytanın Avukatı. Yeşil = olumlu, gri = nötr, kırmızı = olumsuz. Toplam oy 'Komite' sütunundadır."],
   ["Detay ve favori", "Bir hisseye tıklayınca sağdan detay paneli açılır: grafik, haberler, her efsanenin gerekçesi, Monte Carlo. ★ ile favoriye ekleyin. Eşikleri 'Efsane Kuralları' sayfasından değiştirebilirsiniz. Eğitim amaçlıdır, yatırım tavsiyesi değildir."],
   ["Sanal portföyler", "Efsaneler kâğıt üstünde gerçekten işlem yapar: her biri 1 milyon TL ile başladı, emirler ertesi gün açılışta dolar, stop'lar gün içi fiyatla kontrol edilir. Portföyler ve Komite Karnesi sayfalarında günlük, haftalık ve aylık gelişimi, açık pozisyonları ve masa günlüğünü görürsünüz."],
@@ -5420,6 +5399,7 @@ paintIcons();
 buildRules();
 applyTheme(store.get("theme", "dark")); // varsayılan premium koyu tema; kullanıcı seçimi korunur
 let first = location.hash.slice(1);
+if (first === "dashboard") first = "ana"; /* eski "Genel bakış" menüden kalktı; paylaşım (paylas=) ve h= bağlantıları aşağıda kendi görünümünü seçer */
 if (first.startsWith("tarama=")) { try { scr = JSON.parse(decodeURIComponent(escape(atob(first.slice(7))))); scrSave(); } catch (err) {} first = "tarayici"; }
 if (first.startsWith("grafik=")) { chSym = decodeURIComponent(first.slice(7)).toUpperCase(); first = "grafik"; }
 if (first.startsWith("paylas=")) { try { window.__share = shareDecode(first.slice(7)); } catch (err) { window.__share = null; } first = "dashboard"; setTimeout(() => { if (window.__share) { shareApply(window.__share); window.__share = null; history.replaceState(null, "", "#dashboard"); } }, 2500); }

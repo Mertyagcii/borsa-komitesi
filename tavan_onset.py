@@ -118,6 +118,9 @@ def main(argv=None):
     base = float(O.y.mean())
     iso = T.pav_calibration(O.raw.to_numpy(), O.y.to_numpy())      # yayındaki model: tüm örneklem dışı tahminlerden öğrenilir
     m = {"n": int(len(O)), "base": round(base, 4), "auc": r2(T.auc(O.y, O.raw))}
+    # Brier alanları tavan_model.py ile AYNI ayrım: brier/brierSkill = HAM olasılık (tüm örneklem dışı örnek); brierCal/brierSkillCal = iç içe kalibre olasılık (kullanıcıya gösterilen); brierRawNested = ham, iç içe örnekte.
+    m["brier"] = round(float(np.mean((O.raw - O.y) ** 2)), 5); m["brierBase"] = round(float(np.mean((base - O.y) ** 2)), 5)
+    m["brierSkill"] = round(1 - m["brier"] / m["brierBase"], 4)
     O, nested = nested_calibration(O)
     if nested:
         m.update({"calNested": True, "nNested": int(len(O)), "aucRawNested": r2(T.auc(O.y, O.raw)), "brierRawNested": round(float(np.mean((O.raw - O.y) ** 2)), 5)})
@@ -125,8 +128,9 @@ def main(argv=None):
         O["p"] = T.apply_iso(iso, O.raw.to_numpy()); m["calNested"] = False
     base = float(O.y.mean())           # taban oranı iç içe değerlendirilen örnek üzerinden (Brier tabanı aynı örnekte)
     m["base"] = round(base, 4)
-    m["brier"] = round(float(np.mean((O.p - O.y) ** 2)), 5); m["brierBase"] = round(float(np.mean((base - O.y) ** 2)), 5)
-    m["brierSkill"] = round(1 - m["brier"] / m["brierBase"], 4)
+    m["brierBase"] = round(float(np.mean((base - O.y) ** 2)), 5)
+    m["brierCal"] = round(float(np.mean((O.p - O.y) ** 2)), 5)
+    m["brierSkillCal"] = round(1 - m["brierCal"] / m["brierBase"], 4)
     bands = []
     for lo, hi in BANDS:
         s = O[(O.p >= lo) & (O.p < hi)]

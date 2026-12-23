@@ -32,9 +32,14 @@ jobs:
           python pull_wide.py --if-stale || true
           python global_veri.py || true
           python deney_kosucu.py
+      - name: Agac deneyi (yalniz olcum, canliya girmez)
+        run: |
+          mkdir -p cache
+          pip install scikit-learn || echo "scikit-learn kurulamadi" > cache/agac_basarisiz.txt
+          python deney_agac.py || echo "deney_agac basarisiz $(date -u +%FT%TZ)" >> cache/agac_basarisiz.txt
       - name: Kaydet
         run: |
-          FILES=""; for f in deney_defteri.json deney_raporu.json global_gunluk.json; do [ -e "$f" ] && FILES="$FILES $f"; done
+          FILES=""; for f in deney_defteri.json deney_raporu.json global_gunluk.json deney_agac.json; do [ -e "$f" ] && FILES="$FILES $f"; done
           if [ -n "$FILES" ] && [ -n "$(git status --porcelain $FILES)" ]; then
             git config user.name "tradingofis-bot"
             git config user.email "bot@users.noreply.github.com"

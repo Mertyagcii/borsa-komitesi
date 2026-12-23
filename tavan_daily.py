@@ -1,6 +1,8 @@
 """Günlük tavan adayları (kapanıştan sonra, günde bir kez; saniyeler): tavan_model.json'daki (research.yml'de her koşuda/günlük eğitilen, ileri doğrulamalı, kalibre) modelle
 "bir sonraki seansta tavan kapatır mı?" olasılığı üretir -> tavan_today.json. Aynı gün tahminleri tavan_live.json'a kaydedilir, ertesi gün gerçekle skorlanır (canlı karne).
-Durum: tavan_state.json = son 60 işlem gününün tavan kapatan hisseleri (seri ve son 20/60 gün sayısı buradan). Tohum: mtf_log.json kapanışlarından (getiri >= %9,5).
+Durum: tavan_state.json = son 60 işlem gününün tavan kapatan hisseleri (seri ve son 20/60 gün sayısı buradan). Tohum: mtf_log.json kapanışlarından (getiri >= %9,5);
+60 günden kısaysa eksik geçmiş günler cache/ohlcv_wide.pkl'den (eğitimle aynı tavan tanımı) geriye dönük tamamlanır (fill_state).
+Canlı kayıtlara (tavan_live/tavan_onset_live) model olasılığı (pm) yanında gün başına "pc" = gösterilen düzeltilmiş p de yazılır (model_kapisi 'kalibre_oran').
 Yalnız kapanış sonrası veriyle çalışır: data.json kapanışları history.json'ın son kapanışıyla uyuşmuyorsa (seans içi) hiçbir şey yapmaz.
 Kullanım: python tavan_daily.py [site_dir]   Eğitim amaçlıdır; tavanda alınamaz, bkz. tavan_model.json bantları."""
 import json
@@ -92,35 +94,43 @@ def shrink_w(nd):
     return min(1.0, nd / CAL_SHRINK_DAYS)
 
 
-def live_factor(live, hit=lambda t: t[2], min_days=CAL_MIN_DAYS):
-    """Canlı kalibrasyon düzeltmesi: gerçekleşen tavan / model beklentisi (çözülmüş canlı kayıtlar). Model olasılığı (pm) bu faktörle çarpılır.
-    Öğrenme döngüsü: model sürekli iddialıysa (Ders Defteri'nin bulduğu) gösterilen olasılık otomatik küçülür; veri azken 1'e yakın kalır.
-    Etkin örnek GÜN sayısıdır: en az CAL_MIN_DAYS (3) bağımsız gün aranır (min_days daha büyükse o), faktör aralığı CAL_RANGE korunur ve
-    gün sayısı 10'dan azsa faktör 1'e doğru küçültülür (w = min(1, gün/10)): f' = 1 + w (f - 1)."""
+def raw_factor(live, hit=lambda t: t[2]):
+    """Küçültülmemiş genel düzeltme faktörü (aralık CAL_RANGE içinde): (faktör ya da None, kayıt sayısı). None = veri yetersiz (< CAL_MIN_N kayıt ya da < CAL_MIN_DAYS bağımsız gün:
+    tek günlük küme piyasa hareketiyle birlikte oynar)."""
     n = hits = 0; sp = 0.0
-    nd = res_days(live)
     for e in (live or {}).get("days", []):
         for t in e.get("res", []):
             n += 1; hits += hit(t); sp += t[1]
-    if n < CAL_MIN_N or nd < max(min_days, CAL_MIN_DAYS):     # tek günlük küme piyasa hareketiyle birlikte oynar: bağımsız gün sayısı da aranır
+    if n < CAL_MIN_N or res_days(live) < CAL_MIN_DAYS:
+        return None, n
+    return min(max((hits + CAL_PRIOR) / (sp + CAL_PRIOR), CAL_RANGE[0]), CAL_RANGE[1]), n
+
+
+def live_factor(live, hit=lambda t: t[2]):
+    """Canlı kalibrasyon düzeltmesi: gerçekleşen tavan / model beklentisi (çözülmüş canlı kayıtlar). Model olasılığı (pm) bu faktörle çarpılır.
+    Öğrenme döngüsü: model sürekli iddialıysa (Ders Defteri'nin bulduğu) gösterilen olasılık otomatik küçülür; veri azken 1'e yakın kalır.
+    Etkin örnek GÜN sayısıdır: en az CAL_MIN_DAYS (3) bağımsız gün aranır, faktör aralığı CAL_RANGE korunur ve
+    gün sayısı 10'dan azsa faktör 1'e doğru TEK KEZ küçültülür (w = min(1, gün/10)): f' = 1 + w (f - 1)."""
+    f, n = raw_factor(live, hit)
+    if f is None:
         return 1.0, n
-    f = (hits + CAL_PRIOR) / (sp + CAL_PRIOR)
-    f = min(max(f, CAL_RANGE[0]), CAL_RANGE[1])
-    return round(1.0 + shrink_w(nd) * (f - 1.0), 3), n
+    return round(1.0 + shrink_w(res_days(live)) * (f - 1.0), 3), n
+
+
 CAL_EDGES = [0.0, 0.05, 0.10, 0.20, 0.40, 1.01]   # olasılık dilimleri (model olasılığı pm)
 CAL_BIN_MIN = 15      # dilimde en az bu kadar çözülmüş tahmin yoksa o dilim genel faktöre yaslanır
 CAL_BIN_PRIOR = 20.0  # dilim düzeltmesinin genel faktöre çekildiği "sanal gözlem" sayısı (az veride genel faktör geçerli)
 
 
-def live_curve(live, hit=lambda t: t[2], min_days=CAL_MIN_DAYS):
+def live_curve(live, hit=lambda t: t[2]):
     """Dilime göre canlı kalibrasyon: tek çarpan yerine model olasılığı -> düzeltilmiş olasılık eğrisi.
-    Her dilimin gerçek isabet oranı genel faktöre doğru çekilir (az veride genel faktör), sonra eğri tekdüze yapılır (sıralama bozulmaz).
+    Her dilimin gerçek isabet oranı KÜÇÜLTÜLMEMİŞ genel faktöre doğru çekilir (az veride genel faktör), sonra küçültme (w = min(1, gün/10)) TEK KEZ uygulanır
+    (eskiden genel faktör zaten küçültülmüş geldiği için dilimde çift küçültme oluyordu); eğri tekdüze yapılır (sıralama bozulmaz).
     Dönüş: (eğri [[x, y], ...] ya da None, dilim özeti listesi). Veri yetersizse (None, [])."""
-    fg, n_all = live_factor(live, hit, min_days)
-    if n_all < CAL_MIN_N:
+    fg, n_all = raw_factor(live, hit)
+    if fg is None:
         return None, []
-    if res_days(live) < max(min_days, CAL_MIN_DAYS):
-        return None, []
+    wk = shrink_w(res_days(live))
     rows = [(t[1], hit(t)) for e in (live or {}).get("days", []) for t in e.get("res", [])]
     knots, info = [], []
     for lo, hi in zip(CAL_EDGES[:-1], CAL_EDGES[1:]):
@@ -129,11 +139,11 @@ def live_curve(live, hit=lambda t: t[2], min_days=CAL_MIN_DAYS):
         x = sum(p for p, _ in xs) / nb if nb else (lo + min(hi, 1.0)) / 2
         hits = sum(h for _, h in xs)
         if nb < CAL_BIN_MIN:
-            y = fg * x; w = 1.0
+            y = x * (1.0 + wk * (fg - 1.0)); w = 1.0
         else:
             y = (hits + CAL_BIN_PRIOR * fg * x) / (nb + CAL_BIN_PRIOR); w = nb + CAL_BIN_PRIOR
             y = min(max(y, CAL_RANGE[0] * x), CAL_RANGE[1] * x)
-            y = x * (1.0 + shrink_w(res_days(live)) * (y / x - 1.0)) if x else y     # az günde dilim düzeltmesi de 1'e doğru küçültülür (w = min(1, gün/10))
+            y = x * (1.0 + wk * (y / x - 1.0)) if x else y     # az günde düzeltme 1'e doğru TEK KEZ küçültülür (w = min(1, gün/10))
         knots.append([x, y, w]); info.append([lo, round(min(hi, 1.0), 2), nb, round(x, 4), round(hits / nb, 4) if nb else None, round(y / x, 3) if x else None])
     blocks = []                                  # ağırlıklı tekdüze (azalmayan) eğri: ihlal eden komşu bloklar havuzlanır
     for x, y, w in knots:
@@ -262,6 +272,44 @@ def liquid_match(stocks, hist):
     return ok / len(top) >= 0.8
 
 
+def backfill_days(data, first_day, need):
+    """Önbellek OHLC'sinden (data: {ad: DataFrame close/high}, tavan_model.stock_frame ile AYNI tanım: getiri >= %9,5 ve kapanış günün zirvesinde; yalnız o günün ve bir önceki kapanışın verisi = noktasal-zamanlı)
+    `first_day` (YYYY-AA-GG) öncesindeki son `need` işlem gününün tavan listesi; tavan_state.json ile aynı biçim."""
+    hit, dates = {}, set()
+    for n, df in data.items():
+        c, h = df.close.astype(float), df.high.astype(float)
+        tav = (c / c.shift() - 1 >= 0.095) & (c >= h * 0.999)
+        dates.update(df.index)
+        for d in tav.index[tav.to_numpy()]:
+            hit.setdefault(d, []).append(n)
+    ds = sorted(d for d in dates if str(d)[:10] < first_day)[-need:] if need > 0 else []
+    return [{"d": str(d)[:10], "t": sorted(hit.get(d, []))} for d in ds]
+
+
+def fill_state(state, root):
+    """cnt60 açığı: tavan_state.json durum günlüğü 60 günden kısaysa (tohum/ilk günler) cache/ohlcv_wide.pkl'den GERİYE DÖNÜK yalnız eksik günler tamamlanır (mevcut günlere dokunulmaz).
+    Önbellek yoksa/okunamazsa ya da durumun ilk gününü kapsamıyorsa (arada boşluk kalırdı) sessizce atlanır ve yalnız log'a yazılır. Dönüş: eklenen gün sayısı."""
+    days = state.get("days") or []
+    if not days or len(days) >= KEEP:
+        return 0
+    pk = Path(root) / "cache" / "ohlcv_wide.pkl"
+    if not pk.exists():
+        print(f"tavan_daily: durum {len(days)} gün (< {KEEP}); cache/ohlcv_wide.pkl yok, tamamlanmadı"); return 0
+    try:
+        import pickle
+        data = {k: v.sort_index() for k, v in pickle.loads(pk.read_bytes()).items() if not k.startswith("XU") and len(v)}
+        if not data or max(str(df.index[-1])[:10] for df in data.values()) < days[0]["d"]:
+            print(f"tavan_daily: durum {len(days)} gün; önbellek durumun ilk gününü ({days[0]['d']}) kapsamıyor, tamamlanmadı"); return 0
+        add = backfill_days(data, days[0]["d"], KEEP - len(days))
+    except Exception as e:
+        print(f"tavan_daily: durum tamamlanamadı ({type(e).__name__}: {e})"); return 0
+    if add:
+        state["days"] = add + days
+        state["backfill"] = {"n": len(add), "from": add[0]["d"], "to": add[-1]["d"], "src": "ohlcv_wide.pkl"}
+        print(f"tavan_daily: durum günlüğü {len(days)} → {len(state['days'])} gün (önbellekten {add[0]['d']} … {add[-1]['d']})")
+    return len(add)
+
+
 def run(site, root=HERE, now=None, force=False):
     data, hist, model = jload(Path(site) / "data.json"), jload(Path(site) / "history.json"), jload(root / "tavan_model.json")
     if not data or not model or not hist or not hist.get("index"):
@@ -283,6 +331,7 @@ def run(site, root=HERE, now=None, force=False):
         state["days"] = (state.get("days", []) + [{"d": trade_date, "t": hit}])[-KEEP:]; state["asof"] = trade_date
     else:
         hit = sorted(set(hit) | set(state["days"][-1]["t"])) if state["days"] and state["days"][-1]["d"] == trade_date else hit
+    fill_state(state, root)           # bugün eklendikten sonra: yalnız 60 güne kalan eksik geçmiş önbellekten tamamlanır
     state["scored"] = trade_date
     if do_onset:
         state["onset"] = trade_date
@@ -298,7 +347,8 @@ def run(site, root=HERE, now=None, force=False):
     curve, cal_bins = live_curve(live)
     rows = score(stocks, state["days"], model, now_ts, curve or cal)
     if not any(e["d"] == trade_date for e in live["days"]):
-        live["days"].append({"d": trade_date, "p": [[r["n"], r["pm"], r["streak"], r["atr"], r["tl"], r["px"]] for r in rows[:TOP_LIVE]], "ctx": {"mt": len(hit)}})
+        live["days"].append({"d": trade_date, "p": [[r["n"], r["pm"], r["streak"], r["atr"], r["tl"], r["px"]] for r in rows[:TOP_LIVE]], "ctx": {"mt": len(hit)},
+                             "pc": {r["n"]: r["p"] for r in rows[:TOP_LIVE]}})    # pc = kullanıcıya gösterilen (canlı düzeltilmiş) p; model_kapisi.drift 'kalibre_oran' için okur (eski kayıtlarda yok)
     live["days"] = live["days"][-120:]
     prev = {t[0]: t[1] for e in live["days"][-2:-1] for t in e["p"]}
     out = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(rows), "tavanToday": [{"n": n, "pPrev": prev.get(n)} for n in hit],
@@ -311,8 +361,9 @@ def run(site, root=HERE, now=None, force=False):
     if do_onset:
         olive = jload(root / "tavan_onset_live.json") or {"days": []}
         onset_resolve(olive, state["days"], stocks)
-        ocal, ocal_n = live_factor(olive, hit=lambda t: 1 if t[2] > 0 else 0, min_days=CAL_MIN_DAYS)    # res = [ad, p, ilk tavan günü (0=yok), ...]
-        ocurve, ocal_bins = live_curve(olive, hit=lambda t: 1 if t[2] > 0 else 0, min_days=3)
+        o_hit = lambda t: 1 if t[2] > 0 else 0    # res = [ad, p, ilk tavan günü (0=yok), ...]
+        ocal, ocal_n = live_factor(olive, o_hit)
+        ocurve, ocal_bins = live_curve(olive, o_hit)
         orows = onset_score(stocks, state["days"], hist, omodel, len(hit), ocurve or ocal)
         evt = jload(root / "tavan_olay_today.json") or {}
         evs = evt.get("ev", {}) if evt.get("asof") == trade_date else {}
@@ -320,7 +371,7 @@ def run(site, root=HERE, now=None, force=False):
             if r["n"] in evs:
                 r["ev"] = sorted({e["id"] for e in evs[r["n"]]})
         if not any(e["d"] == trade_date for e in olive["days"]):
-            olive["days"].append({"d": trade_date, "ctx": {"mt": len(hit)}, "p": [[r["n"], r["pm"], r["px"], r["atr"], r["tl"], r["cnt60"], r["since"]] for r in orows[:ONSET_TOP]], "ev": {r["n"]: r["ev"] for r in orows[:ONSET_TOP] if r.get("ev")}, "cov": evt.get("covered", 0) if evs or evt.get("asof") == trade_date else 0})
+            olive["days"].append({"d": trade_date, "ctx": {"mt": len(hit)}, "p": [[r["n"], r["pm"], r["px"], r["atr"], r["tl"], r["cnt60"], r["since"]] for r in orows[:ONSET_TOP]], "pc": {r["n"]: r["p"] for r in orows[:ONSET_TOP]}, "ev": {r["n"]: r["ev"] for r in orows[:ONSET_TOP] if r.get("ev")}, "cov": evt.get("covered", 0) if evs or evt.get("asof") == trade_date else 0})
         olive["days"] = olive["days"][-120:]
         oout = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(orows), "rows": orows[:60], "stateDays": len(state["days"]), "modelDataTo": omodel.get("dataTo"), "cal": ocal, "calN": ocal_n, "calCurve": ocurve, "calBins": ocal_bins}
         (root / "tavan_onset_today.json").write_text(json.dumps(oout, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -21,7 +21,7 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ["kokpit", "seffaflik", "defter", "ongoru", "dashboard", "analiz", "tarama", "halkaarz", "grafik", "gunici", "gunluk", "risk", "takvim", "uyari", "senaryo", "aylik", "zaman", "tahmin", "adaylar", "tarayici", "ekranlar", "sektorler", "atolye",
+PAGES = ["kokpit", "seffaflik", "defter", "ongoru", "ana", "analiz", "tarama", "halkaarz", "grafik", "gunici", "gunluk", "risk", "takvim", "uyari", "senaryo", "aylik", "zaman", "tahmin", "adaylar", "tarayici", "ekranlar", "sektorler", "atolye",
          "arsiv", "arena", "kalite", "yorumcu", "portfoyler", "portfoyum", "hesabim", "rapor", "karsilastir", "haberler", "kutu", "karne", "arastirma", "geritest", "ayarlar", "yardim", "h=AHGAZ"]
 fails, passes = [], 0
 
@@ -93,6 +93,8 @@ def static_checks():
     check("özellik denetimi: canlı/eğitim özellik uyumu, iç içe kalibrasyon sızıntısız (sentetik)", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
     r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "deney_test.py")], capture_output=True, text=True, encoding="utf-8")
     check("deney hattı: çoklu test düzeltmesi (BH), sahte umut üretmeyen karar kuralı, deney yükleme", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
+    r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "agac_test.py")], capture_output=True, text=True, encoding="utf-8")
+    check("ağaç deneyi: bloklarda sızıntı yok, doğrusal olmayan sinyali bulur, gürültüde sahte umut üretmez, otomatik terfi yok (sentetik)", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
     r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "altin_test.py")], capture_output=True, text=True, encoding="utf-8")
     check("altın veri regresyonu: eğitim kodu sabit sentetik piyasada beklenen ölçü aralığında (sessiz bozulma yakalanır)", r.returncode == 0, "; ".join(l for l in r.stdout.splitlines() if l.startswith("HATA")) or r.stderr[-300:])
     r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tests" / "tavan_test.py")], capture_output=True, text=True, encoding="utf-8")
