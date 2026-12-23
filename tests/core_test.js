@@ -122,7 +122,25 @@ const hs = current[0], hr = committee(hs), dbg = debate(hs, hr);
 if (!(dbg.al + dbg.tut + dbg.sat === 100 && dbg.al >= 0 && dbg.tut >= 0 && dbg.sat >= 0)) errs.push("ağırlıklı karar yüzdeleri 100 etmiyor: " + dbg.text);
 if (!dbg.lines.length || !dbg.label) errs.push("münazara boş");
 const seenTxt = new Set(); dbg.lines.forEach(x => { if (seenTxt.has(x.text)) errs.push("münazarada aynı satır tekrarlandı"); seenTxt.add(x.text); });
-const nvote = hr.l.buffett.v + hr.l.simons.v + hr.l.livermore.v + hr.l.kellogg.v + hr.l.seytan.v; if (hr.score !== nvote) errs.push("komite skoru bozuldu");
+const nvote = COMMITTEE_BASE + hr.l.buffett.v + hr.l.livermore.v + hr.l.kellogg.v + hr.l.seytan.v; if (hr.score !== nvote) errs.push("komite skoru bozuldu");
+// Simons gölge: oyu hesaplanır/kaydedilir ama skoru, etiketi, uzlaşmazlık kontrolünü ve ağırlıklı kararı DEĞİŞTİRMEZ
+{
+  const sm0 = simons, cand = UNI.filter(x => x.ok && x.tl >= 20).slice(0, 60); let checked = 0;
+  for (const x of cand) {
+    const base = committee(x), dbB = debate(x, base), seen = {};
+    for (const fv of [1, 0, -1]) {
+      simons = s => Object.assign({}, sm0(s), {v: fv});
+      const r = committee(x), d = debate(x, r);
+      if (r.l.simons.v !== fv) errs.push(x.name + ": Simons oyu l.simons içinde görünmüyor");
+      if (r.score !== base.score || r.label !== base.label || r.veto !== base.veto || r.l.seytan.v !== base.l.seytan.v) errs.push(x.name + ": Simons oyu (" + fv + ") komite skorunu/etiketini değiştirdi");
+      if (d.text !== dbB.text || d.voters.some(v => v.k === "simons")) errs.push(x.name + ": Simons oyu ağırlıklı karara girdi");
+      seen[fv] = r.score;
+    }
+    simons = sm0; checked++;
+  }
+  simons = sm0;
+  if (!checked) errs.push("Simons gölge testi için hisse yok");
+}
 const alAll = UNI.filter(x => x.ok && x.tl >= 20).slice(0, 120).map(x => debate(x, committee(x)));
 if (alAll.some(d => d.al + d.tut + d.sat !== 100)) errs.push("bazı hisselerde ağırlıklı karar 100 etmiyor");
 if (alAll.some(d => (d.bull.n === 0 && !d.bull.appointed) || (d.bear.n === 0 && !d.bear.appointed))) errs.push("resen atanan taraf işaretlenmedi");

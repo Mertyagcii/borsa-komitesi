@@ -210,7 +210,7 @@ function signalsKomite(p, stocks, by, date, nav) {
   const slots = 10 - p.pos.length - pendingBuys(p); if (slots <= 0) return;
   const bySec = {}; p.pos.forEach(x => { bySec[x.sector] = (bySec[x.sector] || 0) + 1; });
   const pool = strengthList(stocks, 80, 15).filter(s => !heldOrOrdered(p, s.name));
-  const c = pool.map(s => [s, committee(s)]).filter(([, r]) => r.score >= 2 && !r.veto && r.l.seytan.v === 0 && (r.l.livermore.v > 0 || r.l.simons.v > 0)).sort((a, b) => b[1].score - a[1].score || b[0].rs - a[0].rs);
+  const c = pool.map(s => [s, committee(s)]).filter(([, r]) => r.score >= 2 && !r.veto && r.l.seytan.v === 0) /* Simons gölge: eski "(livermore>0 || simons>0)" koşulu Simons hep +1 olduğundan fiilen her zaman doğruydu; kaldırıldı, davranış aynı */.sort((a, b) => b[1].score - a[1].score || b[0].rs - a[0].rs);
   for (const [s, r] of c) {
     if (p.pos.length + pendingBuys(p) >= 10) break;
     if ((bySec[s.sector] || 0) >= 3) continue;
@@ -307,7 +307,7 @@ function signalsKelly(p, stocks, by, date, nav) {
   }
   const slots = 10 - p.pos.length - pendingBuys(p); if (slots <= 0) return;
   const pool = strengthList(stocks, 80, 15).filter(s => !heldOrOrdered(p, s.name)), bySec = {}; p.pos.forEach(x => { bySec[x.sector] = (bySec[x.sector] || 0) + 1; });
-  const c = pool.map(s => [s, committee(s)]).filter(([, r]) => r.score >= 2 && !r.veto && r.l.seytan.v === 0 && (r.l.livermore.v > 0 || r.l.simons.v > 0)).sort((a, b) => b[1].score - a[1].score || b[0].rs - a[0].rs);
+  const c = pool.map(s => [s, committee(s)]).filter(([, r]) => r.score >= 2 && !r.veto && r.l.seytan.v === 0) /* Simons gölge: eski "(livermore>0 || simons>0)" koşulu Simons hep +1 olduğundan fiilen her zaman doğruydu; kaldırıldı, davranış aynı */.sort((a, b) => b[1].score - a[1].score || b[0].rs - a[0].rs);
   let skipped = 0;
   for (const [s, r] of c) {
     if (p.pos.length + pendingBuys(p) >= 10) break; if ((bySec[s.sector] || 0) >= 3) continue;

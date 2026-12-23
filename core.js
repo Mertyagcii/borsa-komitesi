@@ -466,7 +466,7 @@ function devil(s, others) {
     chk(exd == null ? null : !(exd >= 0 && exd <= 3), "Temettü kesim tarihi yakın değil (fiyat düşer)", exd == null ? "–" : `${fmt(exd, 0)} gün`),
     chk(REGIME ? REGIME.trend !== "bear" : null, "Piyasa rejimi ayı değil", REGIME ? REGIME.label : "–"),
     chk(s.beta == null ? null : s.beta <= 1.3, "Piyasa duyarlılığı (beta) ≤ 1,3", s.beta == null ? "–" : fmt(s.beta, 2)),
-    chk(others ? !(pos >= 2 && neg >= 1) : null, "Efsaneler arasında uzlaşmazlık yok (karar bölünmüş değil)", others ? `${pos} olumlu / ${neg} olumsuz` : "–"),
+    chk(others ? !(pos >= 1 && neg >= 1) : null, "Efsaneler arasında uzlaşmazlık yok (karar bölünmüş değil)", /* 3 oy sahibi (Simons gölge); eski 4'lü kuralda Simons sabit +1 olduğu için "≥2 olumlu" = bugünkü "≥1 olumlu" */ others ? `${pos} olumlu / ${neg} olumsuz` : "–"),
   ];
   const k = tally(checks), bads = checks.filter(c => c.s === BAD);
   const severe = [];
@@ -654,10 +654,17 @@ function psikoP(s) {
   return {v, score: tally(checks).score, checks, t, nm, plan: v < 0 ? "Teyit gelene kadar bekleyin; tuzak ya da panik sürüyorsa yeni alım yapmayın." : "Kalabalığa karşı çıkmak için bir neden yok; kendi planınıza sadık kalın.", panic, trapBull, trapBear, fomo: fomoStrict || fomo, crowd: cm};
 }
 const PERSONAS2_KEYS = ["makro", "akilli", "vol", "psiko"];
+/* Simons GÖLGE: oyu hesaplanır, l.simons'ta görünür ve picks.json'a yazılır; ama komite skoruna, Şeytanın Avukatı'nın "uzlaşmazlık" kontrolüne,
+   etiketlere ve ağırlıklı karara GİRMEZ. Gerekçe: geçmiş testte (22 sinyal, FDR) belirsiz; canlıda beta düzeltmeli getiri negatif; komitede 1150 kaydın 1148'inde
+   sabit +1 vermişti (bilgi taşımıyordu).
+   ÖLÇEK KORUMA: Simons fiilen sabit +1 olduğundan eski skor = yeni toplam + 1 idi. Eşikler (≥3 güçlü, 2 aday, 1 izle, ≤0, ≤-1, ≤-2) ve geçmiş picks 'sc' kayıtları aynen
+   geçerli kalsın diye o sabit, açık bir TABAN olarak eklenir (COMMITTEE_BASE). Böylece skor ölçeği ve tüm eşikler kaymaz. */
+const COMMITTEE_BASE = 1;
 function committee(s) {
   const l = { buffett: buffett(s), simons: simons(s), livermore: livermore(s), kellogg: kellogg(s) };
-  l.seytan = devil(s, Object.values(l));
-  const score = Object.values(l).reduce((a, x) => a + x.v, 0), veto = l.seytan.veto;
+  const voters = [l.buffett, l.livermore, l.kellogg]; // Simons gölge: skor ve uzlaşmazlık kontrolü dışı
+  l.seytan = devil(s, voters);
+  const score = COMMITTEE_BASE + voters.reduce((a, x) => a + x.v, 0) + l.seytan.v, veto = l.seytan.veto;
   const label = score >= 3 && !veto ? "GÜÇLÜ ADAY" : score === 2 && !veto ? "ADAY" : score >= 1 ? "İZLE" : score >= -1 ? "NÖTR" : "UZAK DUR";
   let memo = null; const K = () => memo || (memo = (() => { const k2 = {makro: macroP(s), akilli: akilliP(s), vol: volP(s, l.simons.v), psiko: psikoP(s)}, net2 = PERSONAS2_KEYS.reduce((a, k) => a + k2[k].v, 0); return {k2, net2, veto2: !!((R.k2veto && net2 <= -2) || k2.makro.veto)}; })());
   return { l, score, label, veto, get k2() { return K().k2; }, get net2() { return K().net2; }, get veto2() { return K().veto2; } }; // yeni uzmanlar tembel hesaplanır
@@ -1220,7 +1227,7 @@ const DB_CAT = [["trend", /SMA|trend|RS\b|göreceli|haftalık|pivot|zirve|dip/i]
 const dbCat = t => { const c = DB_CAT.find(([, re]) => re.test(t)); return c ? c[0] : "diğer"; };
 function debate(s, r) {
   const L = r.l, K = r.k2;
-  const W = memWeights(), voters = MEM_KEYS.map(k => ({k, v: L[k].v, w: W[k].w, checks: L[k].checks || []})).concat(PERSONAS2_KEYS.map(k => ({k, v: K[k].v, w: W[k].w, checks: K[k].checks || []})));
+  const W = memWeights(), voters = MEM_KEYS.filter(k => k !== "simons").map(k => ({k, v: L[k].v, w: W[k].w, checks: L[k].checks || []})).concat(PERSONAS2_KEYS.map(k => ({k, v: K[k].v, w: W[k].w, checks: K[k].checks || []})));
   const lv = analystVote(s); if (lv) voters.push({k: "lynch", v: lv.v, w: 1, checks: []}); // kanıtla oy hakkı kazanan gözlemci (Peter Lynch); kazanana kadar oy yok
   const pick = (pool, n) => { const out = [], seenC = new Set(); for (const p of pool) if (!seenC.has(p.cat) && out.length < n) { out.push(p); seenC.add(p.cat); } for (const p of pool) if (out.length < n && !out.includes(p)) out.push(p); return out; };
   const mk = (x, c) => ({who: x.k, text: c.t.replace(/ \(.*?\)/g, ""), val: c.val || "", cat: dbCat(c.t)});

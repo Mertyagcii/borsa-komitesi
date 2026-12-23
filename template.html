@@ -854,7 +854,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
       </section>
       <section class="card" style="margin-top:16px">
         <h2>Hisseler <span class="sub" id="count"></span></h2>
-        <div class="sub" style="margin:4px 0 8px">Karta basınca özet aynı yerde açılır (neden, plan, senaryo); ayrıntı için kartın içindeki bağlantı. Efsaneler: B Buffett · S Simons · L Livermore · K Kellogg · Ş Şeytanın Avukatı. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</div>
+        <div class="sub" style="margin:4px 0 8px">Karta basınca özet aynı yerde açılır (neden, plan, senaryo); ayrıntı için kartın içindeki bağlantı. Efsaneler: B Buffett · S Simons (gölge, skora girmez) · L Livermore · K Kellogg · Ş Şeytanın Avukatı. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</div>
         <div id="candSort" class="cand-sort"></div>
         <div id="candCards" class="cand-grid"></div>
         <details class="mp-more" style="margin-top:14px"><summary>Tablo görünümü (sütunlara göre sırala)</summary><div class="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div></details>
@@ -957,7 +957,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
         <h2>Nasıl çalışır?</h2>
         <ul>
           <li><b>Veri:</b> BIST fiyatları TradingView'den, 15 dakikaya kadar gecikmeli gelir ve 15 dakikada bir yenilenir. Fiyat geçmişi günde bir kez güncellenir.</li>
-          <li><b>Efsaneler:</b> Buffett (değer), Simons (istatistik + geri test), Livermore (trend), Kellogg (momentum) ve Şeytanın Avukatı (risk) kurallara göre oy verir. Oylar toplanır: ≥3 GÜÇLÜ ADAY, ≥1 İZLE, 0 NÖTR, negatif UZAK DUR.</li>
+          <li><b>Efsaneler:</b> Buffett (değer), Simons (istatistik + geri test), Livermore (trend), Kellogg (momentum) ve Şeytanın Avukatı (risk) kurallara göre oy verir. Buffett, Livermore, Kellogg ve Şeytanın Avukatı oyları toplanır (Simons gölge olarak izlenir, skora girmez; skor ölçeği ve eşikler aynı kaldı): ≥3 GÜÇLÜ ADAY, ≥1 İZLE, 0 NÖTR, negatif UZAK DUR.</li>
           <li><b>Baş Denetçi:</b> Veri eksiklerini, eski veriyi, küçük örneklemi ve komite içi çelişkileri kontrol eder.</li>
           <li><b>Hafıza ve öğrenme:</b> Efsaneler masaya oturunca aynı hissedeki geçmiş oylarına (picks.json ve Arsiv/ kayıtları) bakar: "geçen hafta olumluydum, bugün olumsuzum çünkü ..." diye gerekçelendirir; fiyat ve skor değişmediği halde oyu çevirmek "eşik titremesi" sayılır ve denetçiye bildirilir. Her efsanenin isabeti 10 iş günü sonra piyasa ortalamasına göre ölçülür; en az 30 ölçülmüş karardan sonra ağırlığı 0,6–1,4 aralığında ayarlanır (öncesinde eşit ağırlık).</li>
           <li><b>Boğa vs Ayı:</b> 9 oy sahibi boğa/ayı kampına ayrılır, her kamp kontrol listesinden tez kurar, karşı kamp aynı konuda (trend, değer, para akışı, risk, momentum) veriyle yanıt verir; yanıtsız kalan tezler "çürütülemedi" sayılır. Sonuç %Al / %Tut / %Sat ağırlıklı karar skorudur (komite skorunu ve sanal portföyleri değiştirmez).</li>
@@ -1112,7 +1112,7 @@ const personaCard = (n, p) => `<div class="persona ${p.v > 0 ? "p1" : p.v < 0 ? 
   <div class="plan"><b>Plan:</b> ${esc(p.plan)}</div></div>`;
 const PERSONAS2 = [["makro", "Makro & Jeopolitik Uzmanı", "M"], ["akilli", "Akıllı Para Takipçisi", "A"], ["vol", "Opsiyon & Volatilite Uzmanı", "V"], ["psiko", "Piyasa Psikolojisi Analisti", "P"]];
 const chips2Of = r => PERSONAS2.map(([k, n, ch]) => `<span class="chip ${r.k2[k].v > 0 ? "v1" : r.k2[k].v < 0 ? "vm" : "v0"}" title="${n}">${ch}</span>`).join("");
-const PERSONAS = [["buffett", "Warren Buffett", "B"], ["simons", "Jim Simons", "S"], ["livermore", "Jesse Livermore", "L"],
+const PERSONAS = [["buffett", "Warren Buffett", "B"], ["simons", "Jim Simons (gölge, skora girmez)", "S"], ["livermore", "Jesse Livermore", "L"],
   ["kellogg", "Jack Kellogg", "K"], ["seytan", "Şeytanın Avukatı", "Ş"]];
 
 /* ---------- Bilgi verenler (oy kullanmaz): Teknik Analist, Temel & Haber Analisti ---------- */
@@ -1221,14 +1221,14 @@ const COLS = [
   ["upside", "Ucuz / Pahalı", "hide-sm", "UCUZ %X: fiyat modelin hesapladığı değerin %X altında; PAHALI %X: %X üstünde; ADİL: fark < %15. ? işareti: yöntemler çelişiyor (düşük güven). Model değeri YALNIZ hissenin kendi verisinden hesaplanan en çok üç yöntemin (kazanç, nakit akışı, ROE'li PD/DD) ortancasıdır; sektör çarpanları karşılaştırma bilgisidir, medyana katılmaz. Kazanç ve nakit akışı yoksa değer hesaplanamaz (–). Model geçmişte doğrulanmadı: yöntemler çelişiyorsa tek rakama değil aralığa bakın. Ayrıntı ve varsayımlar Analiz Masası'nda."],
   ["bbDist", "Alt banda %", "hide-sm", "Fiyatın Bollinger alt bandına uzaklığı. Araştırmada alt banda yakın hisseler piyasanın gerisinde kaldı."],
   ["rsi", "RSI", "hide-sm", "14 günlük RSI: 30 altı aşırı satım, 70 üstü aşırı alım."],
-  ["chips", "Efsaneler", "hide-sm", "B Buffett · S Simons · L Livermore · K Kellogg · Ş Şeytanın Avukatı. Yeşil olumlu, gri nötr, kırmızı olumsuz."],
+  ["chips", "Efsaneler", "hide-sm", "B Buffett · S Simons (gölge, skora girmez) · L Livermore · K Kellogg · Ş Şeytanın Avukatı. Yeşil olumlu, gri nötr, kırmızı olumsuz."],
   ["mtfb", "G·H·A", "hide-sm", "Çok zamanlı skor (0-100): Günlük · Haftalık · Aylık. Haftalık en tutarlı olanıdır. Ayrıntı: Zaman Taraması sayfası."],
   ["score", "Komite", "", "Efsanelerin toplam oyu: ≥3 güçlü aday, 2 aday, 1 izle, 0/−1 nötr, ≤−2 uzak dur."],
 ];
 const LABELS = {strong: "GÜÇLÜ ADAY", cand: "ADAY", watch: "İZLE", neutral: "NÖTR", avoid: "UZAK DUR"};
 const labKey = sc => sc >= 3 ? "strong" : sc === 2 ? "cand" : sc === 1 ? "watch" : sc >= -1 ? "neutral" : "avoid";
 const badge = sc => `<span class="bl bl-${labKey(sc)}">${LABELS[labKey(sc)]}</span>`;
-const chipsOf = r => PERSONAS.map(([k, n, ch]) => `<span class="chip ${r.l[k].v > 0 ? "v1" : r.l[k].v < 0 ? "vm" : "v0"}" title="${n}">${ch}</span>`).join("");
+const chipsOf = r => PERSONAS.map(([k, n, ch]) => `<span class="chip ${r.l[k].v > 0 ? "v1" : r.l[k].v < 0 ? "vm" : "v0"}" title="${n}"${k === "simons" ? ' style="opacity:.45;border-style:dashed"' : ""}>${ch}</span>`).join("");
 function fillSectors() {
   const sel = $("sec"), cur = sel.value, names = [...new Set(UNIVERSE.map(s => trSector(s.sector)))].sort((a, b) => a.localeCompare(b, "tr"));
   sel.innerHTML = '<option value="">Hepsi</option>' + names.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("");
@@ -4893,7 +4893,7 @@ async function renderKarne() {
     const cell = s => s.n ? `<span class="${sign(s.mean)}">${s.mean > 0 ? "+" : ""}${fmt(s.mean, 1)}%</span> · isabet %${fmt(s.hit, 0)} <span class="mute">(n=${s.n})</span>${s.n < 20 ? '<span class="few">az örnek</span>' : ""}` : "<span class='mute'>bekliyor</span>";
     const grp = [["Komite: tüm adaylar", P.filter(p => p.src === "komite")], ["Komite: güçlü aday / izle (skor ≥ 1)", P.filter(p => p.src === "komite" && p.sc >= 1)],
       ["Komite: nötr (skor 0)", P.filter(p => p.src === "komite" && p.sc === 0)], ["Komite: uzak dur (skor < 0)", P.filter(p => p.src === "komite" && p.sc < 0)],
-      ["Buffett ekranı", P.filter(p => p.src === "buffett")], ["Simons ekranı", P.filter(p => p.src === "simons")], ["Livermore ekranı", P.filter(p => p.src === "livermore")], ["Kellogg ekranı", P.filter(p => p.src === "kellogg")]];
+      ["Buffett ekranı", P.filter(p => p.src === "buffett")], ["Simons ekranı (gölge)", P.filter(p => p.src === "simons")], ["Livermore ekranı", P.filter(p => p.src === "livermore")], ["Kellogg ekranı", P.filter(p => p.src === "kellogg")]];
     const comm = P.filter(p => p.src === "komite" && p.v);
     const votes = PERSONAS.map(([, n], i) => [n, comm.filter(p => p.v[i] > 0), comm.filter(p => p.v[i] < 0)]);
     const days = [...new Set(P.map(p => p.d))].sort(), pending = P.filter(p => !p.r || p.r[5] == null).length;
@@ -5492,7 +5492,7 @@ $("anIn").addEventListener("keydown", e => { if (e.key === "Enter") openAnalysis
 const TOUR = [
   ["Hoş geldiniz 👋", "Burası BIST için çalışan sanal bir trading ofisi. Veriler TradingView'den her 15 dakikada taranır; 5 \"efsane yatırımcı\" hisseleri kendi kurallarıyla yorumlar."],
   ["Bugün ve yarın", "Ana sayfa bugün ne olduğunu, yarın ne planlandığını ve tahminlerimizin ne kadar tuttuğunu özetler. Kartlara basınca açılır; içindeki hisse adına basınca ayrıntısı gelir."],
-  ["Oyları okumak", "Her hissenin yanında B S L K Ş harfleri var: Buffett, Simons, Livermore, Kellogg ve Şeytanın Avukatı. Yeşil = olumlu, gri = nötr, kırmızı = olumsuz. Toplam oy 'Komite' sütunundadır."],
+  ["Oyları okumak", "Her hissenin yanında B S L K Ş harfleri var: Buffett, Simons, Livermore, Kellogg ve Şeytanın Avukatı. Yeşil = olumlu, gri = nötr, kırmızı = olumsuz. S (Simons) gölgedir, soluk görünür: oyu kaydedilir ama toplama girmez. Toplam oy 'Komite' sütunundadır."],
   ["Detay ve favori", "Bir hisseye tıklayınca sağdan detay paneli açılır: grafik, haberler, her efsanenin gerekçesi, Monte Carlo. ★ ile favoriye ekleyin. Eşikleri 'Efsane Kuralları' sayfasından değiştirebilirsiniz. Eğitim amaçlıdır, yatırım tavsiyesi değildir."],
   ["Sanal portföyler", "Efsaneler kâğıt üstünde gerçekten işlem yapar: her biri 1 milyon TL ile başladı, emirler ertesi gün açılışta dolar, stop'lar gün içi fiyatla kontrol edilir. Portföyler ve Komite Karnesi sayfalarında günlük, haftalık ve aylık gelişimi, açık pozisyonları ve masa günlüğünü görürsünüz."],
   ["Sen de analiz et", "Analiz Masası'nda herhangi bir hisseyi yazarak efsanelere sorabilir, varsayımları değiştirip kararın nasıl değiştiğini görebilirsiniz. Portföyüm sayfasına kendi hisselerinizi girerseniz masa her biri için görüş ve stop seviyesi verir."],

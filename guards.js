@@ -88,8 +88,8 @@ function skeptic(s, r, x) {
   const snt = stockSentiment(s.name);
   if (snt && snt.n >= 2 && snt.score <= -0.35) hard.push(`Haber akışı belirgin olumsuz (skor ${fmt(snt.score, 2)}, ${snt.n} başlık)`);
   else if (snt && snt.neg >= 1 && snt.kap >= 1 && snt.score < 0) soft.push("Olumsuz eğilimli KAP/özel durum türü başlık var");
-  const v = r.l, all4 = [v.buffett, v.simons, v.livermore, v.kellogg].every(y => y.v > 0);
-  if (all4) soft.push("Oy birliği: dört efsane de olumlu. Onay yanlılığı riski: karşı kanıt aranmadan hemfikir olunmuş olabilir");
+  const v = r.l, all4 = [v.buffett, v.livermore, v.kellogg].every(y => y.v > 0); /* Simons gölge, oy birliğine girmez (eskiden sabit +1 idi: davranış aynı) */
+  if (all4) soft.push("Oy birliği: üç efsane de olumlu. Onay yanlılığı riski: karşı kanıt aranmadan hemfikir olunmuş olabilir");
   if (s.rsi != null && s.rsi > GUARD.rsiSoft && s.rsi <= GUARD.rsiHard) soft.push(`RSI ${fmt(s.rsi, 0)}: alım bölgesi sıcak`);
   if (s.smaDist != null && s.smaDist > GUARD.ext) soft.push(`Fiyat SMA50'nin %${fmt(s.smaDist, 0)} üstünde (aşırı uzama)`);
   if (s.atrPct != null && s.atrPct > GUARD.atr) soft.push(`Günlük oynaklık %${fmt(s.atrPct, 1)}: yüksek`);
