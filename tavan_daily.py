@@ -3,6 +3,7 @@
 Durum: tavan_state.json = son 60 işlem gününün tavan kapatan hisseleri (seri ve son 20/60 gün sayısı buradan). Tohum: mtf_log.json kapanışlarından (getiri >= %9,5);
 60 günden kısaysa eksik geçmiş günler cache/ohlcv_wide.pkl'den (eğitimle aynı tavan tanımı) geriye dönük tamamlanır (fill_state).
 Canlı kayıtlara (tavan_live/tavan_onset_live) model olasılığı (pm) yanında gün başına "pc" = gösterilen düzeltilmiş p de yazılır (model_kapisi 'kalibre_oran').
+GÖLGE alanlar (gösterilen p'yi değiştirmez): gün kaydında "p2" (tavan durumuna göre ayrı kalibre p; modelde isoTavan/isoDegil varsa) ve "dis" (eğitim evreni dışı adaylar; modelde "evren" varsa), satırlarda "p2"/"dis": 1.
 Yalnız kapanış sonrası veriyle çalışır: data.json kapanışları history.json'ın son kapanışıyla uyuşmuyorsa (seans içi) hiçbir şey yapmaz.
 Kullanım: python tavan_daily.py [site_dir]   Eğitim amaçlıdır; tavanda alınamaz, bkz. tavan_model.json bantları."""
 import json
@@ -173,6 +174,8 @@ def score(stocks, days, model, now_ts, cal=1.0):
     M = model["model"]; F, mu, sd, b, iso = M["feats"], M["mu"], M["sd"], M["b"], M["iso"]
     rows = []
     lo, hi, min_tl = M.get("lo"), M.get("hi"), M.get("minTl", 0)
+    iso_t, iso_d = M.get("isoTavan"), M.get("isoDegil")          # GÖLGE p2 (durum-ayrı kalibrasyon); eski model dosyasında yok -> p2 yazılmaz
+    evren = set(model.get("evren") or [])                           # eğitim evreni; yoksa (eski dosya) 'dis' bayrağı konmaz
     for s in stocks:
         if (s.get("close") or 0) * (s.get("av30") or 0) < min_tl:     # eğitim evreninin (≥ 5 mn TL) dışındaki hisselerde model ekstrapolasyon yapardı
             continue
@@ -188,7 +191,11 @@ def score(stocks, days, model, now_ts, cal=1.0):
         rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(apply_cal(interp(iso, praw), cal), 4), "pm": round(interp(iso, praw), 4), "praw": round(praw, 4), "streak": f["streak"],
                      "rvol": round(s["volume"] / s["av30"], 2), "tl": round(s["av30"] * s["close"] / 1e6, 1), "atr": round(s["atr"] / s["close"] * 100, 1), "ipo": bool(f["ipo"]), "tavan": is_tavan(s),
                      "why": [k for c, k in contrib[:3] if c > 0.05]})
-    rows.sort(key=lambda r: (-r["p"], -r["praw"]))   # kalibre değer basamaklı olabilir: eşitlikte ham olasılık sıralar
+        if iso_t and iso_d:
+            rows[-1]["p2"] = round(float(interp(iso_t if f["streak"] > 0 else iso_d, praw)), 4)    # GÖLGE: gösterilen p'yi etkilemez; yalnız kayıt/ölçüm
+        if evren and s["name"] not in evren:
+            rows[-1]["dis"] = 1                                                                    # eğitim evreni dışı (model bu hisse türünde doğrulanmadı)
+    rows.sort(key=lambda r: (-r["p"], -r["praw"], r["n"]))   # kalibre değer basamaklı olabilir: eşitlikte ham olasılık, sonra ad sıralar (deterministik)
     return rows
 
 
@@ -222,6 +229,7 @@ def onset_score(stocks, days, hist, model, mkt_tav, cal=1.0):
     hs = (hist or {}).get("stocks", {})
     rows = []
     lo, hi, min_tl = M.get("lo"), M.get("hi"), M.get("minTl", 0)
+    evren = set(model.get("evren") or [])
     for s in stocks:
         if (s.get("close") or 0) * (s.get("av30") or 0) < min_tl:     # eğitim evreninin (≥ 5 mn TL) dışında model ekstrapolasyon yapardı (canlıda en şişirilmiş olasılıklar buradan geliyordu)
             continue
@@ -237,7 +245,9 @@ def onset_score(stocks, days, hist, model, mkt_tav, cal=1.0):
         rows.append({"n": s["name"], "d": s.get("description") or "", "px": s["close"], "chg": round(s["change"], 2), "p": round(apply_cal(interp(iso, praw), cal), 4), "pm": round(interp(iso, praw), 4), "praw": round(praw, 4),
                      "cnt60": f["cnt60"], "since": int(round(math.expm1(f["since"]))), "rvol": round(s["volume"] / s["av30"], 2), "tl": round(s["av30"] * s["close"] / 1e6, 1),
                      "atr": round(s["atr"] / s["close"] * 100, 1), "d52": round(f["dist52"], 1), "why": [k for c, k in contrib[:3] if c > 0.05]})
-    rows.sort(key=lambda r: (-r["p"], -r["praw"]))
+        if evren and s["name"] not in evren:
+            rows[-1]["dis"] = 1                    # eğitim evreni dışı
+    rows.sort(key=lambda r: (-r["p"], -r["praw"], r["n"]))
     for i, r in enumerate(rows):   # kalibre olasılık üst basamakta düzleşir (aynı %37): sıra, ham olasılıkla ayrım verir
         r["rk"] = i + 1
     return rows
@@ -347,8 +357,13 @@ def run(site, root=HERE, now=None, force=False):
     curve, cal_bins = live_curve(live)
     rows = score(stocks, state["days"], model, now_ts, curve or cal)
     if not any(e["d"] == trade_date for e in live["days"]):
-        live["days"].append({"d": trade_date, "p": [[r["n"], r["pm"], r["streak"], r["atr"], r["tl"], r["px"]] for r in rows[:TOP_LIVE]], "ctx": {"mt": len(hit)},
-                             "pc": {r["n"]: r["p"] for r in rows[:TOP_LIVE]}})    # pc = kullanıcıya gösterilen (canlı düzeltilmiş) p; model_kapisi.drift 'kalibre_oran' için okur (eski kayıtlarda yok)
+        rec = {"d": trade_date, "p": [[r["n"], r["pm"], r["streak"], r["atr"], r["tl"], r["px"]] for r in rows[:TOP_LIVE]], "ctx": {"mt": len(hit)},
+               "pc": {r["n"]: r["p"] for r in rows[:TOP_LIVE]}}    # pc = kullanıcıya gösterilen (canlı düzeltilmiş) p; model_kapisi.drift 'kalibre_oran' için okur (eski kayıtlarda yok)
+        if any("p2" in r for r in rows[:TOP_LIVE]):
+            rec["p2"] = {r["n"]: r["p2"] for r in rows[:TOP_LIVE] if "p2" in r}     # GÖLGE p2 (durum-ayrı kalibre); model_kapisi 'oran_p2' bilgisi için
+        if model.get("evren"):
+            rec["dis"] = [r["n"] for r in rows[:TOP_LIVE] if r.get("dis")]          # evren dışı adaylar (boş liste = hepsi evren içi); alan YOKSA evren bilinmiyordu
+        live["days"].append(rec)
     live["days"] = live["days"][-120:]
     prev = {t[0]: t[1] for e in live["days"][-2:-1] for t in e["p"]}
     out = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(rows), "tavanToday": [{"n": n, "pPrev": prev.get(n)} for n in hit],
@@ -371,7 +386,10 @@ def run(site, root=HERE, now=None, force=False):
             if r["n"] in evs:
                 r["ev"] = sorted({e["id"] for e in evs[r["n"]]})
         if not any(e["d"] == trade_date for e in olive["days"]):
-            olive["days"].append({"d": trade_date, "ctx": {"mt": len(hit)}, "p": [[r["n"], r["pm"], r["px"], r["atr"], r["tl"], r["cnt60"], r["since"]] for r in orows[:ONSET_TOP]], "pc": {r["n"]: r["p"] for r in orows[:ONSET_TOP]}, "ev": {r["n"]: r["ev"] for r in orows[:ONSET_TOP] if r.get("ev")}, "cov": evt.get("covered", 0) if evs or evt.get("asof") == trade_date else 0})
+            orec = {"d": trade_date, "ctx": {"mt": len(hit)}, "p": [[r["n"], r["pm"], r["px"], r["atr"], r["tl"], r["cnt60"], r["since"]] for r in orows[:ONSET_TOP]], "pc": {r["n"]: r["p"] for r in orows[:ONSET_TOP]}, "ev": {r["n"]: r["ev"] for r in orows[:ONSET_TOP] if r.get("ev")}, "cov": evt.get("covered", 0) if evs or evt.get("asof") == trade_date else 0}
+            if omodel.get("evren"):
+                orec["dis"] = [r["n"] for r in orows[:ONSET_TOP] if r.get("dis")]
+            olive["days"].append(orec)
         olive["days"] = olive["days"][-120:]
         oout = {"asof": trade_date, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(orows), "rows": orows[:60], "stateDays": len(state["days"]), "modelDataTo": omodel.get("dataTo"), "cal": ocal, "calN": ocal_n, "calCurve": ocurve, "calBins": ocal_bins}
         (root / "tavan_onset_today.json").write_text(json.dumps(oout, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

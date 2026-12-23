@@ -30,10 +30,10 @@ const s4 = scoreboard({picks: {picks: []}, tLive: {days: dayz(30, (d, i) => ["A"
 if (!s4.find(r => r.id === "tavan_devam" && r.v === "kalibre") || !s4.find(r => r.id === "tavan_onset" && r.v === "fazla iddialı") || !(s4.find(r => r.id === "aralik5").v || "").startsWith("yetersiz")) errs.push("kalibrasyon hükümleri hatalı: " + JSON.stringify(s4.map(r => [r.id, r.v])));
 const s5 = scoreboard({picks: {picks: mk(40, 2).map(p => ({...p, r: {5: -1 + 0.0, 10: -1}, b: {5: -3, 10: -3}}))}});
 if (!s5.find(r => r.id === "komite5" && /MUTLAK ZARAR/.test(r.v))) errs.push("göreli üstün ama mutlak zararda: bu ifade çıkmalı: " + JSON.stringify(s5.map(r => [r.id, r.v])));
-const yl = {days: Array.from({length: 30}, (_, d) => ({d: "2026-10-" + String(d + 1).padStart(2, "0"), mk: 0, res: Array.from({length: 10}, (_, i) => ["Z" + i, 0.5, 0.9, 0.9, i < 9 ? 1 : -9])}))};
+const yl = {days: Array.from({length: 30}, (_, d) => ({d: "2026-10-" + String(d + 1).padStart(2, "0"), mk: 0, res: Array.from({length: 10}, (_, i) => ["Z" + i, 0.5, 0.9, 0.9, i < 9 ? 1 : -9, 3.0])}))};
 const s6 = scoreboard({picks: {picks: []}, yLive: yl});
 { // aynı veri tek güne yığılırsa (1 gün × 300 gözlem) eski satır sayısı kuralı "yeterli" derdi; yeni kural bağımsız GÜNE bakar
-  const one = scoreboard({picks: {picks: []}, yLive: {days: [{d: "d", mk: 0, res: Array.from({length: 300}, (_, i) => ["Z" + i, 0.5, 0.9, 0.9, i < 270 ? 1 : -9])}]}});
+  const one = scoreboard({picks: {picks: []}, yLive: {days: [{d: "d", mk: 0, res: Array.from({length: 300}, (_, i) => ["Z" + i, 0.5, 0.9, 0.9, i < 270 ? 1 : -9, 3.0])}]}});
   if (!/^yetersiz örnek \(1 gün\)/.test((one.find(r => r.id === "yon_d") || {}).v || "")) errs.push("tek gün 300 gözlem: yetersiz örnek (1 gün) olmalı: " + JSON.stringify(one.map(r => [r.id, r.v])));
   const it = (n, p, hitFn) => Array.from({length: n * 10}, (_, k) => ({day: "d" + Math.floor(k / 10), p, hit: hitFn(Math.floor(k / 10), k % 10) ? 1 : 0}));
   const a = calibVerdict(it(19, 0.5, () => 1), 1), b = calibVerdict(it(20, 0.5, (d, i) => i < 5), 1), c = calibVerdict(it(40, 0.5, (d, i) => i < 2), 1), e = calibVerdict(it(15, 0.5, (d, i) => i < 5), 5), f = calibVerdict(it(25, 0.5, (d, i) => i < 5), 5);
@@ -48,6 +48,36 @@ const s6 = scoreboard({picks: {picks: []}, yLive: yl});
 }
 if (!(s6.find(r => r.id === "yon_d") || {}).v || !/tutuyor|kalibre/.test(s6.find(r => r.id === "yon_d").v) || !s6.find(r => r.id === "yon_f") || !s6.find(r => r.id === "yon_a")) errs.push("yön motoru karne satırları hatalı: " + JSON.stringify(s6.map(r => [r.id, r.v])));
 if (scoreboard({}).length !== 0) errs.push("boş kaynakta satır olmamalı");
+{ /* D/F: karne YALNIZ ATR ≤ 6 koşullu iddiayı ölçer; ATR>6 satırlar (ve ATR kaydı olmayan eski satırlar) hükme girmez */
+  const mkd = fn => ({days: Array.from({length: 30}, (_, d) => ({d: "2026-10-" + String(d + 1).padStart(2, "0"), mk: 0, res: Array.from({length: 20}, (_, i) => fn(i))}))});
+  const mix = scoreboard({picks: {picks: []}, yLive: mkd(i => ["Z" + i, 0.5, 0.9, 0.9, i < 10 ? 1 : -9, i < 10 ? 3.0 : 9.0])}), yd = mix.find(r => r.id === "yon_d");
+  if (!yd || yd.n !== 300 || !/ATR≤%6/.test(yd.text) || Math.abs(yd.real - 1) > 1e-9) errs.push("ATR>6 satırlar D iddiasından dışlanmalı (n=300, gerçek %100): " + JSON.stringify(yd));
+  const noatr = scoreboard({picks: {picks: []}, yLive: mkd(i => ["Z" + i, 0.5, 0.9, 0.9, 1])});
+  if (noatr.find(r => r.id === "yon_d") || noatr.find(r => r.id === "yon_f")) errs.push("ATR kaydı olmayan satırlar D/F karnesine girmemeli");
+  const tight = scoreboard({picks: {picks: []}, yMod: {atrTavan: 4}, yLive: mkd(i => ["Z" + i, 0.5, 0.9, 0.9, 1, i < 10 ? 3.0 : 5.0])});
+  if ((tight.find(r => r.id === "yon_d") || {}).n !== 300) errs.push("yMod.atrTavan eşiği esas alınmalı (4: yalnız ATR 3'lük 300 satır)");
+  /* yon_a: pA eşitliğinde pD (sonra ad) ile deterministik seçim: pD yüksek olanlar kazandıysa en iyi 5 kazanç getirir, kayıt sırası fark etmemeli */
+  const tie = ord => ({days: Array.from({length: 25}, (_, d) => ({d: "2026-09-" + String(d + 1).padStart(2, "0"), mk: 0, res: ord(Array.from({length: 12}, (_, i) => ["T" + String(i).padStart(2, "0"), 0.5, 0.5 + i * 0.01, 0.9, i >= 7 ? 5 : -5, 3.0]))}))});
+  const ya = scoreboard({picks: {picks: []}, yLive: tie(a => a)}).find(r => r.id === "yon_a"), yb = scoreboard({picks: {picks: []}, yLive: tie(a => a.slice().reverse())}).find(r => r.id === "yon_a");
+  if (!ya || !yb || ya.line !== yb.line || !/\+5,0/.test(ya.line) || ya.v === "yetersiz örnek (25 gün)") errs.push("yon_a: pA eşitliğinde pD sıralı seçim, kayıt sırasından bağımsız olmalı: " + JSON.stringify([ya, yb]));
+  const few = scoreboard({picks: {picks: []}, yLive: {days: tie(a => a).days.slice(0, 6)}}).find(r => r.id === "yon_a");     // 6 gün × 5 = 30 gözlem eskiden 'yeterli' sayılırdı
+  if (!few || !/^yetersiz örnek \(6 gün\)/.test(few.v)) errs.push("yon_a: 6 gün (30 gözlem) yetersiz örnek olmalı: " + JSON.stringify(few));
+}
+{ /* 126g/252g koni kapsaması: bağımsız pencere (haftalık başlangıç × 5 / ufuk) < 30 ise 'ölçülemedi'; aralik5 < 20 başlangıçta yetersiz */
+  const fl = scoreboard({flive: {h: {5: {origins: 15, c80: 0.8}, 126: {origins: 40, c80: 0.9}, 252: {origins: 2000, c80: 0.78}}}}), g = id => fl.find(r => r.id === id);
+  if (!/^yetersiz/.test(g("aralik5").v) || !/^ölçülemedi/.test(g("aralik126").v) || g("aralik252").v !== "kalibre") errs.push("aralık karnesi n_eff hükümleri hatalı: " + JSON.stringify(fl.map(r => [r.id, r.v])));
+  const bw = sbBrief(fl);
+  if (bw.wait.length !== 2 || bw.bad.length !== 0) errs.push("'ölçülemedi' satırları bekleyen grubuna girmeli: " + JSON.stringify(bw));
+  const hk = healthChecks({health: null, tavanToday: {asof: "2026-12-21"}, tavanModel: {dataTo: "2000-01-01"}, tavanLive: {days: []}, forecast: null, flive: {h: {5: {origins: 5, c80: 0.4}}}, lastTrade: "2026-12-21", liveSum: null, onsetToday: {asof: "2026-12-21"}, onsetModel: {dataTo: "2000-01-01"}, onsetLive: {days: []}, kapi: {alarm: []}});
+  if (hk.some(x => x.id === "canli_aralik_dar")) errs.push("5 başlangıçta 'canlı aralık dar' sorunu açılmamalı (yetersiz örnek)");
+}
+{ /* tavan karnesi: evren dışı adaylar hükme girmez, ayrı raporlanır */
+  const days = Array.from({length: 30}, (_, d) => ({d: "2026-10-" + String(d + 1).padStart(2, "0"), dis: ["D0", "D1"], res: [...Array.from({length: 8}, (_, i) => ["A" + i, 0.3, i < 2 ? 1 : 0]), ["D0", 0.3, 0], ["D1", 0.3, 0]]}));
+  const t = scoreboard({tLive: {days}}).find(r => r.id === "tavan_devam");
+  if (!t || t.n !== 240 || Math.abs(t.real - 0.25) > 1e-9 || !t.dis || t.dis.n !== 60 || t.dis.real !== 0 || !/evren dışı 60 gözlem/.test(t.line) || t.v !== "kalibre") errs.push("evren içi/dışı ayrımı hatalı: " + JSON.stringify(t));
+  const t0 = scoreboard({tLive: {days: days.map(({dis, ...r}) => r)}}).find(r => r.id === "tavan_devam");
+  if (!t0 || t0.n !== 300 || t0.dis !== null) errs.push("dis listesi yoksa eski davranış (hepsi evren içi) korunmalı");
+}
 /* kısa e-posta: iddia + ölçülmüş gerçeklik; gruplama (tutan / tutmayan / bekleyen) */
 const sbx = [{id: "uzak_dur", v: "tutuyor (kanıt var)", real: 0.6, ex: 1.4, n: 900}, {id: "komite10", v: "tutmuyor", ex: -1.9, n: 575}, {id: "tavan_devam", v: "fazla iddialı", real: 0.26, pred: 0.38, ex: -0.12, n: 53}, {id: "aralik5", v: "yetersiz örnek (şimdilik dar eğilimi)", real: 0.68, ex: -0.12, n: 4}];
 const br = sbBrief([...sbx, {id: "buffett10", v: "ayırt etmiyor", ex: 2, n: 256}, {id: "livermore10", v: "göreli üstün ama MUTLAK ZARARDA", ex: 1.7, n: 120}, {id: "gunici_dusuk", v: "fazla çekingen", real: 0.63, pred: 0.39, ex: 0, n: 30}]);

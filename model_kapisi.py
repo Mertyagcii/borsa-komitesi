@@ -8,6 +8,8 @@ Kullanım (research.yml): eğitimden ÖNCE `python model_kapisi.py snapshot`, e�
 2) Bozulma alarmı (TEK TANIM; yarin_plani.js ve veri_polisi.py aynı durumu okur): canlı kayıtlarda (tavan, tavan öncesi) son 30 gün, yüksek bantta oran = gerçek/iddia. Yeterli örnek (>=60 gözlem, >=10 gün) varsa
    oran <0,75 → 'uyari'; <0,6 ya da >1,6 → 'alarm'; yoksa 'tamam'. Histerezis: önceki durum uyari/alarm ise oran 0,85'in ÜSTÜNE çıkana kadar normale dönülmez (en az 'uyari' kalır). Önceki durum model_gecmis.json["alarm"]'da tutulur.
    Durum HAM orana (kayıtlı model olasılığı) bağlıdır; kullanıcıya gösterilen düzeltilmiş p için 'kalibre_oran' (kayıtlarda gün başına "pc") yalnız BİLGİ olarak yazılır.
+   Evren: günde 'dis' listesi (tavan_daily.py; eğitim evreni dışı adaylar) varsa durum yalnız evren İÇİ gözlemlere bağlıdır; evren dışı oran 'oran_dis' (bilgi). Gölge p2 (tavan durumuna göre ayrı kalibre) 'oran_p2' (bilgi);
+   terfi izi model_gecmis.json["p2"] ve 'p2_seri'/'p2_terfi_uygun' (>=10 gün üst üste p2 oranı >= 0,85 ve ham orandan iyi; geçiş kararı kullanıcıda).
    Örnek yetersizse durum 'olcum': önceki durum 'onceki' alanında taşınır, metin "ölçülemedi (önceki: X)"; tüketiciler eski alarmı unutmaz, yeşil 'tamam' yazmaz.
 Çıktı: model_kapisi.json (veri_polisi.py okur), model_gecmis.json (günlük eğitim izi: AUC/beceri/örnek)."""
 import json
@@ -112,32 +114,64 @@ def decide(old, new, ref=None):
     return "terfi", "kötüleşme yok"
 
 
-def kalibre_oran(days, lo):
-    """BİLGİ amaçlı ikinci oran: kullanıcıya gösterilen (canlı düzeltilmiş) p'ye göre gerçek/iddia. Kayıtlarda gün başına "pc" = {ad: kalibre p} varsa (tavan_daily.py yazar; eski kayıtlarda yok -> atlanır).
-    Aynı eşikler (p >= lo, >= 60 gözlem, >= 10 gün); yetmezse None. Alarm/uyarı durumu buna BAĞLI DEĞİLDİR (ham orana bağlıdır)."""
-    xs, nd = [], set()
+P2_ESIK, P2_GUN = 0.85, 10     # gölge p2 terfi kuralı: p2 oranı en az 10 gün üst üste >= 0,85 VE ham orandan iyiyse (1'e daha yakın) gösterilen p'ye geçirilmesi önerilir (karar kullanıcıda; otomatik geçiş YOK)
+
+
+def gozlemler(days):
+    """Çözülmüş günlerden düz gözlem listesi. Alanlar: pm (kayıtlı model p), hit, dis (evren dışı mı; günde 'dis' listesi yoksa hepsi evren İÇİ sayılır), pc (gösterilen düzeltilmiş p),
+    p2 (gölge, tavan durumuna göre ayrı kalibre p). res satırı: [ad, p, tavan(0/1), ...]."""
+    out = []
     for d in days:
-        pc = d.get("pc") or {}
-        hit = [(pc[x[0]], 1 if x[2] else 0) for x in d["res"] if x[0] in pc and pc[x[0]] >= lo]
-        if hit:
-            xs += hit; nd.add(d.get("d"))
-    if len(xs) < 60 or len(nd) < 10:
+        dis, pc, p2 = set(d.get("dis") or []), d.get("pc") or {}, d.get("p2") or {}
+        for x in d["res"]:
+            out.append({"d": d.get("d"), "pm": x[1], "hit": 1 if x[2] else 0, "dis": x[0] in dis, "pc": pc.get(x[0]), "p2": p2.get(x[0])})
+    return out
+
+
+def oran_of(obs, key, lo, min_n=60, min_d=10):
+    """obs içinde obs[key] >= lo olanlarda gerçek/iddia oranı (iddia = key ortalaması); örnek yetersizse (min_n gözlem, min_d gün) ya da alan yoksa None."""
+    xs = [o for o in obs if o[key] is not None and o[key] >= lo]
+    if len(xs) < min_n or len({o["d"] for o in xs}) < min_d:
         return None
-    pred = sum(p for p, _ in xs) / len(xs)
-    return round(sum(h for _, h in xs) / len(xs) / pred, 3) if pred else None
+    pred = sum(o[key] for o in xs) / len(xs)
+    return round(sum(o["hit"] for o in xs) / len(xs) / pred, 3) if pred else None
+
+
+def kalibre_oran(days, lo):
+    """BİLGİ amaçlı ikinci oran: kullanıcıya gösterilen (canlı düzeltilmiş) p'ye göre gerçek/iddia, evren İÇİ gözlemlerde. Kayıtlarda gün başına "pc" = {ad: kalibre p} varsa (tavan_daily.py yazar; eski kayıtlarda yok -> atlanır).
+    Aynı eşikler (p >= lo, >= 60 gözlem, >= 10 gün); yetmezse None. Alarm/uyarı durumu buna BAĞLI DEĞİLDİR (ham orana bağlıdır)."""
+    return oran_of([o for o in gozlemler(days) if not o["dis"]], "pc", lo)
+
+
+def p2_seri(rows, esik=P2_ESIK):
+    """Terfi kuralı için: en son günden geriye, art arda kaç gün p2 oranı >= esik ve ham orandan iyi (1'e daha yakın). rows: [{"d", "p2", "ham"}] artan tarih."""
+    n = 0
+    for r in reversed(rows):
+        p2, ham = r.get("p2"), r.get("ham")
+        if p2 is None or ham is None or p2 < esik or abs(p2 - 1) >= abs(ham - 1):
+            break
+        n += 1
+    return n
 
 
 def drift(live, lo, label, onceki=None):
     """Son 30 çözülmüş gün: p >= lo olan tahminlerde iddia / gerçek. res satırı: [ad, p, tavan(0/1), ...].
-    Durum HAM orana (kayıtlı model olasılığı) bağlıdır; 'kalibre_oran' yalnız bilgi. Örnek yetersizse durum 'olcum': önceki durum 'onceki' alanında taşınır."""
+    Durum HAM orana (kayıtlı model olasılığı) ve EVREN İÇİ gözlemlere bağlıdır (günde 'dis' listesi varsa evren dışı adaylar durum hesabına girmez); 'oran_dis' (evren dışı), 'kalibre_oran' ve 'oran_p2' (gölge) yalnız bilgi.
+    Örnek yetersizse durum 'olcum': önceki durum 'onceki' alanında taşınır."""
     days = [d for d in ((live or {}).get("days") or []) if d.get("res")][-30:]
-    xs = [x for d in days for x in d["res"] if x[1] >= lo]
-    nd = len({d.get("d") for d in days if any(x[1] >= lo for x in d["res"])})
+    obs = gozlemler(days)
+    ici = [o for o in obs if not o["dis"]]
+    xs = [o for o in ici if o["pm"] >= lo]
+    nd = len({o["d"] for o in xs})
     kal = kalibre_oran(days, lo)
+    o_p2 = oran_of(ici, "p2", lo)
+    o_dis = oran_of([o for o in obs if o["dis"]], "pm", lo, 30, 5)      # evren dışı: daha az gözlem olur, gevşek eşik (bilgi)
+    n_dis = sum(1 for o in obs if o["dis"] and o["pm"] >= lo)
+    bilgi = {"kalibre_oran": kal, "oran_p2": o_p2, "oran_dis": o_dis, "n_ici": len(xs), "n_dis": n_dis}
     if len(xs) < 60 or nd < 10:
-        return {"id": label, "durum": "olcum", "onceki": onceki, "kalibre_oran": kal, "ayr": f"ölçülemedi (önceki: {DURUM_TR.get(onceki, 'yok')}); örnek yetersiz ({len(xs)} gözlem / {nd} gün; en az 60 / 10)"}
-    pred = sum(x[1] for x in xs) / len(xs)
-    real = sum(1 for x in xs if x[2]) / len(xs)
+        return {"id": label, "durum": "olcum", "onceki": onceki, **bilgi, "ayr": f"ölçülemedi (önceki: {DURUM_TR.get(onceki, 'yok')}); örnek yetersiz ({len(xs)} gözlem / {nd} gün; en az 60 / 10)"}
+    pred = sum(o["pm"] for o in xs) / len(xs)
+    real = sum(o["hit"] for o in xs) / len(xs)
     r = real / pred if pred else None
     if r is not None and (r < ORAN_ALARM_LO or r > ORAN_ALARM_HI):
         durum = "alarm"
@@ -147,8 +181,9 @@ def drift(live, lo, label, onceki=None):
         durum = "uyari"      # histerezis: toparlanma oran 0,85'i aşana kadar onaylanmaz
     else:
         durum = "tamam"
-    return {"id": label, "durum": durum, "oran": round(r, 3) if r is not None else None, "kalibre_oran": kal,
-            "ayr": f"son {len(days)} günde iddia %{pred * 100:.0f}, gerçek %{real * 100:.0f} (oran {r:.2f}; {len(xs)} gözlem)" + (f"; kalibre oran {kal:.2f}" if kal is not None else "")}
+    return {"id": label, "durum": durum, "oran": round(r, 3) if r is not None else None, **bilgi,
+            "ayr": f"son {len(days)} günde iddia %{pred * 100:.0f}, gerçek %{real * 100:.0f} (oran {r:.2f}; {len(xs)} gözlem" + (", yalnız evren içi" if n_dis else "") + ")" + (f"; kalibre oran {kal:.2f}" if kal is not None else "")
+                   + (f"; p2 oranı {o_p2:.2f}" if o_p2 is not None else "") + (f"; evren dışı oran {o_dis:.2f} ({n_dis} gözlem)" if o_dis is not None else "")}
 
 
 def compare():
@@ -177,6 +212,12 @@ def compare():
     prev = hist.get("alarm") or {}
     al = [drift(rd(HERE / "tavan_live.json"), 0.20, "tavan_bozulma", prev.get("tavan_bozulma")), drift(rd(HERE / "tavan_onset_live.json"), 0.12, "onset_bozulma", prev.get("onset_bozulma"))]
     hist["alarm"] = dict(prev)
+    ta = al[0]                          # gölge p2 terfi izi (yalnız tavan): günlük [p2 oranı, ham oran]; 10 gün üst üste >= 0,85 ve ham orandan iyiyse 'p2_terfi_uygun' (karar kullanıcıda)
+    ph = [r for r in hist.get("p2", []) if r.get("d") != today]
+    if ta.get("oran_p2") is not None and ta.get("oran") is not None:
+        ph.append({"d": today, "p2": ta["oran_p2"], "ham": ta["oran"]})
+    hist["p2"] = ph[-60:]
+    ta["p2_seri"] = p2_seri(hist["p2"]); ta["p2_terfi_uygun"] = ta["p2_seri"] >= P2_GUN
     for a in al:
         print(a["id"], a["durum"], a["ayr"])
         if a["durum"] != "olcum":          # ölçüm yetersizse önceki durum korunur

@@ -7,7 +7,9 @@ Neden böyle: tek hissenin yönü (yükselir/düşer) ileri doğrulamada şans d
 Çıktı: yon_model.json. Eğitim amaçlıdır; getiri vaadi değildir."""
 import json
 import sys
+import tempfile
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -86,7 +88,50 @@ def r4(x):
     return None if x is None or (isinstance(x, float) and np.isnan(x)) else round(float(x), 4)
 
 
+ATR_TAVAN = 6                    # D/F iddiaları ATR% > 6 hisselerde fazla iddialı (D: gerçek %68 vs iddia %83; F %54): ATR≤6 koşullu bantlar ayrıca yazılır (ham 'claims' korunur)
+
+
+def claim_rows(W, yc, thrs, atr_max=None):
+    """İddia bantları: p >= eşik olan örneklem dışı (iç içe kalibre) tahminlerde gerçek isabet. atr_max verilirse yalnız ATR% <= atr_max hisseler.
+    Güven aralığı: H günlük ufuk için kayan blok bootstrap (bitişik pencereler örtüşür; gün blokları değil H günlük bloklar)."""
+    S = W if atr_max is None else W[W.atr <= atr_max]
+    rows = []
+    for thr in thrs:
+        s = S[S.p >= thr]
+        if len(s) >= 100:
+            k = int(s[yc].sum())
+            row = {"thr": thr, "n": int(len(s)), "days": int(s.date.nunique()), "pred": r4(s.p.mean()), "real": r4(k / len(s)), "ci": T.cluster_ci(s.date, s[yc], block=H), "ciWilson": T.wilson(k, len(s))}
+            if atr_max is not None:
+                row["atrMax"] = atr_max
+            rows.append(row)
+    return rows
+
+
+def atr_deney(L, out, nested_min_n=5000, nested_min_pos=50, **wf):
+    """ÖLÇÜM (üretime ALINMAZ): mutlak ATR özellikleri (log ATR, log ATR²) D/F modellerine eklenirse ileri doğrulamada fark eder mi? Yalnız ham+iç içe kalibre AUC/Brier becerisi ve ATR≤6 iddia bandı;
+    yon_model.json / önbellek yazılmaz, sonuç `out` dosyasına gider. wf: walk_forward parametreleri (testte küçük örnek için)."""
+    L = L.copy(); L["lAtr"] = np.log(L.atr.clip(lower=0.05)); L["lAtr2"] = L.lAtr ** 2
+    res = {"atrTavan": ATR_TAVAN, "n": int(len(L)), "hedefler": {}}
+    for t in "DF":
+        yc = "y" + t; r = {}
+        for ad, feats in (("taban", FEATS), ("atrli", FEATS + ["lAtr", "lAtr2"])):
+            W = walk_forward(L, yc, feats, **wf)
+            if W is None:
+                continue
+            N, nested = T.nested_cal(W, yc, gap_days=9, min_n=nested_min_n, min_pos=nested_min_pos)
+            base = float(N[yc].mean()) if nested else float(W[yc].mean())
+            X = N if nested else W.assign(p=W.raw)
+            r[ad] = {"n": int(len(X)), "auc": r4(T.auc(X[yc], X.raw)), "brierSkillCal": r4(1 - float(np.mean((X.p - X[yc]) ** 2)) / float(np.mean((base - X[yc]) ** 2))),
+                     "claimsAtr6": claim_rows(X, yc, THR[t], ATR_TAVAN)}
+        if "taban" in r and "atrli" in r:
+            r["dAuc"] = r4(r["atrli"]["auc"] - r["taban"]["auc"]); r["dBrierSkillCal"] = r4(r["atrli"]["brierSkillCal"] - r["taban"]["brierSkillCal"])
+        res["hedefler"][t] = r
+    Path(out).write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return res
+
+
 def main(argv=None):
+    argv = list(argv or [])
     data, src = T.load()
     if not data:
         print("cache yok: yön modeli atlandı (mevcut model korunur)"); return 0
@@ -94,7 +139,12 @@ def main(argv=None):
     L = A[A[FEATS + ["fwd", "ex"]].notna().all(axis=1)].copy()
     if len(L) < 40000:
         print("yetersiz veri"); return 0
-    models, claims, extra = {}, {}, {}
+    if "--atr-deney" in argv:        # yalnız ölçüm: model/JSON yazılmaz (bkz. atr_deney); sonuç --out DOSYA (varsayılan: geçici klasör)
+        out = Path(argv[argv.index("--out") + 1]) if "--out" in argv else Path(tempfile.gettempdir()) / "yon_atr_deney.json"
+        r = atr_deney(L, out)
+        print("atr-deney ->", out, {t: (x.get("dAuc"), x.get("dBrierSkillCal")) for t, x in r["hedefler"].items()})
+        return 0
+    models, claims, claims_atr, extra = {}, {}, {}, {}
     for t in "ADF":
         yc = "y" + t
         W = walk_forward(L, yc, FEATS)
@@ -112,13 +162,9 @@ def main(argv=None):
         base = float(W[yc].mean())
         mu, sd = L[FEATS].mean().to_numpy(), L[FEATS].std().replace(0, 1).to_numpy()
         b = T.fit_logit((L[FEATS].to_numpy() - mu) / sd, L[yc].to_numpy(), l2=50.0)
-        rows = []
-        for thr in THR[t]:
-            s = W[W.p >= thr]
-            if len(s) >= 100:
-                k = int(s[yc].sum())
-                rows.append({"thr": thr, "n": int(len(s)), "days": int(s.date.nunique()), "pred": r4(s.p.mean()), "real": r4(k / len(s)), "ci": T.cluster_ci(s.date, s[yc]), "ciWilson": T.wilson(k, len(s))})
-        claims[t] = rows
+        claims[t] = claim_rows(W, yc, THR[t])
+        if t in "DF":
+            claims_atr[t] = claim_rows(W, yc, THR[t], ATR_TAVAN)
         b_cal = float(np.mean((W.p - W[yc]) ** 2)); b_base = float(np.mean((base - W[yc]) ** 2))
         # Alan adları tavan_model/tavan_onset ile aynı: brierSkill = HAM (tüm ör. dışı örnek), brierSkillCal = iç içe kalibre, brierRawNested = ham, iç içe örnekte. brier/brierBase = gösterilen (kalibre) p.
         models[t] = {"label": TARGETS[t], "base": r4(base), "auc": auc_raw, "brier": r4(b_cal), "brierBase": r4(b_base), "aucByYear": yrs,
@@ -134,7 +180,7 @@ def main(argv=None):
                              "worst5abs": r4((W.sort_values("p").groupby("date").head(5).fwd_o - 0.5).mean())}
             h = W.date.median(); extra["top5half"] = [{"abs": r4((x.fwd_o - 0.5).mean()), "ex": r4(x.ex.mean())} for x in (d5[d5.date <= h], d5[d5.date > h])]
     rep = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "dataTo": str(A.date.max())[:10], "source": src, "stocks": int(A.name.nunique()), "days": int(A.date.nunique()), "rows": int(len(L)),
-           "horizon": H, "minTl": MIN_TL, "feats": FEATS, "labels": LABEL, "models": models, "claims": claims, **extra,
+           "horizon": H, "minTl": MIN_TL, "feats": FEATS, "labels": LABEL, "models": models, "claims": claims, "atrTavan": ATR_TAVAN, "claimsAtr": claims_atr, **extra,
            "note": "Ufuk: 5 işlem günü (kapanıştan kapanışa). A = aynı gün likit evren ortalamasını yenme; D = %5'ten fazla düşmeme; F = ±%8 içinde. İleri doğrulamalı lojistik + izotonik kalibrasyon. Tek hissenin yönü şans düzeyindedir (AUC 0,50); yüksek olasılıklı ifadeler yön değil kayıp/aralık ifadeleridir. 'top5' = ertesi açılıştan al, 5 işlem günü sonra kapanışta sat, maliyet %0,5 düşülmüş. Eğitim amaçlıdır."}
     OUT.write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(json.dumps({k: rep[k] for k in ("dataTo", "stocks", "days", "rows", "claims", "top5", "top5half")}, ensure_ascii=False))

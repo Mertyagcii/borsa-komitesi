@@ -304,6 +304,14 @@ body.kp{background:radial-gradient(1100px 520px at 50% -8%,rgba(18,184,134,.13) 
 
 .arena td,.arena th{padding:5px 9px;font-size:12.8px;text-align:right;white-space:nowrap}.arena td:nth-child(-n+2),.arena th:nth-child(-n+2){text-align:left}
 .rbar{display:inline-block;width:70px;height:8px;background:var(--panel2);border-radius:4px;vertical-align:middle;position:relative;overflow:hidden}.rbar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent2)}.rbar b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mute)}
+.xc{position:relative;border-radius:22px;border:1px solid rgba(255,255,255,.08);padding:10px 12px 8px;background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 70%);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 22px 36px -26px rgba(0,0,0,.9);min-width:0}
+[data-theme=light] .xc{background:#fff;border-color:rgba(0,0,0,.09);box-shadow:0 14px 26px -22px rgba(0,0,0,.3)}
+.xc-bar{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.xc-bar::-webkit-scrollbar{display:none}.xc-g{display:flex;gap:4px;flex:none;padding-right:10px;border-right:1px solid var(--line)}.xc-g:last-child{border:0}
+.xc-p{flex:none;border:0;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;background:rgba(128,134,146,.14);color:var(--text);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.xc-p i{width:8px;height:8px;border-radius:50%;display:inline-block;opacity:.4}.xc-p.on i{opacity:1}
+.xc-p.on{background:var(--accent);color:#10170a}[data-theme=light] .xc-p.on{color:#fff}
+.xc-info{font-size:12px;color:var(--mute);min-height:34px;line-height:1.55;padding:2px 2px 4px;font-variant-numeric:tabular-nums}.xc-info b{color:var(--text)}.xc-info span{margin-right:6px;white-space:nowrap}
+.xc-cv{display:block;cursor:crosshair;border-radius:12px;-webkit-user-select:none;user-select:none}
 .lvtog{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0;font-size:13px}.lvtog label{display:flex;gap:5px;align-items:center}
 .dbt{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}.dbt i{display:block}.dbt .a{background:var(--up)}.dbt .t{background:var(--mute);opacity:.5}.dbt .s{background:var(--down)}
 .dbline{padding:3px 0;font-size:13px}.dbline.bull{border-left:3px solid var(--up);padding-left:8px}.dbline.bear{border-left:3px solid var(--down);padding-left:8px;margin-left:14px}
@@ -679,6 +687,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
   .tw{-webkit-overflow-scrolling:touch}
 }
 
+.dis-tag{display:inline-block;font-size:10.5px;line-height:1.35;color:var(--mute);border:1px dashed var(--mute);border-radius:6px;padding:0 5px;margin-left:4px;font-weight:500;white-space:normal;vertical-align:middle}.shock-n{font-size:12px;color:var(--mute);margin:6px 0}
 </style>
 </head>
 <body>
@@ -710,7 +719,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
         <a data-view="halkaarz"><i data-ico="award"></i>Halka Arz</a>
         <a data-view="karsilastir"><i data-ico="columns"></i>Karşılaştır</a>
         <a data-view="favoriler"><i data-ico="star"></i>Favoriler</a>
-        <a data-view="grafik"><i data-ico="bars"></i>Grafik &amp; Göstergeler</a>
+        <a data-view="grafik"><i data-ico="bars"></i>Grafik</a>
         <div class="nav-sub">Kanıt</div>
         <a data-view="karne"><i data-ico="award"></i>Komite Karnesi</a>
         <a data-view="seffaflik"><i data-ico="shield"></i>Şeffaflık Panosu</a>
@@ -1235,7 +1244,7 @@ function candCards(results) {
   $("candSort").innerHTML = CAND_SORT.map(([k, n, d]) => `<button class="m-pill ${sortKey === k ? "on" : ""}" data-csort="${k}" data-cdir="${d}">${n}${sortKey === k ? (sortDir > 0 ? " ▲" : " ▼") : ""}</button>`).join("");
   box.innerHTML = results.length ? results.map(([s, r]) => { const lk = labKey(r.score), col = CAND_COL[lk];
     return `<div class="m-card cand" data-cn="${esc(s.name)}"><div style="display:flex;align-items:center;gap:12px"><div class="cand-ic" style="background:${col}">${esc(s.name.slice(0, 3))}</div><div style="flex:1;min-width:0"><div class="m-h" style="display:flex;align-items:center;gap:6px"><span class="star ${FAVS.has(s.name) ? "on" : ""}" data-fav="${esc(s.name)}" title="Favori">${FAVS.has(s.name) ? "★" : "☆"}</span>${esc(s.name)}</div><div class="m-sub cand-nm">${esc(s.description || "")}</div></div><div style="text-align:right"><div class="m-h">${fmt(s.close)}</div><div class="${sign(s.change)}" style="font-size:13px;font-weight:700">${s.change > 0 ? "+" : ""}${fmt(s.change)}%</div></div></div>
-      <div class="cand-row">${badge(r.score)}<span class="m-pill">RS ${fmt(s.rs, 0)}</span>${cheapBadge(s)}</div>
+      <div class="cand-row">${badge(r.score)}<span class="m-pill">RS ${fmt(s.rs, 0)}</span>${cheapBadge(s)}<span class="m-pill" data-chart="${esc(s.name)}" title="Grafiği aç" style="margin-left:auto;cursor:pointer">📈 Grafik</span></div>
       <div class="cand-row">${chipsOf(r)}<span class="m-sub" style="margin-left:auto">${mtfCell(s)}</span></div>
       <div class="m-sub">52h zirve ${fmt(s.dist52, 1)}% · alt banda ${fmt(s.bbDist)}% · RSI ${fmt(s.rsi, 0)}</div>${candXp(s, r)}</div>`; }).join("")
     : '<div class="m-sub" style="padding:18px">Kriterlere uyan hisse yok. Filtreleri gevşetmeyi deneyin.</div>';
@@ -2040,6 +2049,14 @@ document.addEventListener("click", e => { if (view === "kalite" && e.target.clos
 const PLAN_TABS = [["haftalik", "Haftalık", 5], ["gunluk", "Günlük", 1], ["aylik", "Aylık", 21], ["yillik", "Yıllık", 252], ["tavan", "🚀 Tavan", 1], ["guvenli", "🎯 Risk bandı", 5], ["ders", "Ders Defteri", 5]];
 let GKAR = null;
 let planTab = store.get("planTab", "haftalik"), VALEVAL = null, TAVT = null, TAVM = null, TAVL = null, ONSM = null, ONST = null, ONSL = null, YONM = null, YONT = null, YONL = null, DERS = null;
+/* ---- Evren dışı tavan adayları, ATR ≤ %6 koşulu, piyasa şoku uyarısı ---- */
+const DIS_TAG = '<span class="dis-tag" title="Eğitim evreninde olmayan (daha küçük) hisse: model bu türde doğrulanmadı">model evreni dışı: olasılık daha belirsiz</span>';
+const inFirst = rows => rows.filter(r => !r.dis).concat(rows.filter(r => r.dis)); /* sıra korunur; evren dışılar sona */
+const atrT = () => (YONM && YONM.atrTavan) || 6;
+const calmRows = rows => rows.filter(r => r.atr != null && r.atr <= atrT());
+const yClaims = () => (YONM && YONM.claimsAtr && Object.keys(YONM.claimsAtr).length ? YONM.claimsAtr : YONM && YONM.claims) || {};
+const atrNote = () => `Oynak hisse (ATR > %${atrT()}): bu iddia geçerli değil; bu hisseler "düşmez" listelerinden çıkarıldı.`;
+const shockNote = () => { const k = YONM && YONM.sok; return k && k.isabet != null ? `Endeks 5 günde %${fmt((k.esik || 0.04) * 100, 0)}'ten fazla düşerse bu iddialar ciddi biçimde zayıflar (geçmişte isabet %${fmt(k.isabet * 100, 0)}'e indi).` : "Endeks 5 günde %4'ten fazla düşerse bu iddialar ciddi biçimde zayıflar."; };
 const ONS_EV = {bedelsiz: "bedelsiz", ihale: "ihale/sözleşme", ozel_durum: "özel durum açıklaması", devre_kesici: "devre kesici", pay_ihrac: "pay ihracı", temettu: "temettü", geri_alim: "geri alım", bilanco: "bilanço", dava: "dava/ceza", pay_satis: "pay satışı", bedelli: "bedelli artırım", tedbir: "tedbir/işlem yasağı"};
 const onsBand = p => { const B = (ONSM && ONSM.bands) || []; return B.find(b => p >= b.lo && p < b.hi) || B[B.length - 1] || null; };
 /* ---- Tavan adayları (tavan_model.py haftalık eğitim, tavan_daily.py günlük puanlama; kural: kapanışta bilinenlerle "bir sonraki seansta tavan" olasılığı) ---- */
@@ -2064,7 +2081,7 @@ const tavRank = p => p >= 0.2 && tavRankOnly() ? '<span class="rd-pill" title="C
 function tavanLine(s) { // hisse arayınca Kokpit ve yan panelde: yalnız anlamlı olasılıkta (≥ %5) gösterilir
   const r = TAVT && TAVT.rows && TAVT.rows.find(x => x.n === s.name); if (!r || r.p < 0.05) return "";
   const b = tavBand(r.pm != null ? r.pm : r.p);
-  return `<div class="kpcard" style="margin:0 0 16px"><div class="kpl">🚀 Tavan olasılığı (bir sonraki seans, kapanışa göre)</div><div><b class="${r.p >= 0.2 ? "up" : ""}" style="font-size:18px">${tavP(r.p, 1)}</b>${tavRank(r.p)} <span class="kps">tahmin (taban oran ${tavPct(TAVM && TAVM.baseRate, 1)})${b ? ` · model bandında geçmişte gerçekleşen ${tavPct(b.ci[0], 0)}–${tavPct(b.ci[1], 0)} (${fmt(b.n, 0)} vaka)` : ""}</span></div>
+  return `<div class="kpcard" style="margin:0 0 16px"><div class="kpl">🚀 Tavan olasılığı (bir sonraki seans, kapanışa göre)</div><div><b class="${r.p >= 0.2 && !r.dis ? "up" : ""}" style="font-size:18px${r.dis ? ";opacity:.55" : ""}">${tavP(r.p, 1)}</b>${r.dis ? " " + DIS_TAG : ""}${tavRank(r.p)} <span class="kps">tahmin (taban oran ${tavPct(TAVM && TAVM.baseRate, 1)})${b ? ` · model bandında geçmişte gerçekleşen ${tavPct(b.ci[0], 0)}–${tavPct(b.ci[1], 0)} (${fmt(b.n, 0)} vaka)` : ""}</span></div>
     <div class="kps" style="margin-top:6px">${r.streak ? `Tavan serisi: ${r.streak}. gün. ` : ""}${b ? `<b>Risk:</b> tavan kapanışında hisse alınamaz; ertesi açılışta kilit olasılığı ${tavPct(b.lock, 0)}, ertesi gün taban kapatma olasılığı ${tavPct(b.taban, 0)}. ` : ""}Bu bir ${TAV_WATCH}. <a href="#plan" data-go="plan" data-plan="tavan">Tavan adayları →</a></div></div>`;
 }
 function tavanLiveStats() { // tavan_live.json: kayıt günü ertesi gün gerçekle skorlanmış tahminler, banda göre
@@ -2086,10 +2103,10 @@ function planTavanHtml() {
   let today;
   if (!TAVT || !TAVT.rows) today = `<h3 style="margin:14px 0 4px">Bir sonraki seans için adaylar</h3><p class="mute">Günlük tahmin henüz üretilmedi: model her işlem gününde kapanış verisi geldikten sonra bir kez çalışır (ilk çalışma bir sonraki kapanıştan sonra).</p>`;
   else {
-    const rows = TAVT.rows.filter(r => r.p >= 0.05).slice(0, 40);
+    const rows = inFirst(TAVT.rows.filter(r => r.p >= 0.05)).slice(0, 40);
     today = `<h3 style="margin:14px 0 4px">Bir sonraki seans için adaylar <span class="mute" style="font-weight:400">(${esc(TAVT.asof)} kapanışına göre · ${rows.length} hisse ≥ %5)</span></h3><p class="note"><b>İzleme listesi, alım sinyali değil.</b> Olasılığı yüksek hisseyi almak kazandırmaz (aşağıdaki "açılıştan kapanışa" sütununa bakın).</p>
     ${TAVT.tavanToday && TAVT.tavanToday.length ? `<p class="note"><b>${esc(TAVT.asof)} günü tavan kapatanlar (${TAVT.tavanToday.length}):</b> ${TAVT.tavanToday.map(t => `<span class="pill" data-x="${esc(t.n)}">${esc(t.n)}${t.pPrev != null ? ` <span class="kps">dünkü tahminimiz ${tavP(t.pPrev, 0)}</span>` : ""}</span>`).join(" ")}</p>` : ""}
-    ${rows.length ? `<div class="tw" style="max-height:none"><table class="arena"><thead><tr><th>#</th><th style="text-align:left">Hisse</th><th>Fiyat</th><th title="Kalibre edilmiş olasılık">Tavan olasılığı</th><th title="Düzeltilmemiş model olasılığının geçmiş testte gerçekleşen oranı (%95 aralık)">Model bandı: geçmişte gerçekleşen</th><th style="text-align:left">Neden yüksek?</th><th style="text-align:left">Risk</th></tr></thead><tbody>${rows.map((r, i) => { const b = tavBand(r.pm != null ? r.pm : r.p); return `<tr data-x="${esc(r.n)}" style="cursor:pointer"><td>${i + 1}</td><td style="text-align:left"><b>${esc(r.n)}</b>${r.ipo ? ' <span class="pill">yeni arz</span>' : ""}<span class="nm" style="display:block;font-size:11px;color:var(--mute)">${esc(r.d)}</span></td><td>${fmt(r.px)}<div class="kps ${sign(r.chg)}">${r.chg > 0 ? "+" : ""}${fmt(r.chg, 1)}%</div></td><td><b class="${r.p >= 0.2 ? "up" : ""}" style="font-size:15px">${tavP(r.p, 0)}</b>${tavRank(r.p)}</td><td class="mute">${b ? tavPct(b.ci[0], 0) + "–" + tavPct(b.ci[1], 0) : "–"}</td><td style="text-align:left;white-space:normal;font-size:12.5px">${(r.why || []).map(k => esc((TAVM.labels || {})[k] || k) + (k === "streak" && r.streak ? ` (${r.streak}. gün)` : k === "rvol" ? ` (${fmt(r.rvol, 1)}x)` : "")).join(" · ") || "–"}${r.tl < 50 ? `<div class="kps down">işlem hacmi küçük (${fmt(r.tl, 0)} mn TL/gün)</div>` : ""}</td><td style="text-align:left;white-space:normal;font-size:12.5px">${b ? `açılış kilidi ${tavPct(b.lock, 0)} · taban riski ${tavPct(b.taban, 0)} · tavan olmazsa ${b.cc_miss == null ? "–" : fmt(b.cc_miss, 1) + "%"}` : "–"}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="mute">%5'in üstünde olasılıklı aday yok.</p>`}`;
+    ${rows.length ? `<div class="tw" style="max-height:none"><table class="arena"><thead><tr><th>#</th><th style="text-align:left">Hisse</th><th>Fiyat</th><th title="Kalibre edilmiş olasılık">Tavan olasılığı</th><th title="Düzeltilmemiş model olasılığının geçmiş testte gerçekleşen oranı (%95 aralık)">Model bandı: geçmişte gerçekleşen</th><th style="text-align:left">Neden yüksek?</th><th style="text-align:left">Risk</th></tr></thead><tbody>${rows.map((r, i) => { const b = tavBand(r.pm != null ? r.pm : r.p); return `<tr data-x="${esc(r.n)}" style="cursor:pointer"><td>${i + 1}</td><td style="text-align:left"><b>${esc(r.n)}</b>${r.ipo ? ' <span class="pill">yeni arz</span>' : ""}${r.dis ? DIS_TAG : ""}<span class="nm" style="display:block;font-size:11px;color:var(--mute)">${esc(r.d)}</span></td><td>${fmt(r.px)}<div class="kps ${sign(r.chg)}">${r.chg > 0 ? "+" : ""}${fmt(r.chg, 1)}%</div></td><td${r.dis ? ' style="opacity:.55"' : ""}><b class="${r.p >= 0.2 && !r.dis ? "up" : ""}" style="font-size:15px">${tavP(r.p, 0)}</b>${tavRank(r.p)}</td><td class="mute">${b ? tavPct(b.ci[0], 0) + "–" + tavPct(b.ci[1], 0) : "–"}</td><td style="text-align:left;white-space:normal;font-size:12.5px">${(r.why || []).map(k => esc((TAVM.labels || {})[k] || k) + (k === "streak" && r.streak ? ` (${r.streak}. gün)` : k === "rvol" ? ` (${fmt(r.rvol, 1)}x)` : "")).join(" · ") || "–"}${r.tl < 50 ? `<div class="kps down">işlem hacmi küçük (${fmt(r.tl, 0)} mn TL/gün)</div>` : ""}</td><td style="text-align:left;white-space:normal;font-size:12.5px">${b ? `açılış kilidi ${tavPct(b.lock, 0)} · taban riski ${tavPct(b.taban, 0)} · tavan olmazsa ${b.cc_miss == null ? "–" : fmt(b.cc_miss, 1) + "%"}` : "–"}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="mute">%5'in üstünde olasılıklı aday yok.</p>`}`;
   }
   return `${planOnsetHtml()}${ev}${today}<h3 style="margin:14px 0 4px">Model doğru mu? <span class="mute" style="font-weight:400">(örneklem dışı kalibrasyon ve risk ölçümü)</span></h3>${cal}${live}
     <p class="note"><b>Neye göre tavan gidiyor?</b> Modelin öğrendikleri (etki sırasıyla): ${(TAVM.coef || []).filter(c => Math.abs(c.beta) >= 0.1).map(c => esc(c.label) + (c.beta < 0 ? " (ters)" : "")).join(", ")}. Yani tavan; oynak, küçük ve hafif likit hisselerde, o gün zaten hareketli ve hacmi artmış olanlarda ve yakın geçmişte tavan yapmış ("dikkat çeken") hisselerde yoğunlaşıyor; seri uzadıkça devam olasılığı artıyor. Araştırma da aynı yönde: Borsa İstanbul'da küçük, oynak ve hacimli hisselerin limit görme olasılığı yüksek, art arda limit kapatan hisseler bireysel yatırımcı ilgisini çekiyor. Borsa İstanbul tedbirleri (brüt takas, kredili işlem yasağı, açığa satış yasağı, tek fiyat) modelde yoktur ve aniden seriyi bozabilir.<br>
@@ -2135,14 +2152,14 @@ function yonLiveStats() { // yon_live.json: 5 işlem günü sonra gerçekle skor
   days.forEach(d => d.res.forEach(x => { if (x[4] != null) all.push({a: x[1], d: x[2], f: x[3], r: x[4], mk: d.mk}); }));
   const part = (key, lo, pick) => { const xs = all.filter(x => x[key] >= lo); return {n: xs.length, real: xs.length ? xs.filter(pick).length / xs.length : null, pred: xs.length ? xs.reduce((a, x) => a + x[key], 0) / xs.length : null}; };
   const top = days.map(d => d.res.filter(x => x[4] != null).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => ({r: x[4], mk: d.mk}))).flat();
-  const dT = (() => { const ts = ((YONM && YONM.claims || {}).D || []).map(c => c.thr); return ts.length ? Math.max(...ts) : 0.85; })();
+  const dT = (() => { const ts = ((yClaims()).D || []).map(c => c.thr); return ts.length ? Math.max(...ts) : 0.85; })();
   return {days: days.length, dT, d85: part("d", dT, x => x.r > -5), d90: part("d", 0.90, x => x.r > -5), f80: part("f", 0.80, x => Math.abs(x.r) <= 8), f85: part("f", 0.85, x => Math.abs(x.r) <= 8),
     top: {n: top.length, abs: top.length ? top.reduce((a, x) => a + x.r, 0) / top.length : null, ex: top.length ? top.reduce((a, x) => a + x.r - x.mk, 0) / top.length : null, beat: top.length ? top.filter(x => x.r > x.mk).length / top.length : null}};
 }
 function planYonHtml() {
   if (!YONM) return `<p class="mute">Beklenti/risk motoru henüz yüklenmedi (yon_model.json).</p>`;
-  const cl = (t, thr) => ((YONM.claims || {})[t] || []).find(c => c.thr === thr), pct1 = v => v == null ? "–" : "%" + fmt(v * 100, 1), M = YONM.models || {};
-  const claimRows = ["D", "F"].flatMap(t => ((YONM.claims || {})[t] || []).map(c => `<tr><td style="text-align:left">${t === "D" ? "5g'de %5'ten fazla düşmez" : "5g sonunda ±%8 içinde"}</td><td>p ≥ ${tavPct(c.thr, 0)}</td><td>${fmt(c.n, 0)}</td><td>${tavPct(c.pred, 1)}</td><td><b class="${c.real >= 0.8 ? "up" : ""}">${tavPct(c.real, 1)}</b> <span class="kps">(${tavPct(c.ci[0], 1)}–${tavPct(c.ci[1], 1)})</span></td></tr>`)).join("");
+  const cl = (t, thr) => (yClaims()[t] || []).find(c => c.thr === thr), pct1 = v => v == null ? "–" : "%" + fmt(v * 100, 1), M = YONM.models || {};
+  const claimRows = ["D", "F"].flatMap(t => (yClaims()[t] || []).map(c => `<tr><td style="text-align:left">${t === "D" ? "5g'de %5'ten fazla düşmez" : "5g sonunda ±%8 içinde"}${c.atrMax ? ` <span class="kps">(ATR ≤ %${c.atrMax})</span>` : ""}</td><td>p ≥ ${tavPct(c.thr, 0)}</td><td>${fmt(c.n, 0)}</td><td>${tavPct(c.pred, 1)}</td><td><b class="${c.real >= 0.8 ? "up" : ""}">${tavPct(c.real, 1)}</b> <span class="kps">(${tavPct(c.ci[0], 1)}–${tavPct(c.ci[1], 1)})</span></td></tr>`)).join("");
   const dec = (YONM.deciles || []).map(d => `<tr><td style="text-align:left">${d.q + 1}. dilim${d.q === 0 ? " (en düşük)" : d.q === 9 ? " (en yüksek)" : ""}</td><td>${fmt(d.n, 0)}</td><td>${tavPct(d.real, 1)}</td><td class="${sign(d.ex)}">${d.ex > 0 ? "+" : ""}${fmt(d.ex, 2)}%</td><td class="${sign(d.abs)}">${d.abs > 0 ? "+" : ""}${fmt(d.abs, 2)}%</td></tr>`).join("");
   const T5 = YONM.top5 || {}, H5 = YONM.top5half || [], YON_A = false /* piyasayı yenme (Yön A): ölçüldü, ayırt etme gücü yok; ekranda gösterilmez */, LS0 = yonLiveStats(), thinLive = LS0.d85.n < 100 || LS0.f80.n < 100;
   const ev = `<div class="card" style="background:var(--panel2);margin:8px 0"><b class="warn">Neden yön iddiası yok, bu sayfa neyi iddia ediyor?</b>
@@ -2151,11 +2168,12 @@ function planYonHtml() {
   let today;
   if (!YONT || !YONT.rows) today = `<p class="mute">Günlük tahmin henüz üretilmedi (her işlem günü kapanıştan sonra bir kez çalışır).</p>`;
   else {
-    const safe = YONT.rows.slice().sort((a, b) => b.pD - a.pD || b.pF - a.pF).filter(r => r.tl >= 30).slice(0, 25), best = YONT.rows.slice(0, 15), worst = YONT.rows.slice().sort((a, b) => a.pA - b.pA).slice(0, 10), YA = YON_A;
+    const safe = calmRows(YONT.rows.slice().sort((a, b) => b.pD - a.pD || b.pF - a.pF)).filter(r => r.tl >= 30).slice(0, 25), nVol = YONT.rows.filter(r => r.tl >= 30 && r.atr != null && r.atr > atrT()).length, best = YONT.rows.slice(0, 15), worst = YONT.rows.slice().sort((a, b) => a.pA - b.pA).slice(0, 10), YA = YON_A;
     const tr = r => `<tr data-x="${esc(r.n)}" style="cursor:pointer"><td style="text-align:left"><b>${esc(r.n)}</b><span class="nm" style="display:block;font-size:11px;color:var(--mute)">${esc(r.d)}</span></td><td>${fmt(r.px)}<div class="kps ${sign(r.chg)}">${r.chg > 0 ? "+" : ""}${fmt(r.chg, 1)}%</div></td><td><b>${tavPct(r.pF, 0)}</b></td><td><b>${tavPct(r.pD, 0)}</b></td>${YA ? `<td class="${r.pA >= 0.5 ? "up" : r.pA < 0.4 ? "down" : ""}">${tavPct(r.pA, 0)}</td>` : ""}<td>%${fmt(r.atr, 1)}</td><td>${fmt(r.tl, 0)} mn</td></tr>`;
     const head = `<thead><tr><th style="text-align:left">Hisse</th><th>Fiyat</th><th title="5 işlem günü sonunda fiyatın bugünkü kapanışın ±%8'i içinde olma olasılığı">±%8 içinde</th><th title="5 işlem günü sonunda %5'ten fazla düşmüş olmama olasılığı">%5'ten fazla düşmez</th>${YA ? `<th title="Aynı gün likit evren ortalamasını yenme olasılığı (göreli; yön değil)">Piyasayı yener</th>` : ""}<th>ATR</th><th>İşlem/gün</th></tr></thead>`;
     today = `<h3 style="margin:14px 0 4px">Yüksek olasılıklı ifadeler <span class="mute" style="font-weight:400">(${esc(YONT.asof)} kapanışına göre · ${YONT.n} likit hisse · 5 işlem günü)</span></h3>
     <div class="tw" style="max-height:none"><table class="arena">${head}<tbody>${safe.map(tr).join("")}</tbody></table></div>
+    <p class="shock-n">${esc(atrNote())}${nVol ? ` (${nVol} hisse)` : ""} ${esc(shockNote())}</p>
     ${YA ? `<h3 style="margin:14px 0 4px">Piyasayı yenme olasılığı en yüksek 15 <span class="mute" style="font-weight:400">(göreli beklenti; mutlak getiri garantisi yok)</span></h3><div class="tw" style="max-height:none"><table class="arena">${head}<tbody>${best.map(tr).join("")}</tbody></table></div>
     <h3 style="margin:14px 0 4px">Kaçınma listesi: piyasayı yenme olasılığı en düşük 10</h3><div class="tw" style="max-height:none"><table class="arena">${head}<tbody>${worst.map(tr).join("")}</tbody></table></div>` : ""}`;
   }
@@ -2521,6 +2539,8 @@ const KARNE_WHY = {
   haber5: "Haber ve KAP olayı sonrası hisseler piyasayı yenmedi. Haber çoğu zaman fiyata önceden yansımış olabilir ya da başlıktan yön okunamıyor olabilir.",
   haber10: "10 günde de haber sonrası fark negatif. Haber etkisi hızla sönüyor olabilir; olay ile getiri arasında yön ilişkisi bulunamadı.",
   aralik5: "Fiyat aralığı iddiası yalnızca birkaç başlangıç gününden ölçüldü; hüküm vermek için erken. Hedef: gerçekleşen getirinin %80'inin aralığın içinde kalması.",
+  aralik126: "6 aylık aralık: pencereler çakışır; bağımsız pencere sayısı 30'dan azsa 'ölçülemedi' sayılır ve bekleyenlerde durur. Hedef: gerçekleşenin %80'i aralıkta.",
+  aralik252: "Yıllık aralık: bağımsız pencere sayısı 30'dan azsa 'ölçülemedi' sayılır ve bekleyenlerde durur. Birkaç yıl veri birikmeden hüküm verilmez.",
   tavan_devam: "Tavan olasılığı gerçekleşenden yüksek: aynı gün çok sayıda hissenin aday çıkması, düşen piyasada tavan sıklığının azalması ve modelin eski dönemin tavan sıklığını öğrenmiş olması bu farkı açıklayabilir.",
   tavan_onset: "Yüksek bantta iddia tuttu, düşük bantta (%12–22) aşırı iddialı. Küçük olasılıkları olduğundan büyük gösterme eğilimi olabilir.",
   yon_d: "İddia henüz az günde ölçüldü ve hisseler aynı günlerde birlikte hareket ediyor; birkaç sert düşüş günü sonucu tek başına bozabilir. Daha çok gün birikince netleşir.",
@@ -2539,7 +2559,7 @@ function karneItems(K, limit, order) { // tıklanınca açılan iddia kartları:
   if (limit) L = L.filter(x => x.c !== "wait").slice(0, limit);
   return L.map(x => { const ic = KARNE_ICON[x.c] || KARNE_ICON.wait, why = KARNE_WHY[x.id];
     return `<details class="m-it"><summary class="m-st"><div class="ic" style="background:${ic[0]};color:${ic[1]}">${anSvg(ic[2], 18)}</div><div style="flex:1;min-width:0">${esc(x.lab)}<div class="m-sub">${KARNE_CLS[x.c] || ""}</div></div><span class="m-chev">›</span></summary>
-      <div class="m-it-b">${x.line ? `<div><b>Sonuç:</b> ${esc(x.line)}</div>` : ""}${karneV(x) ? `<div><b>Hüküm:</b> ${esc(karneV(x))}</div>` : ""}${why ? `<div style="margin-top:6px"><b>Olası neden:</b> ${esc(why)}</div>` : '<div class="m-sub" style="margin-top:6px">Ayrıntı bir sonraki günlük güncellemeyle gelir.</div>'}</div></details>`; }).join("");
+      <div class="m-it-b">${x.line ? `<div><b>Sonuç:</b> ${esc(x.line)}</div>` : ""}${karneV(x) ? `<div><b>Hüküm:</b> ${esc(karneV(x))}</div>` : ""}${/evren dışı/.test(x.line || "") ? `<div class="m-sub" style="margin-top:6px">Evren dışı = eğitim evreninde olmayan küçük hisseler: ayrı hesaplanır, hükme girmez.</div>` : ""}${x.id === "yon_d" || x.id === "yon_f" || x.id === "aralik5" ? `<div class="m-sub" style="margin-top:6px">${esc(shockNote())}</div>` : ""}${why ? `<div style="margin-top:6px"><b>Olası neden:</b> ${esc(why)}</div>` : '<div class="m-sub" style="margin-top:6px">Ayrıntı bir sonraki günlük güncellemeyle gelir.</div>'}</div></details>`; }).join("");
 }
 function anGateDate(start, n) { // başlangıçtan n işlem günü sonrası (hafta sonu atlanır; tatiller hesaba katılmaz)
   if (!start) return ""; const d = new Date(start + "T12:00:00"); let k = 1; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k++; } return "~" + d.toLocaleDateString("tr-TR", {day: "numeric", month: "long"});
@@ -2559,9 +2579,9 @@ function anPlanHtml() { // ana sayfada sekmeli plan kartları: her kart tıklan�
   try {
     if (id === "gunluk" || id === "haftalik") items = planScan(id).slice(0, N).map(s => { const pl = scanPlan(s), ch = s.change;
       return card(s.name, esc(s.description || ""), `${ch > 0 ? "+" : ""}${fmt(ch, 1)}%`, ch < 0 ? "#ff8a8c" : "#c6f432", planWhy(id, s), `<div><b>Neden listede:</b> ${planWhy(id, s)}.</div>${pl.stop ? `<div><b>Plan:</b> giriş ${fmt(pl.entry, 2)} · stop ${fmt(pl.stop, 2)} · hedef ${fmt(pl.target, 2)} (risk 1R, hedef 2R)</div>` : ""}${scen(s, id === "haftalik" ? 5 : 1)}`); });
-    else if (id === "tavan") items = (note = TAV_WATCH_NOTE, TAVT && TAVT.rows ? TAVT.rows.filter(r => r.p >= 0.05).slice(0, N) : []).map(r => { const b = tavBand(r.pm != null ? r.pm : r.p); return card(r.n, esc(r.d || ""), tavP(r.p, 0), "#ff9f1c", `ham ${tavP(r.pm, 0)} · izleme listesi${r.tl < 50 ? " · işlem hacmi küçük" : ""} ${tavRank(r.p)}`, `<div><b>Neden yüksek:</b> ${esc(lblTav(r))}.</div>${b ? `<div><b>Senaryo:</b> tavan olursa kilitli kalma ${tavPct(b.lock, 0)}; olmazsa ortalama ${b.cc_miss == null ? "–" : fmt(b.cc_miss, 1) + "%"}; taban riski ${tavPct(b.taban, 0)}.</div>` : ""}<div class="m-sub">Aynı bantta geçmişte gerçekleşen: ${b ? tavPct(b.ci[0], 0) + "–" + tavPct(b.ci[1], 0) : "–"}.</div><div class="m-sub">${TAV_WATCH}.${tavRankOnly() ? " Olasılığı sıralama olarak okuyun." : ""}</div>`); });
-    else if (id === "onset") items = (note = TAV_WATCH_NOTE, ONST && ONST.rows ? ONST.rows.slice().sort((a, c) => c.p - a.p).slice(0, N) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.p, 0), "#8b5cf6", "3 işlem günü içinde tavan olasılığı", `<div><b>Neden:</b> ${esc((r.why || []).map(k => (ONSM && ONSM.labels && ONSM.labels[k]) || k).join(", ") || "birden çok zayıf işaretin birleşimi")}.</div><div class="m-sub">Kesin değil; alt bantlarda model geçmişte iddialı çıktı.</div>`));
-    else if (id === "dusmez") items = (YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD).slice(0, N) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.pD, 0), "#c6f432", "5 günde %5'ten fazla düşmeme olasılığı", `<div><b>Neden:</b> düşük oynaklıklı ve likit.${r.pF != null ? ` 5 gün sonunda ±%8 içinde kalma olasılığı ${tavPct(r.pF, 0)}.` : ""}</div><div class="m-sub">"Yükselir" demek değildir.</div>`));
+    else if (id === "tavan") items = (note = TAV_WATCH_NOTE, TAVT && TAVT.rows ? inFirst(TAVT.rows.filter(r => r.p >= 0.05)).slice(0, N) : []).map(r => { const b = tavBand(r.pm != null ? r.pm : r.p); return card(r.n, esc(r.d || ""), tavP(r.p, 0), r.dis ? "#8a8f98" : "#ff9f1c", `ham ${tavP(r.pm, 0)} · izleme listesi${r.tl < 50 ? " · işlem hacmi küçük" : ""}${r.dis ? " · model evreni dışı: olasılık daha belirsiz" : ""} ${tavRank(r.p)}`, `<div><b>Neden yüksek:</b> ${esc(lblTav(r))}.</div>${b ? `<div><b>Senaryo:</b> tavan olursa kilitli kalma ${tavPct(b.lock, 0)}; olmazsa ortalama ${b.cc_miss == null ? "–" : fmt(b.cc_miss, 1) + "%"}; taban riski ${tavPct(b.taban, 0)}.</div>` : ""}<div class="m-sub">Aynı bantta geçmişte gerçekleşen: ${b ? tavPct(b.ci[0], 0) + "–" + tavPct(b.ci[1], 0) : "–"}.</div><div class="m-sub">${TAV_WATCH}.${tavRankOnly() ? " Olasılığı sıralama olarak okuyun." : ""}</div>`); });
+    else if (id === "onset") items = (note = TAV_WATCH_NOTE, ONST && ONST.rows ? inFirst(ONST.rows.slice().sort((a, c) => c.p - a.p)).slice(0, N) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.p, 0), "#8b5cf6", "3 işlem günü içinde tavan olasılığı", `<div><b>Neden:</b> ${esc((r.why || []).map(k => (ONSM && ONSM.labels && ONSM.labels[k]) || k).join(", ") || "birden çok zayıf işaretin birleşimi")}.</div><div class="m-sub">Kesin değil; alt bantlarda model geçmişte iddialı çıktı.</div>`));
+    else if (id === "dusmez") items = (YONT && YONT.rows ? (note = esc(atrNote() + " " + shockNote()), calmRows(YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD)).slice(0, N)) : []).map(r => card(r.n, esc(r.d || ""), tavPct(r.pD, 0), "#c6f432", "5 günde %5'ten fazla düşmeme olasılığı", `<div><b>Neden:</b> düşük oynaklıklı ve likit.${r.pF != null ? ` 5 gün sonunda ±%8 içinde kalma olasılığı ${tavPct(r.pF, 0)}.` : ""}</div><div class="m-sub">"Yükselir" demek değildir.</div>`));
     else { const v = valueScreens(UNIVERSE), seen = new Set(); items = [...v.both, ...v.book, ...v.fair].filter(r => !seen.has(r.s.name) && seen.add(r.s.name)).slice(0, N).map(r => card(r.s.name, esc(r.s.description || ""), `%${fmt(r.disc, 0)}`, "#c6f432", `PD/DD ${fmt(r.pb, 2)} · ROE %${fmt(r.roe, 0)} · model değerinin altı`, `<div><b>Neden listede:</b> kârlı, ROE yüksek, borcu düşük; defter ya da model değerinin altında (PD/DD ${fmt(r.pb, 2)}, ROE %${fmt(r.roe, 0)}${r.disc != null ? ", model değerinin %" + fmt(r.disc, 0) + " altı" : ""}).</div><div class="m-sub">Değer tuzağı olabilir; alım sinyali değildir.</div>`)); note = "Alım sinyali değil."; }
   } catch (e) { items = []; }
   const g = AN_PLAN_GO[id], go = `<a data-go="${g[0]}" data-plan="${g[1]}" style="cursor:pointer;color:var(--mute);font-size:13px">tümü →</a>`;
@@ -2582,8 +2602,8 @@ function renderAna() {
   if (!UNIVERSE.length) { b.innerHTML = '<div class="m-root"><div class="m-main"><div class="m-card">Veri yükleniyor…</div></div></div>'; return; }
   if (!PORT && !renderAna.req) { renderAna.req = 1; Promise.resolve(loadPort()).then(() => { renderAna.req = 0; if (view === "ana" && PORT) renderAna(); }, () => { renderAna.req = 0; }); }
   const Z = PORT && PORT.p && PORT.p.zaman, buys = Z ? Z.orders.filter(o => o.side === "buy") : [];
-  const safe = (YONT && YONT.rows ? YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD) : []).slice(0, 3);
-  const tav = TAVT && TAVT.rows ? TAVT.rows.slice().sort((a, c) => c.p - a.p).slice(0, 3) : [], ons = ONST && ONST.rows ? ONST.rows.slice().sort((a, c) => c.p - a.p).slice(0, 3) : [];
+  const safe = (YONT && YONT.rows ? calmRows(YONT.rows.filter(r => r.tl >= 30).sort((a, c) => c.pD - a.pD)) : []).slice(0, 3);
+  const tav = TAVT && TAVT.rows ? inFirst(TAVT.rows.slice().sort((a, c) => c.p - a.p)).slice(0, 3) : [], ons = ONST && ONST.rows ? inFirst(ONST.rows.slice().sort((a, c) => c.p - a.p)).slice(0, 3) : [];
   let tl = null, ol = null; try { tl = tavanLiveStats(); } catch (e) { /* kayıt yok */ } try { ol = onsetLiveStats(); } catch (e) { /* kayıt yok */ }
   const agg = (rows, lo) => { const xs = (rows || []).filter(r => r.lo >= lo); const n = xs.reduce((a, r) => a + r.n, 0); return n ? {n, pred: xs.reduce((a, r) => a + r.pred * r.n, 0) / n, real: xs.reduce((a, r) => a + r.k, 0) / n} : null; };
   const tc = agg(tl && tl.rows, 0.2), oc = agg(ol && ol.rows, 0.12);
@@ -2615,7 +2635,7 @@ function renderAna() {
   const tt = (TAVT && TAVT.tavanToday) || [], ttHit = tt.filter(t => t.pPrev != null && t.pPrev >= 0.05).length;
   let alr = []; try { alr = computeAlerts().filter(a => a.sev >= 2); } catch (e) { /* uyarı üretilemedi */ }
   const cal3 = []; UNIVERSE.filter(u => u.ok && u.tl >= 20).forEach(u => { const e = u.nextEarn && u.nextEarn * 1000, d = u.exDiv && u.exDiv * 1000; if (e && e >= nowD - 864e5 && e <= nowD + 3 * 864e5) cal3.push([e, u.name, "bilanço"]); if (d && d >= nowD - 864e5 && d <= nowD + 3 * 864e5) cal3.push([d, u.name, "temettü"]); }); cal3.sort((a, c) => a[0] - c[0]);
-  const fp = x => (x > 0 ? "+" : "") + fmt(x, 1) + "%", nm3 = rs => rs.length ? rs.map(r => esc(r.n)).join(" · ") : "–";
+  const fp = x => (x > 0 ? "+" : "") + fmt(x, 1) + "%", nm3 = rs => rs.length ? rs.map(r => esc(r.n) + (r.dis ? " (evren dışı)" : "")).join(" · ") : "–";
   const bc = (i, col, ico, title, big, sub, xp) => `<div class="bt-card m-go" data-xk="1" style="--c:${col};--i:${i}"><div class="bt-row"><div class="bt-ic">${anSvg(ico, 22)}</div><div class="bt-t"><small>${title}</small><div class="bt-sub">${sub}</div></div><div class="bt-big">${big}</div></div><div class="m-xp">${xp}</div></div>`;
   const colLime = "#c6f432", colOrg = "#ff9f1c", colRed = "#ff5a5c", colVio = "#8b5cf6";
   const todayCards = [
@@ -2628,7 +2648,7 @@ function renderAna() {
     bc(0, colLime, "ok", "Yarının emirleri", buys.length ? buys.length + " AL" : "Yok", buys.length ? buys.slice(0, 3).map(o => esc(o.n)).join(" · ") + (buys.length > 3 ? " +" + (buys.length - 3) : "") : "emir yok", XP.emir),
     bc(1, colOrg, "bolt", "Tavan adayları", top(tav) || "–", nm3(tav) + (tav.length ? "<br>izleme listesi, alım sinyali değil" : ""), XP.tavan),
     bc(2, colVio, "star", "Tavan öncesi (3 gün)", top(ons) || "–", nm3(ons), XP.onset),
-    bc(3, colLime, "ok", "Risk bandı: düşmez", safe.length ? tavPct(safe[0].pD, 0) : "–", safe.length ? safe.map(r => esc(r.n) + " %" + Math.round(r.pD * 100)).join(" · ") : "tahmin yok", safe.length ? `5 günde %5'ten fazla düşmeme olasılığı en yüksekler: ${safe.map(r => anLk(r.n) + " %" + Math.round(r.pD * 100)).join(", ")}. "Yükselir" demek değildir.` : "Henüz tahmin yok."),
+    bc(3, colLime, "ok", "Risk bandı: düşmez", safe.length ? tavPct(safe[0].pD, 0) : "–", safe.length ? safe.map(r => esc(r.n) + " %" + Math.round(r.pD * 100)).join(" · ") : "tahmin yok", safe.length ? `5 günde %5'ten fazla düşmeme olasılığı en yüksekler: ${safe.map(r => anLk(r.n) + " %" + Math.round(r.pD * 100)).join(", ")}. "Yükselir" demek değildir. ${esc(atrNote())} ${esc(shockNote())}` : "Henüz tahmin yok."),
     bc(4, cal3.length ? colOrg : colLime, "cal", "Takvim (3 gün)", cal3.length || "Boş", cal3.length ? cal3.slice(0, 3).map(c => esc(c[1]) + " " + c[2]).join(" · ") : "bilanço/temettü yok", cal3.length ? cal3.map(c => `<div>${new Date(c[0]).toLocaleDateString("tr-TR", {day: "numeric", month: "long"})}: ${anLk(c[1])} ${c[2]}</div>`).join("") + `<div class="m-sub" style="margin-top:6px">Tarihler TradingView tahminidir.</div>` : "Likit hisselerde 3 gün içinde bilanço ya da temettü yok."),
     bc(5, colVio, "clk", "Gün içi karar kapısı", `${gd}/${gt}`, esc(g && g.karar ? ({tuttu: "Tuttu", tutmadi: "Tutmadı", uzat: "Uzatıldı"}[g.karar] || g.karar) : anGateDate(g && g.baslangic, gt)), XP.kapi)
   ].join("");
@@ -2874,7 +2894,7 @@ function ogTrust(h) {
   const recWarn = m.cov80Recent3m != null && h <= 21 && m.cov80Recent3m < 0.72;
   const rec = m.cov80Recent3m != null && h <= 21 ? ` <b>Son dönem:</b> son 6 ayda %${fmt(m.cov80Recent6m * 100, 0)}, son 3 ayda (${esc(m.recentFrom3m)} sonrası) %${fmt(m.cov80Recent3m * 100, 0)} tuttu (hedef %80).${m.aci ? ` Aralıklar <b>uyarlamalıdır</b>: sonuçlanan vakalardaki kaçırma oranına göre kendiliğinden genişler/daralır ve piyasa genelindeki ani oynaklık artışını hesaba katar (geriye dönük ölçümde son 3 ay kapsaması sabit yönteme göre %${fmt((m.cov80Fixed3m || 0) * 100, 0)} → %${fmt(m.cov80Recent3m * 100, 0)}); şokları önceden bilemez, yalnız hızlı uyum sağlar.` : ""}${m.covQ ? ` Üç aylık dilimlerde kapsama tarihte %${fmt(m.covQ.min * 100, 0)}–%${fmt(m.covQ.max * 100, 0)} arasında oynadı: "10 vakanın 8'i" uzun dönem ortalamasıdır, her dönem için değil; piyasa geneli şoklarda tüm hisseler birlikte hareket eder ve aralık dar kalır.` : ""}${recWarn ? " <b>Şu an aralıkların gerçekte daha dar kaldığı bir dönemdeyiz: bandı bir kademe daha geniş okuyun.</b>" : ""}` : "";
   const cls = m.confidence === "orta" && !recWarn ? "" : "down", bias = m.upReal != null && Math.abs(m.upReal - m.upPred) > 0.08 ? ` Dikkat: geçmişte hisselerin %${fmt(m.upReal * 100, 0)}'i bu ufukta yükseldi, model %${fmt(m.upPred * 100, 0)} diyordu (dönem boğa ağırlıklıydı; yön olasılığına güvenmeyin).` : "";
-  return `<div class="note ${cls}"><b>${OG_S[h]} aralığı ne kadar güvenilir?</b> Geçmişte "%80 aralık" kaba hâliyle vakaların %${fmt(m.cov80Raw * 100, 0)}'ini tuttu; ilk yarıdan seçilen ayarla ikinci yarıda (örneklem dışı) %${fmt(m.cov80Oos * 100, 0)} (hedef %80). %50'lik aralık ikinci yarıda %${fmt(m.cov50Oos * 100, 0)} (hedef %50). ${m.origins} deneme ≈ <b>${fmt(m.n_eff, 1)} bağımsız pencere</b> · güvenilirlik: <b>${esc(m.confidence)}</b>.${rec}${bias}</div>`;
+  return `<div class="note ${cls}"><b>${OG_S[h]} aralığı ne kadar güvenilir?</b> Geçmişte "%80 aralık" kaba hâliyle vakaların %${fmt(m.cov80Raw * 100, 0)}'ini tuttu; ilk yarıdan seçilen ayarla ikinci yarıda (örneklem dışı) %${fmt(m.cov80Oos * 100, 0)} (hedef %80). %50'lik aralık ikinci yarıda %${fmt(m.cov50Oos * 100, 0)} (hedef %50). ${m.origins} deneme ≈ <b>${fmt(m.n_eff, 1)} bağımsız pencere</b> · güvenilirlik: <b>${esc(m.confidence)}</b>.${rec}${bias} <span class="shock-n">${esc(shockNote())}</span></div>`;
 }
 function ogLive() {
   const L = FCLIVE, head = '<div class="kpcard" style="margin:12px 0"><div class="kpl">📒 Canlı karne: kaydettiğimiz tahminler gerçekleşenle kıyaslandı mı?</div>';
@@ -3195,64 +3215,191 @@ function sentimentHtml(s) {
 }
 document.addEventListener("change", e => { if (e.target.id !== "ovVote") return; AKD_VOTE = e.target.checked; store.set("akdVote", AKD_VOTE); toast(AKD_VOTE ? "Takas filtresi Akıllı Para oyuna katıldı" : "Takas filtresi yalnızca bilgi"); renderOzelVeri(); });
 
-/* ---------- Seviye grafiği: mum + Livermore seviyeleri + Simons sapma bantları ---------- */
+/* ---------- Kendi grafiğimiz (kütüphanesiz, tüm hisseler): mum + hacim + SMA + RSI/MACD + Livermore/Simons katmanları + plan seviyeleri ----------
+   Veri: charts/_index.json (ortak tarih ekseni + hisse listesi) ve hisse başına charts/<HİSSE>.json (chart_data.py; sütunlu, tamsayı, yalnız seçilen hisse yüklenir).
+   Son bar: dosya kapanıştan sonra günde bir kez yenilenir; seans içinde 15 dakikalık anlık veriden (açılış/yüksek/düşük/son/hacim) canlı bir bar eklenir. */
 let CANDLES = null;
 async function loadCandles() { if (CANDLES) return CANDLES; const o = await getJson("candles.json?t=" + Math.floor(Date.now() / 36e5)); if (o && o.dates && o.stocks) CANDLES = o; return CANDLES; }
-function lvDraw(id, s, opt) {
-  const cv = $(id), cd = CANDLES && CANDLES.stocks[s.name]; if (!cv || !cd) return null;
-  const D = levelsData(s, {...cd, dates: CANDLES.dates}); if (!D) return null;
-  opt = opt || {liv: true, sim: true};
-  const H = +cv.dataset.h || 300, {g, w} = setupCanvas(cv, H), N = Math.min(90, D.c.length), off = D.c.length - N, X = i => 44 + (i - off + 0.5) / N * (w - 56);
-  let lo = Math.min(...D.l.slice(off)), hi = Math.max(...D.h.slice(off));
-  if (opt.sim) D.sma20.slice(off).forEach((m, k) => { const sd = D.sd20[off + k]; if (m != null && sd != null) { lo = Math.min(lo, m - 2 * sd); hi = Math.max(hi, m + 2 * sd); } });
-  const span = hi - lo, lvls = opt.liv ? D.liv.filter(x => x.y >= lo - 0.3 * span && x.y <= hi + 0.3 * span) : [], outside = opt.liv ? D.liv.filter(x => !lvls.includes(x)) : [];
-  lvls.forEach(x => { lo = Math.min(lo, x.y); hi = Math.max(hi, x.y); }); const pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
-  const Y = v => H - 16 - (v - lo) / (hi - lo) * (H - 28), up = css("--up"), dn = css("--down"), mute = css("--mute"), warn = css("--warn"), acc = css("--accent2");
-  g.font = "11px system-ui"; g.lineWidth = 1;
-  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, y = Y(v); g.strokeStyle = alpha("--mute", 0.18); g.beginPath(); g.moveTo(40, y); g.lineTo(w - 4, y); g.stroke(); g.fillStyle = mute; g.fillText(fmt(v, v < 20 ? 2 : 1), 2, y + 4); }
-  if (opt.sim) { // ±1σ gölge, ±2σ kesikli, SMA20
-    g.beginPath(); let started = false; for (let i = off; i < D.c.length; i++) { if (D.sma20[i] == null) continue; const x = X(i), y = Y(D.sma20[i] + D.sd20[i]); started ? g.lineTo(x, y) : g.moveTo(x, y); started = true; }
-    for (let i = D.c.length - 1; i >= off; i--) { if (D.sma20[i] == null) continue; g.lineTo(X(i), Y(D.sma20[i] - D.sd20[i])); } g.closePath(); g.fillStyle = alpha("--accent2", 0.1); g.fill();
-    const ln = (fn, col, dash, lw) => { g.beginPath(); g.strokeStyle = col; g.lineWidth = lw || 1; g.setLineDash(dash || []); let on = false; for (let i = off; i < D.c.length; i++) { const v = fn(i); if (v == null) continue; on ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); on = true; } g.stroke(); g.setLineDash([]); };
-    ln(i => D.sma20[i] == null ? null : D.sma20[i] + 2 * D.sd20[i], alpha("--accent2", 0.7), [5, 4]); ln(i => D.sma20[i] == null ? null : D.sma20[i] - 2 * D.sd20[i], alpha("--accent2", 0.7), [5, 4]); ln(i => D.sma20[i], acc, [], 1.2);
+let XC_IDX = null; const XC_CACHE = {};
+const XC_MON = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"], XC_COL = {s20: "#f5c542", s50: "#5aa9ff", s200: "#b388ff"};
+async function xcIndex() { if (XC_IDX) return XC_IDX; const o = await getJson("charts/_index.json?t=" + Math.floor(Date.now() / 36e5), "default"); if (o && o.dates && o.stocks) XC_IDX = o; return XC_IDX; }
+function xcBuild(dates, o, h, l, c, v, dec) { return {dates, o, h, l, c, v, n: c.length, dec: dec || 2, live: false, ind: null}; }
+function xcDecode(f, axis) {
+  const n = f.c.length, o = [], h = [], l = [], c = [], v = []; let a = 0;
+  for (let i = 0; i < n; i++) {
+    a = i ? a + f.c[i] : f.c[i]; const oo = a + f.o[i], hh = Math.max(oo, a) + f.h[i], ll = Math.min(oo, a) - f.l[i];
+    c.push(Math.round(a) / f.k); o.push(Math.round(oo) / f.k); h.push(Math.round(hh) / f.k); l.push(Math.round(ll) / f.k); v.push(f.v[i] * f.vu);
   }
-  const bw = Math.max(1.5, (w - 56) / N * 0.62);
-  for (let i = off; i < D.c.length; i++) { const x = X(i), col = D.c[i] >= D.o[i] ? up : dn; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(x, Y(D.h[i])); g.lineTo(x, Y(D.l[i])); g.stroke(); const y1 = Y(Math.max(D.o[i], D.c[i])), y2 = Y(Math.min(D.o[i], D.c[i])); g.fillRect(x - bw / 2, y1, bw, Math.max(1, y2 - y1)); }
-  if (opt.sim) D.marks.filter(m => m.i >= off).forEach(m => { const x = X(m.i), y = m.z > 0 ? Y(D.h[m.i]) - 6 : Y(D.l[m.i]) + 6; g.fillStyle = m.z > 0 ? warn : acc; g.beginPath(); m.z > 0 ? (g.moveTo(x, y + 4), g.lineTo(x - 3.5, y - 3), g.lineTo(x + 3.5, y - 3)) : (g.moveTo(x, y - 4), g.lineTo(x - 3.5, y + 3), g.lineTo(x + 3.5, y + 3)); g.closePath(); g.fill(); });
-  if (opt.liv) {
-    const colOf = k => k === "pivot" ? up : k === "stop" ? dn : k === "hi" ? warn : mute;
-    lvls.forEach(x => { g.strokeStyle = colOf(x.kind); g.lineWidth = 1.2; g.setLineDash(x.kind === "ma" ? [2, 3] : [7, 4]); g.beginPath(); g.moveTo(40, Y(x.y)); g.lineTo(w - 4, Y(x.y)); g.stroke(); g.setLineDash([]); g.fillStyle = colOf(x.kind); g.textAlign = "right"; g.fillText(`${x.label} ${fmt(x.y, x.y < 20 ? 2 : 1)}`, w - 6, Y(x.y) - 3); g.textAlign = "left"; });
-    const T = D.trend; g.strokeStyle = D.trend.slopePct >= 0 ? up : dn; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X(T.from), Y(T.y0)); g.lineTo(X(D.c.length - 1), Y(T.y1)); g.stroke();
-  }
-  return {bars: N, levels: lvls.map(x => x.label), outside: outside.map(x => x.label), zNow: D.zNow, trendPct: D.trend.slopePct, marks: D.marks.length, D};
+  return xcBuild(axis.slice(f.d0, f.d0 + n), o, h, l, c, v, f.k >= 1000 ? 3 : 2);
 }
-function lvInfoHtml(s) {
-  const cd = CANDLES && CANDLES.stocks[s.name]; if (!cd) return "";
-  const D = levelsData(s, {...cd, dates: CANDLES.dates}); if (!D) return "";
-  const np = D.pivotNear, z = D.zNow, lvl = D.liv.filter(x => x.kind !== "ma");
-  const outs = D.liv.filter(x => x.y < D.l.slice(-90).reduce((a, b) => Math.min(a, b), Infinity) * 0.7 || x.y > D.h.slice(-90).reduce((a, b) => Math.max(a, b), 0) * 1.4);
+async function xcLoad(sym) { // {D} | {err: "indeks"|"yok"|"kisa"}
+  if (XC_CACHE[sym]) return XC_CACHE[sym];
+  const ix = await xcIndex(); if (!ix) return {err: "indeks"};
+  if (!ix.stocks[sym]) return {err: "yok"};
+  const f = await getJson("charts/" + encodeURIComponent(sym) + ".json?t=" + Math.floor(Date.now() / 36e5), "default"); if (!f || !f.c) return {err: "yok"};
+  const D = xcDecode(f, ix.dates); if (D.n < 20) return {err: "kisa"};
+  return XC_CACHE[sym] = {D, generated: ix.generated};
+}
+function xcLive(D, s) { // seans içi: dosyada henüz olmayan bugünün barını anlık veriden ekle (hafta sonu/tatil tekrarını eler)
+  if (!s || !(s.open > 0 && s.close > 0 && s.hi > 0 && s.lo > 0) || typeof DATA === "undefined" || !DATA.generated) return D;
+  const gd = String(DATA.generated).slice(0, 10), last = D.dates[D.n - 1], wd = new Date(gd + "T12:00:00").getDay();
+  if (!(gd > last) || wd === 0 || wd === 6) return D;
+  const pc = D.c[D.n - 1], pv = D.v[D.n - 1]; if (Math.abs(s.open - D.o[D.n - 1]) < 1e-6 && Math.abs(s.close - pc) < 1e-6 && Math.abs((s.volume || 0) - pv) <= Math.max(pv * 0.003, 1)) return D; /* seans öncesi/tatil: anlık veri hâlâ son işlem gününün aynısı */
+  const E = xcBuild(D.dates.concat(gd), D.o.concat(s.open), D.h.concat(Math.max(s.hi, s.open, s.close)), D.l.concat(Math.min(s.lo, s.open, s.close)), D.c.concat(s.close), D.v.concat(s.volume || 0), D.dec); E.live = true; return E;
+}
+function xcSma(a, k) { const o = new Array(a.length).fill(null); let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= k) s -= a[i - k]; if (i >= k - 1) o[i] = s / k; } return o; }
+function xcEma(a, k) { const o = new Array(a.length).fill(null), m = 2 / (k + 1); let e = null; for (let i = 0; i < a.length; i++) { if (i === k - 1) e = a.slice(0, k).reduce((x, y) => x + y, 0) / k; else if (i >= k) e = a[i] * m + e * (1 - m); if (i >= k - 1) o[i] = e; } return o; }
+function xcRsi(c, k) {
+  const o = new Array(c.length).fill(null); if (c.length <= k) return o; let g = 0, d = 0;
+  for (let i = 1; i <= k; i++) { const x = c[i] - c[i - 1]; x >= 0 ? g += x : d -= x; } g /= k; d /= k; o[k] = d === 0 ? 100 : 100 - 100 / (1 + g / d);
+  for (let i = k + 1; i < c.length; i++) { const x = c[i] - c[i - 1]; g = (g * (k - 1) + Math.max(x, 0)) / k; d = (d * (k - 1) + Math.max(-x, 0)) / k; o[i] = d === 0 ? 100 : 100 - 100 / (1 + g / d); }
+  return o;
+}
+function xcInd(D) {
+  if (D.ind) return D.ind; const c = D.c, s20 = xcSma(c, 20), sd20 = c.map((_, i) => { if (i < 19) return null; let q = 0; for (let j = i - 19; j <= i; j++) q += (c[j] - s20[i]) ** 2; return Math.sqrt(q / 20); });
+  const e12 = xcEma(c, 12), e26 = xcEma(c, 26), macd = c.map((_, i) => e12[i] != null && e26[i] != null ? e12[i] - e26[i] : null), mv = macd.filter(x => x != null), sg = xcEma(mv, 9), sig = new Array(c.length).fill(null), st = c.length - mv.length;
+  sg.forEach((x, i) => { sig[st + i] = x; });
+  return D.ind = {s20, s50: xcSma(c, 50), s200: xcSma(c, 200), sd20, rsi: xcRsi(c, 14), macd, sig, hist: macd.map((x, i) => x != null && sig[i] != null ? x - sig[i] : null)};
+}
+function xcTicks(lo, hi, m) { const raw = (hi - lo) / m, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p, st = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p, out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(6)); return {out, st}; }
+function xcVol(v) { return v >= 1e6 ? fmt(v / 1e6, 2) + " mn" : v >= 1e3 ? fmt(v / 1e3, 1) + " bin" : fmt(v, 0); }
+const XC_DEF = {s20: true, s50: true, s200: true, vol: true, sub: "rsi", liv: true, sim: false, plan: true};
+const XC_RNG = [["1A", 21], ["3A", 63], ["6A", 126], ["1Y", 252], ["Tümü", 0]];
+function xcNew(cv, D, s, o) {
+  const X = {cv, D, s, o: Object.assign({}, XC_DEF, o || {}), h: +cv.dataset.h || 420, vs: 0, ve: 1, hover: null, my: null, lastDraw: null, ptrs: new Map(), pinch: null, raf: 0};
+  const lv = s && D.n >= 40 ? levelsData(s, {dates: D.dates.slice(-130), o: D.o.slice(-130), h: D.h.slice(-130), l: D.l.slice(-130), c: D.c.slice(-130)}) : null; X.lv = lv; X.lvOff = D.n - Math.min(130, D.n);
+  X.plan = s && s.atr > 0 && s.close > 0 ? scanPlan(s) : null;
+  X.setRange = k => { const n = D.n, N = k || n; X.ve = n + 3; X.vs = k ? Math.max(-3, X.ve - N - 3) : -3; X.rng = k; X.draw(); };
+  X.clamp = () => { const n = D.n; let sp = Math.min(Math.max(X.ve - X.vs, 12), n + 16); const mid = (X.vs + X.ve) / 2; X.vs = mid - sp / 2; X.ve = mid + sp / 2; if (X.vs < -8) { X.ve += -8 - X.vs; X.vs = -8; } if (X.ve > n + 8) { X.vs -= X.ve - n - 8; X.ve = n + 8; } };
+  X.zoom = (f, cx) => { const w = X.lastDraw ? X.lastDraw.plotW : 300, L = 6, fx = Math.min(Math.max((cx - L) / w, 0), 1), sp = X.ve - X.vs, pivot = X.vs + sp * fx, ns = sp * f; X.vs = pivot - ns * fx; X.ve = X.vs + ns; X.rng = -1; X.clamp(); X.sched(); };
+  X.pan = dx => { const bw = X.lastDraw ? X.lastDraw.bw : 6; X.vs -= dx / bw; X.ve -= dx / bw; X.rng = -1; X.clamp(); X.sched(); };
+  X.sched = () => { if (!X.raf) X.raf = requestAnimationFrame(() => { X.raf = 0; X.draw(); }); };
+  X.idxAt = x => { const L = X.lastDraw; if (!L) return null; const i = Math.floor((x - 6) / L.bw + X.vs); return i < 0 || i >= D.n ? null : i; };
+  const rel = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.style.touchAction = "pan-y";
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture && cv.setPointerCapture(e.pointerId); X.ptrs.set(e.pointerId, rel(e)); if (X.ptrs.size === 2) { const p = [...X.ptrs.values()]; X.pinch = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); } X.drag = e.pointerType === "touch" ? "t" : "m"; });
+  cv.addEventListener("pointermove", e => {
+    const [x, y] = rel(e), prev = X.ptrs.get(e.pointerId);
+    if (prev && X.ptrs.size === 2) { X.ptrs.set(e.pointerId, [x, y]); const p = [...X.ptrs.values()], d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); if (X.pinch && d > 0) { X.zoom(X.pinch / d, (p[0][0] + p[1][0]) / 2); } X.pinch = d; return; }
+    if (prev) { X.ptrs.set(e.pointerId, [x, y]); const dx = x - prev[0]; if (Math.abs(dx) > 0 || e.pointerType === "mouse") X.pan(dx); }
+    X.hover = X.idxAt(x); X.my = y; X.sched();
+  });
+  const up = e => { X.ptrs.delete(e.pointerId); X.pinch = null; if (e.pointerType === "touch") { X.sched(); } };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { X.hover = null; X.my = null; X.sched(); } });
+  cv.addEventListener("wheel", e => { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) X.pan(-e.deltaX); else X.zoom(Math.exp(e.deltaY * 0.0016), rel(e)[0]); }, {passive: false});
+  cv.addEventListener("dblclick", () => X.setRange(126));
+  X.info = () => { // imleç altındaki (yoksa son) barın bilgi satırı
+    const i = X.hover != null ? X.hover : D.n - 1, ind = xcInd(D), pc = i > 0 ? D.c[i - 1] : D.o[i], ch = (D.c[i] / pc - 1) * 100, cl = D.c[i] >= pc ? "up" : "down", d = D.dec, ds = D.dates[i];
+    const dt = new Date(ds + "T12:00:00"), dn = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"][dt.getDay()];
+    const m = (k, col, lab) => X.o[k] && ind[k][i] != null ? `<span style="color:${col}">${lab} ${fmt(ind[k][i], d)}</span>` : "";
+    return `<b>${ds.slice(8)} ${XC_MON[+ds.slice(5, 7) - 1]} ${ds.slice(0, 4)} ${dn}${X.D.live && i === D.n - 1 ? " · canlı" : ""}</b> <span>A <b>${fmt(D.o[i], d)}</b></span> <span>Y <b>${fmt(D.h[i], d)}</b></span> <span>D <b>${fmt(D.l[i], d)}</b></span> <span>K <b>${fmt(D.c[i], d)}</b></span> <b class="${cl}">${ch >= 0 ? "+" : ""}${fmt(ch, 2)}%</b> <span>Hacim <b>${xcVol(D.v[i])}</b></span> ${m("s20", XC_COL.s20, "SMA20")} ${m("s50", XC_COL.s50, "SMA50")} ${m("s200", XC_COL.s200, "SMA200")}${X.o.sub === "rsi" && ind.rsi[i] != null ? ` <span>RSI <b>${fmt(ind.rsi[i], 1)}</b></span>` : ""}${X.o.sub === "macd" && ind.macd[i] != null ? ` <span>MACD <b>${fmt(ind.macd[i], d)}</b></span>` : ""}`;
+  };
+  X.draw = () => {
+    const H = X.h, {g, w} = setupCanvas(cv, H); if (w < 40) return null;
+    const ind = xcInd(D), n = D.n, L = 6, RW = 54, T = 8, XH = 18, subH = X.o.sub !== "none" ? Math.round(H * 0.22) : 0, gap = subH ? 8 : 0, mainH = H - T - XH - subH - gap, plotW = w - L - RW;
+    const span = X.ve - X.vs, bw = plotW / span, xOf = i => L + (i - X.vs + 0.5) * bw, i0 = Math.max(0, Math.floor(X.vs)), i1 = Math.min(n - 1, Math.ceil(X.ve) - 1);
+    const up = css("--up"), dn = css("--down"), mute = css("--mute"), warn = css("--warn"), acc = css("--accent2"), text = css("--text"), lineC = "rgba(128,134,146,.16)";
+    let lo = Infinity, hi = -Infinity; for (let i = i0; i <= i1; i++) { lo = Math.min(lo, D.l[i]); hi = Math.max(hi, D.h[i]); }
+    if (!isFinite(lo)) return null;
+    if (X.o.sim) for (let i = i0; i <= i1; i++) if (ind.s20[i] != null) { lo = Math.min(lo, ind.s20[i] - 2 * ind.sd20[i]); hi = Math.max(hi, ind.s20[i] + 2 * ind.sd20[i]); }
+    const lvls = [], base = hi - lo || hi * 0.02, near = y => y >= lo - 0.3 * base && y <= hi + 0.3 * base;
+    if (X.o.liv && X.lv) X.lv.liv.filter(x => x.kind !== "ma").forEach(x => { if (near(x.y)) lvls.push({y: x.y, label: x.label, col: x.kind === "pivot" ? up : x.kind === "stop" ? dn : warn, dash: [7, 4]}); });
+    if (X.o.plan && X.plan && X.plan.stop) { if (near(X.plan.stop)) lvls.push({y: X.plan.stop, label: "Plan stop", col: dn, dash: [2, 3]}); if (X.plan.target && near(X.plan.target)) lvls.push({y: X.plan.target, label: "Plan hedef (2R)", col: up, dash: [2, 3]}); }
+    lvls.forEach(x => { lo = Math.min(lo, x.y); hi = Math.max(hi, x.y); });
+    const volH = X.o.vol ? mainH * 0.16 : 0, pad = (hi - lo) * 0.05; hi += pad; lo -= pad + (hi - lo) * (X.o.vol ? 0.14 : 0);
+    const Y = v => T + (hi - v) / (hi - lo) * mainH, clipR = () => { g.save(); g.beginPath(); g.rect(L, T, plotW, mainH); g.clip(); };
+    g.font = "11px system-ui"; g.textBaseline = "middle"; const tk = xcTicks(lo, hi, Math.max(3, Math.round(mainH / 62))), dec = tk.st < 0.01 ? 3 : 2;
+    g.lineWidth = 1; tk.out.forEach(v => { const y = Math.round(Y(v)) + 0.5; g.strokeStyle = lineC; g.beginPath(); g.moveTo(L, y); g.lineTo(L + plotW, y); g.stroke(); if (Math.abs(y - Y(D.c[n - 1])) < 11) return; g.fillStyle = mute; g.textAlign = "left"; g.fillText(fmt(v, dec), L + plotW + 6, y); });
+    const xl = []; { let lastX = -99; if (span <= 100) { const st = Math.max(1, Math.ceil(78 / bw)); for (let i = i0; i <= i1; i++) if (i % st === 0) xl.push(i); } else for (let i = Math.max(i0, 1); i <= i1; i++) if (D.dates[i].slice(5, 7) !== D.dates[i - 1].slice(5, 7) && xOf(i) - lastX >= 52) { xl.push(i); lastX = xOf(i); } }
+    xl.forEach(i => { const x = Math.round(xOf(i)) + 0.5, d = D.dates[i]; g.strokeStyle = lineC; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + mainH + gap + subH); g.stroke(); g.fillStyle = mute; g.textAlign = "center"; g.fillText(span <= 100 ? `${+d.slice(8)} ${XC_MON[+d.slice(5, 7) - 1]}` : d.slice(5, 7) === "01" ? d.slice(0, 4) : XC_MON[+d.slice(5, 7) - 1], x, H - XH / 2 + 1); });
+    clipR();
+    if (X.o.vol) { let vm = 0; for (let i = i0; i <= i1; i++) vm = Math.max(vm, D.v[i]); for (let i = i0; i <= i1; i++) { const pc = i > 0 ? D.c[i - 1] : D.o[i]; g.fillStyle = D.c[i] >= pc ? alpha("--up", 0.28) : alpha("--down", 0.28); const hh = vm > 0 ? D.v[i] / vm * volH : 0; g.fillRect(xOf(i) - Math.max(1, bw * 0.34), T + mainH - hh, Math.max(1, bw * 0.68), hh); } }
+    if (X.o.sim) {
+      g.beginPath(); let st = false; for (let i = i0; i <= i1; i++) { if (ind.s20[i] == null) continue; const x = xOf(i), y = Y(ind.s20[i] + ind.sd20[i]); st ? g.lineTo(x, y) : g.moveTo(x, y); st = true; }
+      for (let i = i1; i >= i0; i--) if (ind.s20[i] != null) g.lineTo(xOf(i), Y(ind.s20[i] - ind.sd20[i])); g.closePath(); g.fillStyle = alpha("--accent2", 0.1); g.fill();
+      [2, -2].forEach(m => { g.beginPath(); g.strokeStyle = alpha("--accent2", 0.7); g.lineWidth = 1; g.setLineDash([5, 4]); let on = false; for (let i = i0; i <= i1; i++) { if (ind.s20[i] == null) continue; const x = xOf(i), y = Y(ind.s20[i] + m * ind.sd20[i]); on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; } g.stroke(); g.setLineDash([]); });
+    }
+    const line = (arr, col, lw) => { g.beginPath(); g.strokeStyle = col; g.lineWidth = lw || 1.4; let on = false; for (let i = i0; i <= i1; i++) { if (arr[i] == null) { on = false; continue; } const x = xOf(i), y = Y(arr[i]); on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; } g.stroke(); };
+    const cw = Math.max(1, Math.min(bw * 0.72, 22)); g.lineWidth = 1;
+    for (let i = i0; i <= i1; i++) { const x = xOf(i), col = D.c[i] >= D.o[i] ? up : dn; g.strokeStyle = col; g.fillStyle = col; const xx = Math.round(x) + 0.5; g.beginPath(); g.moveTo(xx, Y(D.h[i])); g.lineTo(xx, Y(D.l[i])); g.stroke(); const y1 = Y(Math.max(D.o[i], D.c[i])), y2 = Y(Math.min(D.o[i], D.c[i])); if (cw >= 2) g.fillRect(x - cw / 2, y1, cw, Math.max(1, y2 - y1)); }
+    if (X.o.s200) line(ind.s200, XC_COL.s200); if (X.o.s50) line(ind.s50, XC_COL.s50); if (X.o.s20) line(ind.s20, XC_COL.s20);
+    if (X.o.sim) for (let i = i0; i <= i1; i++) { const z = ind.sd20[i] > 0 ? (D.c[i] - ind.s20[i]) / ind.sd20[i] : null; if (z == null || Math.abs(z) <= 2) continue; const x = xOf(i), y = z > 0 ? Y(D.h[i]) - 7 : Y(D.l[i]) + 7; g.fillStyle = z > 0 ? warn : acc; g.beginPath(); z > 0 ? (g.moveTo(x, y + 4), g.lineTo(x - 3.5, y - 3), g.lineTo(x + 3.5, y - 3)) : (g.moveTo(x, y - 4), g.lineTo(x - 3.5, y + 3), g.lineTo(x + 3.5, y + 3)); g.closePath(); g.fill(); }
+    if (X.o.liv && X.lv) { const T0 = X.lv.trend, a = X.lvOff + T0.from; g.strokeStyle = T0.slopePct >= 0 ? up : dn; g.lineWidth = 1.6; g.beginPath(); g.moveTo(xOf(a), Y(T0.y0)); g.lineTo(xOf(n - 1), Y(T0.y1)); g.stroke(); }
+    lvls.forEach(x => { const y = Math.round(Y(x.y)) + 0.5; g.strokeStyle = x.col; g.lineWidth = 1.2; g.setLineDash(x.dash); g.beginPath(); g.moveTo(L, y); g.lineTo(L + plotW, y); g.stroke(); g.setLineDash([]); g.fillStyle = x.col; g.textAlign = "left"; g.fillText(`${x.label} ${fmt(x.y, dec)}`, L + 4, y - 7); });
+    g.restore();
+    const lc = D.c[n - 1], ly = Y(lc), lcol = lc >= (n > 1 ? D.c[n - 2] : D.o[n - 1]) ? up : dn;
+    if (X.hover == null && ly > T && ly < T + mainH) { g.strokeStyle = lcol; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(L, Math.round(ly) + 0.5); g.lineTo(L + plotW, Math.round(ly) + 0.5); g.stroke(); g.setLineDash([]); }
+    const tag = (y, txt, col, tc) => { g.fillStyle = col; g.fillRect(L + plotW + 1, y - 9, RW - 2, 18); g.fillStyle = tc || "#10170a"; g.textAlign = "left"; g.fillText(txt, L + plotW + 5, y); };
+    if (ly > T && ly < T + mainH) tag(ly, fmt(lc, dec), lcol);
+    let sy = T + mainH + gap; // alt panel
+    if (subH) {
+      g.save(); g.beginPath(); g.rect(L, sy, plotW, subH); g.clip(); g.strokeStyle = lineC; g.lineWidth = 1; g.strokeRect(L + 0.5, sy + 0.5, plotW - 1, subH - 1);
+      if (X.o.sub === "rsi") {
+        const Yr = v => sy + 4 + (100 - v) / 100 * (subH - 8); [30, 70].forEach(v => { g.strokeStyle = lineC; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(L, Yr(v)); g.lineTo(L + plotW, Yr(v)); g.stroke(); g.setLineDash([]); });
+        g.beginPath(); g.strokeStyle = acc; g.lineWidth = 1.4; let on = false; for (let i = i0; i <= i1; i++) { const r = ind.rsi[i]; if (r == null) { on = false; continue; } on ? g.lineTo(xOf(i), Yr(r)) : g.moveTo(xOf(i), Yr(r)); on = true; } g.stroke();
+        g.restore(); g.fillStyle = mute; g.textAlign = "left"; g.fillText("RSI 14", L + 6, sy + 10); [30, 70].forEach(v => g.fillText(String(v), L + plotW + 6, Yr(v)));
+      } else {
+        let mm = 0; for (let i = i0; i <= i1; i++) [ind.macd[i], ind.sig[i], ind.hist[i]].forEach(x => { if (x != null) mm = Math.max(mm, Math.abs(x)); }); mm = mm || 1;
+        const Ym = v => sy + subH / 2 - v / mm * (subH / 2 - 5), line2 = (arr, col) => { g.beginPath(); g.strokeStyle = col; g.lineWidth = 1.3; let on = false; for (let i = i0; i <= i1; i++) { if (arr[i] == null) { on = false; continue; } on ? g.lineTo(xOf(i), Ym(arr[i])) : g.moveTo(xOf(i), Ym(arr[i])); on = true; } g.stroke(); }; g.strokeStyle = lineC; g.beginPath(); g.moveTo(L, Ym(0)); g.lineTo(L + plotW, Ym(0)); g.stroke();
+        for (let i = i0; i <= i1; i++) { const hv = ind.hist[i]; if (hv == null) continue; g.fillStyle = hv >= 0 ? alpha("--up", 0.55) : alpha("--down", 0.55); const y0 = Ym(0), y1 = Ym(hv); g.fillRect(xOf(i) - Math.max(1, bw * 0.3), Math.min(y0, y1), Math.max(1, bw * 0.6), Math.abs(y1 - y0)); }
+        line2(ind.macd, XC_COL.s50); line2(ind.sig, XC_COL.s20);
+        g.restore(); g.fillStyle = mute; g.textAlign = "left"; g.fillText("MACD 12·26·9", L + 6, sy + 10);
+      }
+    }
+    if (X.hover != null) { // artı imleç
+      const i = X.hover, x = Math.round(xOf(i)) + 0.5; g.strokeStyle = "rgba(160,166,178,.55)"; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + mainH + gap + subH); g.stroke();
+      if (X.my != null && X.my >= T && X.my <= T + mainH) { g.beginPath(); g.moveTo(L, Math.round(X.my) + 0.5); g.lineTo(L + plotW, Math.round(X.my) + 0.5); g.stroke(); g.setLineDash([]); tag(X.my, fmt(hi - (X.my - T) / mainH * (hi - lo), dec), "#8a93a3"); } else g.setLineDash([]);
+      const d = D.dates[i], lab = `${+d.slice(8)} ${XC_MON[+d.slice(5, 7) - 1]} ${d.slice(2, 4)}`, tw = g.measureText(lab).width + 12; g.fillStyle = "#8a93a3"; g.fillRect(Math.min(Math.max(x - tw / 2, L), L + plotW - tw), H - XH + 1, tw, 16); g.fillStyle = "#10170a"; g.textAlign = "center"; g.fillText(lab, Math.min(Math.max(x, L + tw / 2), L + plotW - tw / 2), H - XH / 2 + 1);
+    }
+    X.lastDraw = {bw, plotW, i0, i1, lo, hi}; const el = X.infoEl; if (el) el.innerHTML = X.info(); if (X.onDraw) X.onDraw();
+    return {bars: i1 - i0 + 1, total: n, sub: X.o.sub, levels: lvls.map(x => x.label), live: D.live, lo, hi};
+  };
+  return X;
+}
+function xcInfoHtml(s, X) { // Livermore + Simons yorumu (seviye grafiği metni)
+  const D = X && X.lv; if (!D) return "";
+  const np = D.pivotNear, z = D.zNow, n = X.D.n, lo90 = Math.min(...X.D.l.slice(-90)), hi90 = Math.max(...X.D.h.slice(-90)), outs = D.liv.filter(x => x.y < lo90 * 0.7 || x.y > hi90 * 1.4);
   return `<ul class="note" style="margin:6px 0 0">
     <li><b>Livermore:</b> ${s.h1m ? `fiyat pivotun (${fmt(s.h1m)}) ${np >= 1 ? "üstünde" : "%" + fmt((1 - np) * 100, 1) + " altında"}; yanılma noktası ${fmt(s.h1m * 0.97)}.` : "pivot verisi yok."} 60 günlük trend çizgisi ${D.trend.slopePct >= 0 ? "yukarı" : "aşağı"} (günde ${D.trend.slopePct > 0 ? "+" : ""}${fmt(D.trend.slopePct, 2)}%). Masadaki oyu: ${D.livVote > 0 ? "olumlu" : D.livVote < 0 ? "olumsuz" : "nötr"}.${outs.length ? ` Görünen aralığın çok dışında: ${outs.map(x => x.label).join(", ")}.` : ""}</li>
     <li><b>Simons:</b> bugünkü z-skor ${z == null ? "–" : fmt(z, 2)} (20 günlük ortalamadan ${z == null ? "–" : (z > 0 ? "+" : "") + fmt(z, 1)}σ). Son 90 günde ±2σ dışına ${D.marks.filter(m => m.i >= D.c.length - 90).length} kez çıktı (üçgenler). Geçmiş araştırma: ${k2ev("z_asiri_ust")} (aşırı uzama sonrası) ve ${k2ev("z_asiri_alt")} (aşırı düşüş sonrası): bant dışı = otomatik alım/satım sinyali değildir. Masadaki oyu: ${D.simVote > 0 ? "olumlu" : D.simVote < 0 ? "olumsuz" : "nötr"}.</li></ul>
-    <div class="note">Mumlar günlük (son ${Math.min(90, D.c.length)} gün). <span class="up">━ pivot</span> · <span class="down">━ yanılma noktası</span> · <span style="color:var(--warn)">━ 52 hafta zirvesi</span> · noktalı: SMA50/SMA200 · düz çizgi: 60 gün trend · yeşil gölge: ±1σ · kesikli: ±2σ. Eğitim amaçlıdır.</div>`;
+    <div class="note">Mumlar günlük. Fare tekerleği/sıkıştırma: yakınlaştır · sürükle: kaydır · çift tıklama: 6 ay. <span class="up">━ pivot</span> · <span class="down">━ yanılma noktası / plan stop</span> · <span style="color:var(--warn)">━ 52 hafta zirvesi</span> · düz çizgi: 60 gün trend · yeşil gölge: ±1σ · kesikli: ±2σ · noktalı: plan stop/hedef (2,5×ATR, 2R). Eğitim amaçlıdır.</div>`;
 }
-async function lvPage() {
-  const box = $("tvBox"); if (!box) return;
-  box.style.height = "auto"; box.style.border = "0"; box.style.overflow = "visible"; box.innerHTML = "<p class='mute' style='padding:16px'>Mum verisi yükleniyor…</p>";
-  await loadCandles(); if (view !== "grafik") return;
-  const s = UNIVERSE.find(x => x.name === chSym);
-  if (!s || !CANDLES || !CANDLES.stocks[chSym]) { box.innerHTML = `<p class="note" style="padding:12px">${esc(chSym)} için mum verisi yok (günlük mum verisi yalnızca en likit ~${CANDLES ? Object.keys(CANDLES.stocks).length : 140} hisse için tutulur). TradingView sekmesinden bakabilirsiniz.</p>`; return; }
-  const lvo = store.get("lvOpt", {liv: true, sim: true});
-  box.innerHTML = `<div class="lvtog"><label><input type="checkbox" id="lvLiv" ${lvo.liv ? "checked" : ""}> Livermore seviyeleri</label><label><input type="checkbox" id="lvSim" ${lvo.sim ? "checked" : ""}> Simons sapma bantları</label></div><canvas id="lvCv" data-h="460" style="width:100%;height:460px"></canvas><div id="lvInfo">${lvInfoHtml(s)}</div>`;
-  lvDraw("lvCv", s, lvo);
+const XC_TOG = [["s20", "SMA20", XC_COL.s20], ["s50", "SMA50", XC_COL.s50], ["s200", "SMA200", XC_COL.s200], ["vol", "Hacim"], ["liv", "Livermore"], ["sim", "Simons"], ["plan", "Plan"]];
+function xcBarHtml(X, compact) {
+  const o = X.o, r = X.rng;
+  return `<div class="xc-bar"><span class="xc-g">${XC_RNG.map(([n, k]) => `<button class="xc-p ${r === k ? "on" : ""}" data-xr="${k}">${n}</button>`).join("")}</span><span class="xc-g">${XC_TOG.map(([k, n, col]) => `<button class="xc-p ${o[k] ? "on" : ""}" data-xo="${k}">${col ? `<i style="background:${col}"></i>` : ""}${n}</button>`).join("")}</span><span class="xc-g">${[["rsi", "RSI"], ["macd", "MACD"], ["none", "Alt yok"]].map(([k, n]) => `<button class="xc-p ${o.sub === k ? "on" : ""}" data-xs="${k}">${n}</button>`).join("")}</span></div>`;
 }
-document.addEventListener("change", e => {
-  if (e.target.id !== "lvLiv" && e.target.id !== "lvSim") return;
-  const o = {liv: $("lvLiv").checked, sim: $("lvSim").checked}; store.set("lvOpt", o); const s = UNIVERSE.find(x => x.name === chSym); if (s) lvDraw("lvCv", s, o);
-});
-function lvDetailHtml(P) { return `<details class="meet" open><summary>📈 Seviye grafiği · Livermore seviyeleri + Simons sapma bantları</summary><canvas id="${P}lv" data-h="260" style="width:100%;height:260px"></canvas><div id="${P}lvn"></div></details>`; }
+/* Bir kutuya (host) hisse grafiği kurar. opt: {h: yükseklik, s: hisse satırı}. Dönüş: {X} | {err} */
+async function xcMount(host, sym, opt) {
+  opt = opt || {}; host.innerHTML = `<p class="mute" style="padding:14px">Grafik verisi yükleniyor…</p>`;
+  const r = await xcLoad(sym); if (!host.isConnected) return null;
+  const s = opt.s || UNIVERSE.find(x => x.name === sym);
+  if (r.err) {
+    const why = r.err === "indeks" ? "Grafik veri dizini yüklenemedi (ağ sorunu olabilir); biraz sonra yeniden deneyin." : r.err === "kisa" ? "Bu hissenin işlem geçmişi çok kısa (20 günden az; yeni halka arz olabilir)." : "Bu kod için günlük geçmiş verimiz yok (işlem görmüyor, endeks/vadeli kodu ya da veri kaynağında bulunmuyor olabilir).";
+    host.innerHTML = `<p class="note" style="padding:14px"><b>${esc(sym)}</b>: ${why} <a class="mute" target="_blank" rel="noopener" href="https://tr.tradingview.com/chart/?symbol=BIST%3A${encodeURIComponent(sym)}">TradingView'de aç ↗</a></p>`; return {err: r.err};
+  }
+  const D = xcLive(r.D, s), saved = store.get("xcOpt", {});
+  host.innerHTML = `<div class="xc-wrap"><div class="xc-top"></div><div class="xc-info"></div><canvas class="xc-cv" data-h="${opt.h || 440}" style="width:100%;height:${opt.h || 440}px"></canvas></div>`;
+  const cv = host.querySelector("canvas"), X = xcNew(cv, D, s, saved); X.infoEl = host.querySelector(".xc-info"); X.host = host;
+  const top = host.querySelector(".xc-top"), paint = () => { top.innerHTML = xcBarHtml(X, opt.compact); };
+  let shown = null; X.onDraw = () => { if (X.rng !== shown) { shown = X.rng; paint(); } };
+  X.setRange(store.get("xcRng", 126)); paint();
+  top.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.xr != null) { const k = +b.dataset.xr; store.set("xcRng", k); X.setRange(k); }
+    else if (b.dataset.xo) { X.o[b.dataset.xo] = !X.o[b.dataset.xo]; store.set("xcOpt", X.o); X.draw(); }
+    else if (b.dataset.xs) { X.o.sub = b.dataset.xs; store.set("xcOpt", X.o); X.draw(); }
+    paint();
+  });
+  if (window.ResizeObserver) { let lw = cv.clientWidth; const ro = new ResizeObserver(() => { if (!host.isConnected) { ro.disconnect(); return; } if (cv.clientWidth !== lw) { lw = cv.clientWidth; X.draw(); } }); ro.observe(host); }
+  X.draw(); return {X, D};
+}
+/* Hisse çekmecesi: küçük grafik + seviye yorumu; Grafik sayfasına bağlantı */
+function lvDetailHtml(P) { return `<details class="meet" open><summary>📈 Fiyat grafiği · mum, hacim, ortalamalar, Livermore + Simons seviyeleri</summary><div id="${P}xc" class="xc"></div><div id="${P}lvn"></div></details>`; }
 function lvDetail(P, s) {
-  loadCandles().then(() => { const r = lvDraw(P + "lv", s); const n = $(P + "lvn"); if (!n) return; n.innerHTML = r ? lvInfoHtml(s) : `<p class="note">Bu hisse için mum verisi yok (yalnızca en likit hisseler için tutulur).</p>`; });
+  const host = $(P + "xc"); if (!host) return;
+  xcMount(host, s.name, {h: 340, s, compact: true}).then(r => { const n = $(P + "lvn"); if (n && r && r.X) n.innerHTML = xcInfoHtml(s, r.X) + `<div class="note"><a href="#" data-chart="${esc(s.name)}">Büyük grafikte aç ↗</a></div>`; });
 }
 
 /* ---------- Ajan İsabet Arenası ---------- */
@@ -3679,59 +3826,31 @@ async function renderTahmin() {
     ${dt("Sınırlar", `<ul class="note"><li>Veri ~3 yıl ve tek rejim; sonuçlar kanıt değil ipucudur.</li><li>Evren bugünün hisseleridir (hayatta kalma yanlılığı): sonuçlar iyimser olabilir.</li><li>Avantaj, kazananların kaybedenlerden çok kazanmasından gelir; tek tahminin tutma olasılığı yüksek değildir.</li><li>Skor tanımları ileri doğrulamaya bakılarak güncellendi: hafif seçim yanlılığı. Asıl hakem canlı kayıttır.</li><li>Temel veriler (F/K, adil değer) geçmişte test edilemez; noktasal kayıt şu an ${RESEARCH && RESEARCH.pit ? RESEARCH.pit.snapshots + "/" + RESEARCH.pit.needed : "0/8"} hafta.</li></ul>`)}</div>`; });
   el.dataset.drawn = "1";
 }
-/* ---------- Grafik & Göstergeler: TradingView gelişmiş grafik (kendi göstergeni ekleyebilirsin) ---------- */
-let chSym = store.get("chSym", "THYAO"), chIv = store.get("chIv", "D"), chSt = store.get("chSt", ["Volume@tv-basicstudies"]), chLoaded = false;
-const CH_IV = [["15", "15 dk"], ["60", "1 saat"], ["240", "4 saat"], ["D", "Günlük"], ["W", "Haftalık"], ["M", "Aylık"]];
-const CH_ST = [["Volume@tv-basicstudies", "Hacim"], ["MASimple@tv-basicstudies", "SMA"], ["MAExp@tv-basicstudies", "EMA"], ["BB@tv-basicstudies", "Bollinger"], ["RSI@tv-basicstudies", "RSI"], ["MACD@tv-basicstudies", "MACD"],
-  ["Stochastic@tv-basicstudies", "Stokastik"], ["IchimokuCloud@tv-basicstudies", "Ichimoku"], ["ChaikinMoneyFlow@tv-basicstudies", "CMF"], ["MoneyFlow@tv-basicstudies", "MFI"], ["OnBalanceVolume@tv-basicstudies", "OBV"],
-  ["VWAP@tv-basicstudies", "VWAP"], ["ParabolicSAR@tv-basicstudies", "Parabolik SAR"], ["ATR@tv-basicstudies", "ATR"], ["DirectionalMovementIndex@tv-basicstudies", "DMI/ADX"]];
-function loadTv() {
-  return new Promise((res, rej) => {
-    if (window.TradingView) return res();
-    const s = document.createElement("script"); s.src = "https://s3.tradingview.com/tv.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s);
-  });
-}
+/* ---------- Grafik sayfası: kendi mum grafiğimiz (TradingView'e bağımlı değil; yalnız küçük bir dış bağlantı) ---------- */
+let chSym = store.get("chSym", "THYAO"), chKey = "";
 function chartHtmlSelf() {
   const s = UNIVERSE.find(x => x.name === chSym);
-  return s ? `<div class="note">${valLine(s)} · Çok zamanlı skor G·H·A: ${mtfCell(s)} · ${mtfTier(s) ? mtfTier(s).label : ""}</div>` : "";
+  return s ? `<div class="note">${s.description ? esc(s.description) + " · " : ""}${valLine(s)} · Çok zamanlı skor G·H·A: ${mtfCell(s)} · ${mtfTier(s) ? mtfTier(s).label : ""}</div>` : "";
 }
-async function drawTv() {
-  const box = $("tvBox"); if (!box) return;
-  box.innerHTML = "<p class='mute' style='padding:16px'>Grafik yükleniyor…</p>";
-  try {
-    await loadTv();
-    box.innerHTML = '<div id="tvChart" style="height:100%"></div>';
-    new TradingView.widget({container_id: "tvChart", autosize: true, symbol: "BIST:" + chSym, interval: chIv, timezone: "Europe/Istanbul", locale: "tr",
-      theme: document.documentElement.dataset.theme === "light" ? "light" : "dark", style: "1", toolbar_bg: "transparent", enable_publishing: false, allow_symbol_change: true,
-      hide_side_toolbar: false, withdateranges: true, save_image: true, details: false, studies: chSt});
-  } catch (err) { box.innerHTML = `<p class="down" style="padding:16px">TradingView grafiği yüklenemedi (ağ engeli olabilir). <a href="https://tr.tradingview.com/chart/?symbol=BIST%3A${encodeURIComponent(chSym)}" target="_blank" rel="noopener">TradingView'de aç ↗</a></p>`; }
-}
-let chKey = "", chMode = store.get("chMode", "tv");
 function renderChartPage() {
-  const key = [chSym, chIv, chSt.join(), chMode, document.documentElement.dataset.theme].join("|");
-  if ($("tvChart") && key === chKey) { $("chSelf").innerHTML = chartHtmlSelf(); return; } // veri yenilenince grafiği sıfırlama
+  const key = [chSym, document.documentElement.dataset.theme, UNIVERSE.some(x => x.name === chSym)].join("|");
+  if ($("xcHost") && key === chKey) { $("chSelf").innerHTML = chartHtmlSelf(); return; } // veri yenilenince grafiği sıfırlama
   chKey = key;
-  const favs = [...FAVS].slice(0, 12), recent = (CMP || []).slice(0, 3);
-  $("chView").innerHTML = `<h2>Grafik &amp; Göstergeler <span class="sub">TradingView · 15 dk gecikmeli</span></h2>${pgKpi([["lime", "Hisse", chSym, "bars"], ["org", "Aralık", (CH_IV.find(x => x[0] === chIv) || [0, String(chIv)])[1], "clk"], ["vio", "Gösterge", chSt.length, "star"]])}
+  const favs = [...FAVS].slice(0, 12), s = UNIVERSE.find(x => x.name === chSym);
+  $("chView").innerHTML = `<h2>Grafik <span class="sub">günlük mum · tüm hisseler · kendi verimiz</span></h2>${pgKpi([["lime", "Hisse", chSym, "bars"], ["org", "Fiyat", s ? fmt(s.close) : "–", "clk"], ["vio", "Günlük", s ? (s.change > 0 ? "+" : "") + fmt(s.change) + "%" : "–", "star"]])}
     <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0">
       <label>Hisse<input id="chIn" list="tickers" value="${esc(chSym)}" style="width:120px" placeholder="THYAO"></label><button id="chGo" class="pbtn">Göster</button>
       <a class="mute" id="chExt" target="_blank" rel="noopener" href="https://tr.tradingview.com/chart/?symbol=BIST%3A${encodeURIComponent(chSym)}">TradingView'de aç ↗</a></div>
-    <div class="tabs"><button class="tab ${chMode === "tv" ? "on" : ""}" data-chmode="tv">TradingView grafiği</button><button class="tab ${chMode === "lv" ? "on" : ""}" data-chmode="lv">Seviye grafiği · Livermore + Simons</button></div>
-    ${chMode === "tv" ? `<div class="tabs">${CH_IV.map(([k, n]) => `<button class="tab ${chIv === k ? "on" : ""}" data-chiv="${k}">${n}</button>`).join("")}</div>
-    <details class="chd" id="chStD" ${store.get("chStOpen", false) ? "open" : ""}><summary>Göstergeler (${chSt.length} açık)</summary><div class="tabs">${CH_ST.map(([k, n]) => `<button class="tab ${chSt.includes(k) ? "on" : ""}" data-chst="${k}">${n}</button>`).join("")}</div></details>` : ""}
     ${favs.length ? `<div class="note">Favoriler: ${favs.map(n => `<span class="pill" data-chsym="${esc(n)}">${esc(n)}</span>`).join("")}</div>` : ""}
     <div id="chSelf">${chartHtmlSelf()}</div>
-    <div id="tvBox" style="height:calc(100vh - 330px);min-height:480px;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden"></div>
-    <p class="note">Grafikteki <b>Göstergeler</b> düğmesinden TradingView'deki tüm göstergeleri kendiniz ekleyebilir, çizim araçlarını kullanabilirsiniz (hesap gerekmez). Yukarıdaki düğmeler sık kullanılanları hızlıca açar/kapatır; ayarlarınız bu tarayıcıda hatırlanır. BIST verisi 15 dk gecikmelidir.</p>`;
-  if (chMode === "lv") lvPage(); else drawTv();
+    <div id="xcHost" class="xc" style="margin-top:8px"></div><div id="xcNote"></div>`;
+  const sym = chSym;
+  xcMount($("xcHost"), sym, {h: Math.max(380, Math.min(620, Math.round(innerHeight * 0.58))), s}).then(r => { if (view !== "grafik" || sym !== chSym || !$("xcNote")) return; $("xcNote").innerHTML = r && r.X ? xcInfoHtml(s || {}, r.X) : ""; });
 }
 function chGo(sym) { sym = String(sym || "").trim().toUpperCase().replace(/^BIST:/, ""); if (!sym) return; chSym = sym; store.set("chSym", sym); renderChartPage(); history.replaceState(null, "", "#grafik"); }
 document.addEventListener("click", e => {
   if (view !== "grafik") return;
   if (e.target.closest("#chGo")) { chGo($("chIn").value); return; }
-  const cm = e.target.closest("[data-chmode]"); if (cm) { chMode = cm.dataset.chmode; store.set("chMode", chMode); renderChartPage(); return; }
-  const iv = e.target.closest("[data-chiv]"); if (iv) { chIv = iv.dataset.chiv; store.set("chIv", chIv); renderChartPage(); return; }
-  const st = e.target.closest("[data-chst]"); if (st) { const k = st.dataset.chst; chSt = chSt.includes(k) ? chSt.filter(x => x !== k) : [...chSt, k]; store.set("chSt", chSt); renderChartPage(); return; }
   const fv = e.target.closest("[data-chsym]"); if (fv) { chGo(fv.dataset.chsym); }
 });
 document.addEventListener("keydown", e => { if (view === "grafik" && e.key === "Enter" && e.target.id === "chIn") chGo(e.target.value); });
@@ -5048,7 +5167,7 @@ function detail(name, target = "detail") {
   const info = (t, b) => `<div class="persona pi"><b>${t}</b><span>${b}</span></div>`;
   T.innerHTML = `<h2 style="padding-right:8px"><span class="star ${FAVS.has(name) ? "on" : ""}" data-fav="${name}" title="Favori">${FAVS.has(name) ? "★" : "☆"}</span>${esc(s.name)} <span class="sub">${esc(s.description)} · ${esc(trSector(s.sector))}</span></h2>
     <div class="note" style="margin-top:4px">${valLine(s)}</div><div style="margin-top:6px">Fiyat <b>${fmt(s.close)}</b> <span class="${sign(s.change)}">(${fmt(s.change)}%)</span> · Alt bant ${fmt(s.bb_lower)} · Üst bant ${fmt(s.bb_upper)} · SMA50 ${fmt(s.sma50)} · RSI ${fmt(s.rsi, 0)} · Hacim ~${fmt(s.tl, 0)} mn TL</div>
-    ${h ? `<canvas id="${P}pc" style="height:170px;margin-top:8px"></canvas><div class="note">Son 120 günlük kapanış: <span style="color:var(--accent2)">fiyat</span>, <span style="color:var(--warn)">SMA50</span>, kesikli: Bollinger bantları (son veri: ${h.last}).</div>` : `<p class="note">Bu hisse için fiyat geçmişi yok (grafik gösterilemiyor).</p>`}
+    ${lvDetailHtml(P)}
     <p><b>Komite: ${badge(r.score)} <span class="mute">(skor ${r.score > 0 ? "+" : ""}${r.score})</span></b> ${chipsOf(r)} <span class="mute">· yeni uzmanlar:</span> ${chips2Of(r)}</p>` +
     kpOutlook(s) + kpScenarios(s) + factBox(fc) + (fc.locked ? "" : decisionCard(s, r)) + similarHtml(s) + mtfBox(s) + (fc.locked ? "" : meetingHtml(s, r) + debateHtml(s, r) + peerHtml(s)) + flowHtml(s) + info("Teknik Analist", technical(s)) + info("Temel & Haber Analisti", fn.txt + " " + esc(balanceAudit(s).text)) + auditHtml(s) + stressHtml(s) + kellyHtml(s) + sentimentHtml(s) + kapKurumHtml(s) + commentHtml(s) +
     (fn.news && fn.news.items.length ? `<ul class="news">${fn.news.items.slice(0, 6).map(i => `<li class="${i.s > 0 ? "up" : i.s < 0 ? "down" : ""}">${tagHtml(i.t)}${esc(i.t)} <span class="mute">· ${esc(i.src)} · ${new Date(i.ts * 1000).toLocaleDateString("tr-TR")}</span></li>`).join("")}</ul>` : "") +
@@ -5059,10 +5178,10 @@ function detail(name, target = "detail") {
     Günlük σ ≈ %${fmt(mc.sigma, 2)} (${mc.src}); drift = 0 varsayımı.</div>${mcExtraHtml(s, mc)}` : "");
   T.insertAdjacentHTML("afterbegin", actionsHtml(name));
   const ev = eventsHtml(s); if (ev) T.querySelector("h2").insertAdjacentHTML("afterend", ev);
-  if (h) { T.insertAdjacentHTML("beforeend", lvDetailHtml(P)); lvDetail(P, s); }
+  lvDetail(P, s);
   T.insertAdjacentHTML("beforeend", calcHtml(P));
   $(P + "cType").value = store.get("stoptype", "atr"); calcUpdate(P, name);
-  if (h) priceChart(h, P + "pc");
+
   if (mc) hist(mc, P + "cv");
 }
 function setupCanvas(cv, h) {

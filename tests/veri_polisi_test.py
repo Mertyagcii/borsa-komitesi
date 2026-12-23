@@ -45,6 +45,9 @@ chk("tahmin karnesi hedeften >10 puan sapınca uyarı (yalnız ≥4 hafta ölç�
 live_ok = {"h": {"5": {"origins": 6, "c80": 0.78}}}
 c5 = byid(V.checks(mk(), None, {"to": mk()["dates"][-1]}, live_ok, today))
 chk("hedefe yakın karne tamam", c5["tahmin_karne"]["durum"] == "tamam" and c5["tahmin_tazelik"]["durum"] == "tamam")
+live_long = {"h": {"5": {"origins": 6, "c80": 0.78}, "126": {"origins": 40, "c80": 0.2}, "252": {"origins": 30, "c80": 0.1}}}
+c5b = byid(V.checks(mk(), None, {"to": mk()["dates"][-1]}, live_long, today))
+chk("126g/252g kapsama: bağımsız pencere (başlangıç×5/ufuk) < 30 ise hüküm yok, 'ölçülemedi' yazılır (uyarı üretmez)", c5b["tahmin_karne"]["durum"] == "tamam" and "ölçülemedi" in c5b["tahmin_karne"]["ayrinti"] and "126g" in c5b["tahmin_karne"]["ayrinti"])
 chk("hayatta kalma yanlılığı her zaman duyurulur", c0["hayatta_kalma"]["durum"] == "bilinen sınır")
 # hayatta kalma göstergesi: evren endeksten hızlı büyüyorsa pozitif fark
 n = 1000

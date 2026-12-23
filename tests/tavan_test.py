@@ -319,4 +319,65 @@ with tempfile.TemporaryDirectory() as td:
     chk("run: tavan_state.json 60 güne tamamlandı ve yeni gün eklendi, backfill işareti var", len(st_r["days"]) == 60 and st_r["days"][-1]["d"] == last_d and st_r.get("backfill", {}).get("n") == 19)
     lv_r = json.loads((root / "tavan_live.json").read_text(encoding="utf-8"))
     chk("canlı kayıt: gösterilen (düzeltilmiş) p gün başına 'pc' olarak da yazılır (model_kapisi kalibre oran)", set(lv_r["days"][-1]["pc"]) == {x[0] for x in lv_r["days"][-1]["p"]} and all(0 <= v <= 1 for v in lv_r["days"][-1]["pc"].values()))
+# --- çok günlük ufuk için kayan blok bootstrap (yön modeli, H=5) ---
+rng = np.random.default_rng(21)
+nd5, per5 = 120, 30
+d5 = np.repeat(pd.bdate_range("2025-01-01", periods=nd5).to_numpy(), per5)
+ar = np.zeros(nd5)
+for i in range(1, nd5):
+    ar[i] = 0.9 * ar[i - 1] + rng.normal(0, 0.03)                                          # günlük oran serisel bağımlı (örtüşen 5g pencerelerin doğası)
+y5 = (rng.random(nd5 * per5) < np.clip(0.5 + np.repeat(ar, per5), 0.02, 0.98)).astype(float)
+c1, c5 = M.cluster_ci(d5, y5), M.cluster_ci(d5, y5, block=5)
+chk("blok bootstrap: serisel bağımlı günlerde 5 günlük blok aralığı gün-bloğundan GENİŞ", (c5[1] - c5[0]) > 1.2 * (c1[1] - c1[0]) and c5[0] <= y5.mean() <= c5[1])
+chk("blok bootstrap: deterministik; block=1 eski davranışla aynı; gün < 3·blok ise tek günlük yönteme düşer", M.cluster_ci(d5, y5, block=5) == c5 and M.cluster_ci(d5, y5, block=1) == c1 and M.cluster_ci(d5[:10 * per5], y5[:10 * per5], block=5) == M.cluster_ci(d5[:10 * per5], y5[:10 * per5]))
+
+# --- GÖLGE p2: tavan durumuna göre ayrı izotonik kalibrasyon (iç içe, sızıntısız) ---
+rng = np.random.default_rng(31)
+nb, per = 6, 4000
+blk = np.repeat(np.arange(nb), per)
+dts = pd.Timestamp("2024-01-01") + pd.to_timedelta(blk * 40 + np.tile(np.arange(per) // 100, nb), unit="D")
+streak = (rng.random(nb * per) < 0.15).astype(int)
+rawp = np.clip(rng.beta(2, 8, nb * per) + 0.15 * streak, 0.01, 0.95)
+yv = (rng.random(nb * per) < np.where(streak > 0, rawp, rawp * 0.4)).astype(float)       # tavan kapatmışlarda ham p doğru, kapatmamışlarda 2,5 kat şişik
+OS = pd.DataFrame({"raw": rawp, "y": yv, "blk": blk, "date": dts, "streak": streak})
+N2 = M.nested_p2(OS, "y", min_n=3000, min_pos=30)
+chk("p2: iç içe üretilir, ilk blok düşer, p ve p2 [0,1]", N2 is not None and {"p", "p2"} <= set(N2.columns) and N2.blk.min() == 1 and N2.p2.between(0, 1).all())
+b1, b2 = float(np.mean((N2.p - N2.y) ** 2)), float(np.mean((N2.p2 - N2.y) ** 2))
+chk("p2: durum-ayrı kalibrasyon Brier'i düşürür (karışık tek eşleme < ayrı eşleme)", b2 < b1)
+ng = N2[N2.streak == 0]
+chk("p2: tavan kapatmamışlarda (şişik grup) tek eşlemeden küçük ve gerçeğe yakın", abs(ng.p2.mean() - ng.y.mean()) < abs(ng.p.mean() - ng.y.mean()))
+mid = 3; cur = OS[OS.blk == mid]; prev = OS[OS.blk < mid]; it, idg = M.split_iso(prev, "y")
+chk("p2: blok için eşleme YALNIZ önceki bloklardan (gelecek bloklar kullanılmaz)", np.allclose(N2[N2.blk == mid].p2.to_numpy(), M.apply_split(it, idg, cur.raw.to_numpy(), cur.streak.to_numpy() > 0)))
+tiny = OS[(OS.blk < 2) & ((OS.streak == 0) | (np.arange(len(OS)) % 400 == 0))]
+it2, idg2 = M.split_iso(tiny.assign(streak=np.where(tiny.streak > 0, 1, 0)), "y")
+glob2 = M.pav_calibration(tiny.raw.to_numpy(), tiny.y.to_numpy())
+chk("p2: grup çok küçükse (tavan grubu) genel eşlemeye düşer", it2 == glob2 and idg2 != glob2)
+chk("p2: apply_split durum grubuna göre doğru eşlemeyi seçer", np.allclose(M.apply_split([[0, 0.2], [1, 0.2]], [[0, 0.7], [1, 0.7]], [0.3, 0.3], [True, False]), [0.2, 0.7]))
+
+# --- tavan_daily: p2 (gölge) ve evren dışı bayrağı; gösterilen p DEĞİŞMEZ ---
+MODEL2 = {**MODEL, "evren": [f"S{i}" for i in range(10)], "model": {**MODEL["model"], "isoTavan": [[0.0, 0.0], [1.0, 0.5]], "isoDegil": [[0.0, 0.0], [1.0, 0.1]]}}
+stk2 = [stock(f"S{i}", 10.0 + i, 10.0 if i == 3 else 0.5) for i in range(20)]
+for s_ in stk2:
+    if s_["change"] >= 9.5: s_["hi"] = s_["close"]
+days2 = [{"d": "2026-03-02", "t": ["S3"]}]
+r_a, r_b = D.score(stk2, days2, MODEL, 1e9, 1.0), D.score(stk2, days2, MODEL2, 1e9, 1.0)
+ra, rb = {r["n"]: r for r in r_a}, {r["n"]: r for r in r_b}
+chk("gölge: gösterilen p ve sıralama p2/evren alanlarından etkilenmez", all(ra[n]["p"] == rb[n]["p"] for n in ra) and [r["n"] for r in r_a] == [r["n"] for r in r_b])
+chk("gölge: eski model dosyasında p2 ve dis yok (şema bozulmaz)", all("p2" not in r and "dis" not in r for r in r_a))
+praw3 = rb["S3"]["praw"]
+chk("gölge: p2 durum grubuna göre (tavan kapatmış S3 → isoTavan; diğeri isoDegil)", abs(rb["S3"]["p2"] - round(praw3 * 0.5, 4)) < 1e-4 and abs(rb["S4"]["p2"] - round(rb["S4"]["praw"] * 0.1, 4)) < 1e-4)
+chk("evren: eğitim listesinde olmayan hisseler 'dis': 1, içindekilere alan konmaz", all(rb[f"S{i}"].get("dis") == 1 for i in range(10, 20)) and all("dis" not in rb[f"S{i}"] for i in range(10)))
+rs_a = [r["n"] for r in D.score(stk2, days2, MODEL, 1e9, 1.0)]
+chk("sıralama deterministik: eşit p/praw'da ada göre", rs_a == sorted(rs_a, key=lambda n: (-ra[n]["p"], -ra[n]["praw"], n)))
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td); site = root / "site"; site.mkdir()
+    (root / "tavan_model.json").write_text(json.dumps(MODEL2), encoding="utf-8"); (root / "mtf_log.json").write_text(json.dumps({"days": []}), encoding="utf-8")
+    (site / "data.json").write_text(json.dumps({"stocks": stk2}), encoding="utf-8")
+    (site / "history.json").write_text(json.dumps({"index": {"last": "2026-03-02", "closes": [1, 2]}, "stocks": {s_["name"]: {"closes": [s_["close"]] * 5, "last": "2026-03-02"} for s_ in stk2}}), encoding="utf-8")
+    D.run(str(site), root=root)
+    rec = json.loads((root / "tavan_live.json").read_text(encoding="utf-8"))["days"][-1]
+    chk("canlı kayıt: gün başına p2 (gölge) ve dis (evren dışı adaylar) yazılır; pc/p alanları korunur", set(rec["p2"]) == {x[0] for x in rec["p"]} and set(rec["dis"]) == {f"S{i}" for i in range(10, 20)} and set(rec["pc"]) == set(rec["p2"]) and len(rec["p"][0]) == 6)
+    td_ = json.loads((root / "tavan_today.json").read_text(encoding="utf-8"))
+    chk("tavan_today satırlarında p2 ve dis var", all("p2" in r for r in td_["rows"]) and sum(1 for r in td_["rows"] if r.get("dis")) == 10)
+
 sys.exit(0 if ok else 1)

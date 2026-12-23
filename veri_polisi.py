@@ -126,7 +126,11 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None, oz
         add("tahmin_tazelik", "Gelecek Görünümü güncel mi", "uyarı", "forecast.json yok")
     if live and live.get("h"):
         bad, info = [], []
+        olculemedi = []
         for h, x in live["h"].items():
+            if h in ("126", "252") and x.get("c80") is not None and x.get("origins", 0) * 5 / int(h) < 30:   # haftalık başlangıçlar; bağımsız pencere = başlangıç×5/ufuk: < 30 ise kapsama ölçülemedi (hüküm yok)
+                olculemedi.append(h + "g")
+                continue
             if x.get("origins", 0) >= 4 and x.get("c80") is not None:
                 info.append(f"{h}g: %{round(x['c80'] * 100)}")
                 if abs(x["c80"] - 0.80) > 0.10:
@@ -134,9 +138,9 @@ def checks(oh, long, fc, live, today=None, ports=None, macro=None, kapi=None, oz
         if bad:
             add("tahmin_karne", "Canlı tahmin karnesi hedefte mi", "uyarı", "%80 bant hedeften >10 puan saptı: " + ", ".join(bad))
         elif info:
-            add("tahmin_karne", "Canlı tahmin karnesi hedefte mi", "tamam", "ölçülen: " + ", ".join(info))
+            add("tahmin_karne", "Canlı tahmin karnesi hedefte mi", "tamam", "ölçülen: " + ", ".join(info) + (f"; ölçülemedi (bağımsız pencere < 30): {', '.join(olculemedi)}" if olculemedi else ""))
         else:
-            add("tahmin_karne", "Canlı tahmin karnesi hedefte mi", "tamam", "henüz hüküm için yeterli ölçülmüş hafta yok (en az 4 gerekir)")
+            add("tahmin_karne", "Canlı tahmin karnesi hedefte mi", "tamam", "henüz hüküm için yeterli ölçülmüş hafta yok (en az 4 gerekir)" + (f"; {', '.join(olculemedi)} ölçülemedi (bağımsız pencere < 30)" if olculemedi else ""))
     ai = (ports or {}).get("ai")
     if ai is not None:
         st = guard_stats(ai)

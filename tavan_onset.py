@@ -159,6 +159,7 @@ def main(argv=None):
            "horizon": H, "quiet": QUIET, "universe": int(len(L)), "events": int(L.y.sum()), "baseRate": round(float(L.y.mean()), 4), "wf": m,
            "top1pct": {"n": int(len(top)), "hit": r2(top.y.mean()), "lift": r2(top.y.mean() / base)}, "trade": trade, "bands": bands, "coef": coef, "labels": LABEL, "aucByYear": byyr,
            "model": {"feats": FEATS, "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd], "b": [round(float(x), 6) for x in b], "iso": iso, "sinceCap": SINCE_CAP, "lo": [round(float(x), 6) for x in clo], "hi": [round(float(x), 6) for x in chi], "minTl": MIN_TL},
+           "evren": sorted(L.name.unique().tolist()),     # eğitimde kullanılan hisseler; tavan_daily canlı satırlara dışındakiler için 'dis' bayrağı koyar
            "note": f"Evren: son {QUIET} işlem gününde tavan kapatmamış hisseler. Olasılık = önümüzdeki {H} işlem gününde en az bir tavan (günlük getiri >= %9,5 ve kapanış günün zirvesinde). İleri doğrulamalı lojistik model + izotonik kalibrasyon. 'tr' = ertesi açılıştan {H}. gün kapanışına ortalama getiri (açılışta tavan kilitli olanlar hariç, maliyet hariç). Eğitim amaçlıdır; getiri vaadi değildir."}
     OUT.write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(json.dumps({k: rep[k] for k in ("dataTo", "stocks", "days", "universe", "events", "baseRate", "wf", "top1pct", "trade", "aucByYear")}, ensure_ascii=False))

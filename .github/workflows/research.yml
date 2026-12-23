@@ -47,6 +47,7 @@ jobs:
             python mtf_run.py --if-stale
           fi
           python history_long.py --if-stale || echo history_long >> cache/basarisiz.txt   # ≈10 yıllık geçmiş (aylık yenilenir): uzun rejim çeşitliliği, reel/dolar kipleri
+          python chart_data.py --if-stale || echo chart_data >> cache/basarisiz.txt   # kendi grafiğimiz: TÜM hisseler için günlük OHLCV (charts/*.json; ~15-20 dk, günde bir kez; 15 dk döngüde çalışmaz)
           python calendar_research.py || echo calendar_research >> cache/basarisiz.txt   # takvim etkileri (ohlcv.json'dan, saniyeler; BH düzeltmeli)
           python forecast.py || echo forecast >> cache/basarisiz.txt            # hafta/ay/6 ay/yıl olasılık konisi + ileri doğrulamalı kapsama testi (ohlcv.json'dan, saniyeler)
           python forecast_log.py || echo forecast_log >> cache/basarisiz.txt        # tahmin bantlarını kaydet, ufku dolanları gerçekleşenle kıyasla (canlı karne)
@@ -66,7 +67,7 @@ jobs:
       - name: Arastirma ciktilarini kaydet
         if: always()
         run: |
-          FILES=""; for f in research.json research_history.json mtf_research.json mtf_composite.json mtf_walkforward.json daytrade_research.json overnight_research.json limit_research.json ipo_research.json kurul2_research.json macro_research.json portfolio_backtest.json tavan_model.json tavan_onset.json yon_model.json gunici_model.json model_gecmis.json model_kapisi.json ozellik_denetimi.json pattern_research.json interaction_research.json viop_research.json stress.json calendar_research.json tech_seal.json forecast.json forecast_log.json forecast_live.json ohlcv_long.json veri_polisi.json tech_seal_long.json; do [ -e "$f" ] && FILES="$FILES $f"; done
+          FILES=""; for f in research.json research_history.json mtf_research.json mtf_composite.json mtf_walkforward.json daytrade_research.json overnight_research.json limit_research.json ipo_research.json kurul2_research.json macro_research.json portfolio_backtest.json tavan_model.json tavan_onset.json yon_model.json gunici_model.json model_gecmis.json model_kapisi.json ozellik_denetimi.json pattern_research.json interaction_research.json viop_research.json stress.json calendar_research.json tech_seal.json forecast.json forecast_log.json forecast_live.json ohlcv_long.json veri_polisi.json tech_seal_long.json charts; do [ -e "$f" ] && FILES="$FILES $f"; done
           if [ -n "$(git status --porcelain $FILES)" ]; then
             git config user.name "tradingofis-bot"
             git config user.email "bot@users.noreply.github.com"

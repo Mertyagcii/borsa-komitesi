@@ -87,9 +87,9 @@ def run(site, root=HERE, now=None, force=False):
     if not rows:
         print("yon_daily: yeterli likit hisse yok, atlandı"); return 0
     resolve(live, stocks)
+    rows.sort(key=lambda r: (-r["pA"], -r["pD"], r["n"]))      # kalibre pA basamaklı: eşitlikte pD, sonra ad (deterministik; karne top-5 aynı kuralı kullanır)
     live["days"].append({"d": day, "p": [[r["n"], r["pA"], r["pD"], r["pF"], r["px"], r["atr"], r["tl"]] for r in rows]})
     live["days"] = live["days"][-KEEP:]
-    rows.sort(key=lambda r: -r["pA"])
     out = {"asof": day, "generated": (now or datetime.now(TR)).strftime("%Y-%m-%d %H:%M"), "n": len(rows), "rows": rows, "modelDataTo": model.get("dataTo")}
     (root / "yon_today.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (root / "yon_live.json").write_text(json.dumps(live, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

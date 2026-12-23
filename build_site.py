@@ -46,6 +46,9 @@ try:  # Tarayıcı sayfası için geniş tablo (tüm göstergeler); hata verirse
 except Exception as e:
     print("screener.json üretilemedi:", e)
 shutil.copy(HERE / "fields.json", SITE / "fields.json")
+# Kendi grafiğimiz: charts/<HİSSE>.json (chart_data.py, günde bir kez research.yml üretir); tarayıcı yalnız seçilen hissenin dosyasını yükler.
+if (HERE / "charts").is_dir():
+    shutil.copytree(HERE / "charts", SITE / "charts", dirs_exist_ok=True)
 
 hist = HERE / "history.json"
 if hist.exists():

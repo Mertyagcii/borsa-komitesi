@@ -81,4 +81,32 @@ chk("kalibre oran: eski kayıtlarda (pc yok) atlanır, çökmez", K.drift(live(0
 ol = K.drift(live(0.4, 4, ndays=3), 0.2, "t", "alarm")
 chk("olcum: önceki durum taşınır ('onceki'), metin 'ölçülemedi (önceki: alarm)'", ol["durum"] == "olcum" and ol["onceki"] == "alarm" and "ölçülemedi (önceki: alarm)" in ol["ayr"])
 chk("olcum: önceki uyari -> ekranda 'uyarı'; önceki yok -> 'yok'", "önceki: uyarı" in K.drift(live(0.4, 4, ndays=3), 0.2, "t", "uyari")["ayr"] and "önceki: yok" in K.drift(live(0.4, 4, ndays=3), 0.2, "t")["ayr"])
+# --- evren içi / dışı ve gölge p2 ---
+def live_ev(ici=(0.4, 4), dis=(0.4, 0), p2=None, ndays=12, per=10, nd_dis=5):
+    """Günde 'per' evren içi aday (iddia ici[0], isabet ici[1]) + nd_dis evren dışı aday (iddia dis[0], isabet dis[1]); p2 verilirse her satırın p2'si."""
+    days = []
+    for i in range(ndays):
+        res = [["X%d" % j, ici[0], 1 if j < ici[1] else 0] for j in range(per)] + [["D%d" % j, dis[0], 1 if j < dis[1] else 0] for j in range(nd_dis)]
+        e = {"d": str(i), "res": res, "dis": ["D%d" % j for j in range(nd_dis)]}
+        if p2 is not None:
+            e["p2"] = {r[0]: p2 for r in res}
+        days.append(e)
+    return {"days": days}
+e1 = K.drift(live_ev(), 0.2, "t")
+chk("evren: durum yalnız evren İÇİ orana bağlı (içi 1,0 tamam; dışı 0,0 durumu bozmaz)", e1["durum"] == "tamam" and e1["oran"] == 1.0 and e1["n_ici"] == 120 and e1["n_dis"] == 60)
+chk("evren: evren dışı oran ayrı bilgi (0,0) ve metinde", e1["oran_dis"] == 0.0 and "evren dışı oran 0.00" in e1["ayr"] and "yalnız evren içi" in e1["ayr"])
+e2 = K.drift(live_ev(ici=(0.4, 1), dis=(0.4, 2)), 0.2, "t")
+chk("evren: içi kötü / dışı iyi → alarm (dışı kurtarmaz)", e2["durum"] == "alarm" and e2["oran"] == 0.25 and e2["oran_dis"] == 1.0)
+chk("evren: 'dis' listesi yoksa hepsi evren içi (eski kayıtlar), oran_dis None", K.drift(live(0.4, 4), 0.2, "t")["oran_dis"] is None and K.drift(live(0.4, 4), 0.2, "t")["n_dis"] == 0)
+e3 = K.drift(live_ev(p2=0.4), 0.2, "t")
+chk("p2: oran_p2 bilgi olarak hesaplanır (içi 1,0), durum ham orana bağlı", e3["oran_p2"] == 1.0 and "p2 oranı 1.00" in e3["ayr"])
+e4 = K.drift(live_ev(ici=(0.4, 1), p2=0.1), 0.2, "t")
+chk("p2: p2 < eşik ise oran_p2 None; alarm ham orandan", e4["oran_p2"] is None and e4["durum"] == "alarm")
+chk("p2: kayıtta p2 yoksa oran_p2 None (çökmez)", K.drift(live_ev(), 0.2, "t")["oran_p2"] is None)
+e5 = K.drift(live_ev(ndays=3), 0.2, "t", "uyari")
+chk("evren: olcum durumunda da bilgi alanları var, önceki durum taşınır", e5["durum"] == "olcum" and e5["onceki"] == "uyari" and "oran_p2" in e5 and "n_dis" in e5)
+sr = lambda *v: [{"d": str(i), "p2": a, "ham": b} for i, (a, b) in enumerate(v)]
+chk("terfi izi: art arda p2 >= 0,85 ve ham orandan iyi günler sayılır", K.p2_seri(sr((0.7, 0.6), (0.9, 0.7), (0.95, 0.8), (0.9, 0.7))) == 3)
+chk("terfi izi: p2 ham orandan kötüyse ya da 0,85 altındaysa seri kırılır", K.p2_seri(sr((0.9, 0.7), (0.9, 0.95))) == 0 and K.p2_seri(sr((0.9, 0.7), (0.8, 0.5))) == 0 and K.p2_seri([]) == 0)
+chk("terfi kuralı sabitleri: eşik 0,85, 10 gün", K.P2_ESIK == 0.85 and K.P2_GUN == 10)
 sys.exit(1 if bad else 0)

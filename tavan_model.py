@@ -112,9 +112,11 @@ def wilson(k, n, z=1.96):
     return [round(max(0, c - h), 4), round(min(1, c + h), 4)]
 
 
-def cluster_ci(dates, y, boot=500, seed=11, z=1.96):
+def cluster_ci(dates, y, boot=500, seed=11, z=1.96, block=1):
     """Gün-kümeli (gün-blok bootstrap) %95 aralık: aynı günün hisseleri ortak piyasa şokuna bağlı olduğundan Wilson'ın bağımsızlık varsayımı aralığı daraltır.
-    Günler yeniden örneklenir, oran = toplam başarı / toplam gözlem. 5'ten az gün varsa Wilson'a düşer."""
+    Günler yeniden örneklenir, oran = toplam başarı / toplam gözlem. 5'ten az gün varsa Wilson'a düşer.
+    block > 1: ÇOK GÜNLÜK ufuk (örn. 5g getiri etiketi; ardışık günlerin pencereleri örtüşür): ardışık `block` günlük (kayan) bloklar yeniden örneklenir; gün sayısı 3·block'tan azsa tek günlük yönteme düşer.
+    block = 1 davranışı değişmez (aynı tohum, aynı sonuç)."""
     y = np.asarray(y, dtype=float); n = len(y)
     if n == 0:
         return [None, None]
@@ -124,6 +126,12 @@ def cluster_ci(dates, y, boot=500, seed=11, z=1.96):
         return wilson(int(y.sum()), n)
     k = np.bincount(inv, weights=y, minlength=nd); c = np.bincount(inv, minlength=nd).astype(float)
     rng = np.random.default_rng(seed)
+    if block > 1 and nd >= 3 * block:
+        nb = -(-nd // block)
+        st = rng.integers(0, nd - block + 1, size=(boot, nb))
+        idx = (st[:, :, None] + np.arange(block)[None, None, :]).reshape(boot, -1)[:, :nd]
+        r = k[idx].sum(axis=1) / c[idx].sum(axis=1)
+        return [round(float(np.percentile(r, 2.5)), 4), round(float(np.percentile(r, 97.5)), 4)]
     idx = rng.integers(0, nd, size=(boot, nd))
     r = k[idx].sum(axis=1) / c[idx].sum(axis=1)
     return [round(float(np.percentile(r, 2.5)), 4), round(float(np.percentile(r, 97.5)), 4)]
@@ -152,6 +160,21 @@ def nested_cal(O, ycol, gap_days=9, min_n=5000, min_pos=50):
             continue
         cur["p"] = apply_iso(pav_calibration(prev.raw.to_numpy(), prev[ycol].to_numpy()), cur.raw.to_numpy()); nest.append(cur)
     return (pd.concat(nest), True) if nest else (O, False)
+
+
+def nested_p2(O, ycol="y", min_n=5000, min_pos=50):
+    """İç içe kalibrasyon (ana p) + GÖLGE p2 (tavan durumuna göre ayrı eşleme): her blokta iki düzeltme de YALNIZ önceki bloklardan öğrenilir. O: 'raw','blk','streak',ycol şart.
+    Dönüş: p ve p2 sütunlu birleşik DataFrame; yetersizse None."""
+    nest = []
+    for blk in sorted(O.blk.unique()):
+        prev, cur = O[O.blk < blk], O[O.blk == blk].copy()
+        if len(prev) < min_n or prev[ycol].sum() < min_pos:
+            continue
+        cur["p"] = apply_iso(pav_calibration(prev.raw.to_numpy(), prev[ycol].to_numpy()), cur.raw.to_numpy())
+        it, idg = split_iso(prev, ycol)
+        cur["p2"] = apply_split(it, idg, cur.raw.to_numpy(), cur.streak.to_numpy() > 0)
+        nest.append(cur)
+    return pd.concat(nest) if nest else None
 
 
 def build(data):
@@ -218,6 +241,26 @@ def apply_iso(pts, p):
     return np.interp(p, xs, vs)
 
 
+SPLIT_MIN_N, SPLIT_MIN_POS = 3000, 40     # durum grubunda (tavan kapatmış / kapatmamış) ayrı eşleme için en az örnek ve olay; yoksa genel eşleme kullanılır
+
+
+def split_iso(prev, ycol="y", flag="streak"):
+    """GÖLGE p2: bugün tavan kapatmış (streak > 0) ve kapatmamış hisseler için AYRI izotonik eşleme (ham olasılık -> kalibre). Dönüş: (isoTavan, isoDegil).
+    Bir grup yeterince büyük değilse o grup için genel (birleşik) eşleme kullanılır."""
+    glob = pav_calibration(prev.raw.to_numpy(), prev[ycol].to_numpy())
+    res = []
+    for m in (prev[flag] > 0, prev[flag] <= 0):
+        s = prev[m]
+        res.append(pav_calibration(s.raw.to_numpy(), s[ycol].to_numpy()) if len(s) >= SPLIT_MIN_N and s[ycol].sum() >= SPLIT_MIN_POS else glob)
+    return res[0], res[1]
+
+
+def apply_split(iso_t, iso_d, raw, tavan_now):
+    """raw: ham olasılıklar; tavan_now: bool dizisi (bugün tavan kapatmış mı). Durum grubuna göre ilgili eşlemeyi uygular."""
+    raw = np.asarray(raw, dtype=float)
+    return np.where(np.asarray(tavan_now, dtype=bool), apply_iso(iso_t, raw), apply_iso(iso_d, raw))
+
+
 def main(argv=None):
     data, src = load()
     if not data:
@@ -243,19 +286,23 @@ def main(argv=None):
         ablasyon["dAucTamMinusTaban"] = round(ablasyon["aucTam"] - ablasyon["aucTabanAtrpLtl"], 4)
     iso = pav_calibration(O.p.to_numpy(), O.y.to_numpy())      # yayındaki model: tüm örneklem dışı tahminlerden öğrenilir
     O = O.copy(); O["raw"] = O.p
+    iso_t, iso_d = split_iso(O)         # GÖLGE p2: tüm örneklem dışı tahminlerden, tavan durumuna göre ayrı eşleme (canlıda tavan_daily.py p2 üretir; gösterilen p DEĞİŞMEZ)
     # DÜRÜST ÖLÇÜM (iç içe kalibrasyon): rapor edilen kalibre olasılık, düzeltmeyi YALNIZ önceki bloklardan öğrenir; böylece bantlar kendi üzerinde ayarlanıp "mükemmel" görünmez.
-    nest = []
-    for blk in sorted(O.blk.unique()):
-        prev, cur = O[O.blk < blk], O[O.blk == blk].copy()
-        if len(prev) < 5000 or prev.y.sum() < 50:
-            continue
-        cur["p"] = apply_iso(pav_calibration(prev.raw.to_numpy(), prev.y.to_numpy()), cur.raw.to_numpy()); nest.append(cur)
+    N2 = nested_p2(O)
+    nest = [N2] if N2 is not None else []
     if nest:
-        O = pd.concat(nest); m["calNested"] = True; m["nNested"] = int(len(O)); m["aucRawNested"] = round(auc(O.y, O.raw), 4); m["brierRawNested"] = round(float(np.mean((O.raw - O.y) ** 2)), 5); m["brierBase"] = round(float(np.mean((O.y.mean() - O.y) ** 2)), 5)
+        O = N2; m["calNested"] = True; m["nNested"] = int(len(O)); m["aucRawNested"] = round(auc(O.y, O.raw), 4); m["brierRawNested"] = round(float(np.mean((O.raw - O.y) ** 2)), 5); m["brierBase"] = round(float(np.mean((O.y.mean() - O.y) ** 2)), 5)
     else:
         O["p"] = apply_iso(iso, O.raw.to_numpy()); m["calNested"] = False
     m["brierCal"] = round(float(np.mean((O.p - O.y) ** 2)), 5)
     m["brierSkillCal"] = round(1 - m["brierCal"] / m["brierBase"], 4)
+    bands2 = []
+    if "p2" in O:      # GÖLGE p2 ölçümü (iç içe; bilgi): durum-ayrı kalibrasyon Brier becerisini artırıyor mu? Gösterilen p ve kapı kararları bunu KULLANMAZ.
+        m["brierCal2"] = round(float(np.mean((O.p2 - O.y) ** 2)), 5); m["brierSkillCal2"] = round(1 - m["brierCal2"] / m["brierBase"], 4); m["dBrierSkill2"] = round(m["brierSkillCal2"] - m["brierSkillCal"], 4)
+        for lo, hi in BANDS:
+            s = O[(O.p2 >= lo) & (O.p2 < hi)]
+            if len(s) >= 20:
+                bands2.append({"lo": lo, "hi": min(hi, 1.0), "n": int(len(s)), "pred": round(float(s.p2.mean()), 4), "real": round(float(s.y.mean()), 4), "ci": cluster_ci(s.date, s.y), "days": int(s.date.nunique())})
     bands = []
     for lo, hi in BANDS:
         s = O[(O.p >= lo) & (O.p < hi)]
@@ -280,7 +327,8 @@ def main(argv=None):
     byyr = {y: round(auc(g.y, g.raw), 3) for y, g in O.groupby("yr") if g.y.sum() >= 30}
     rep = {"generated": datetime.now(TR).strftime("%Y-%m-%d %H:%M"), "dataTo": str(A.date.max())[:10], "source": src, "stocks": int(A.name.nunique()), "days": int(A.date.nunique()),
            "events": int(A.y.sum()), "baseRate": round(float(L.y.mean()), 4), "wf": m, "simple": simple, "ablasyon": ablasyon, "top1pct": topx, "bands": bands, "coef": coef, "labels": LABEL, "aucByYear": byyr,
-           "model": {"feats": FEATS, "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd], "b": [round(float(x), 6) for x in b], "iso": iso, "lo": [round(float(x), 6) for x in clo], "hi": [round(float(x), 6) for x in chi], "minTl": MIN_TL},
+           "model": {"feats": FEATS, "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd], "b": [round(float(x), 6) for x in b], "iso": iso, "lo": [round(float(x), 6) for x in clo], "hi": [round(float(x), 6) for x in chi], "minTl": MIN_TL, "isoTavan": iso_t, "isoDegil": iso_d},
+           "bands2": bands2, "evren": sorted(L.name.unique().tolist()),    # evren: eğitimde (ok & etiketli) kullanılan hisseler; tavan_daily canlı satırlara dışındakiler için 'dis' bayrağı koyar
            "note": "Olasılıklar ileri doğrulamalı (her blokta yalnız geçmişle eğitilen) lojistik modelden gelir ve örneklem dışı sonuçlara göre kalibre edilir; tavan = günlük getiri >= %9,5 ve kapanış günün zirvesinde. Alınabilirlik: tavan kapanışında hisse alınamaz; ertesi açılışta kilit varsa yine alınamaz. Eğitim amaçlıdır."}
     OUT.write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(json.dumps({k: rep[k] for k in ("dataTo", "stocks", "days", "events", "baseRate", "wf", "simple", "top1pct", "aucByYear")}, ensure_ascii=False))

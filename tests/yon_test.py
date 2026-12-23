@@ -95,8 +95,26 @@ if Ws is not None and Ws.blk.nunique() >= 2:
     exp = T.apply_iso(T.pav_calibration(prev.raw.to_numpy(), prev.yD.to_numpy()), cur.raw.to_numpy())
     chk("yon: iç içe p, yalnız önceki blokların izotonik düzeltmesine eşit (gelecek bloklar kullanılmaz)", np.allclose(Ns[Ns.blk == mid].p.to_numpy(), exp))
 
+# ATR≤6 koşullu iddia bantları + 5 günlük blok bootstrap güven aralığı
+if Ws is not None and Ws.blk.nunique() >= 2:
+    Nx, _ = T.nested_cal(Ws, "yD", gap_days=9, min_n=200, min_pos=10)
+    Nx = Nx.assign(atr=np.where(np.arange(len(Nx)) % 2 == 0, 3.0, 9.0))           # yarısı ATR>6
+    allr, atr6 = M.claim_rows(Nx, "yD", [0.5]), M.claim_rows(Nx, "yD", [0.5], M.ATR_TAVAN)
+    chk("yon: ATR≤6 bandı ham banttan küçük örnekli, atrMax işaretli; ham claims korunur", allr and atr6 and atr6[0]["n"] < allr[0]["n"] and atr6[0]["atrMax"] == 6 and "atrMax" not in allr[0])
+    chk("yon: iddia güven aralığı 5 günlük blok bootstrap (H=5) ile hesaplanır", allr[0]["ci"] == T.cluster_ci(Nx[Nx.p >= 0.5].date, Nx[Nx.p >= 0.5].yD, block=M.H) and M.H == 5)
+chk("yon: atrTavan sabiti 6", M.ATR_TAVAN == 6)
+
+# --atr-deney: yalnız ölçüm (yon_model.json yazılmaz), sentetik veriyle
+with tempfile.TemporaryDirectory() as td:
+    outp = Path(td) / "atr.json"
+    mt0 = (ROOT / "yon_model.json").stat().st_mtime_ns if (ROOT / "yon_model.json").exists() else None
+    rr = M.atr_deney(Ls, outp, nested_min_n=200, nested_min_pos=10, block=40, min_train=60, min_rows=1000)
+    jj = json.loads(outp.read_text(encoding="utf-8"))
+    chk("yon: atr-deney D/F için taban ve ATR'li model karşılaştırır, çıktı dosyaya yazılır", set(jj["hedefler"]) == {"D", "F"} and all({"taban", "atrli", "dAuc", "dBrierSkillCal"} <= set(jj["hedefler"][t]) for t in "DF") and jj["atrTavan"] == 6)
+    chk("yon: atr-deney sonucu makul (AUC 0-1) ve model dosyasına dokunmaz", all(0 <= jj["hedefler"][t][k]["auc"] <= 1 for t in "DF" for k in ("taban", "atrli")) and ((ROOT / "yon_model.json").stat().st_mtime_ns if (ROOT / "yon_model.json").exists() else None) == mt0)
+
 # çözümleme
-live_o = {"days": [{"d": f"d{i}", "p": [["A", 0.6, 0.9, 0.9, 10.0], ["B", 0.4, 0.8, 0.8, 20.0]]} for i in range(7)]}
+live_o ={"days": [{"d": f"d{i}", "p": [["A", 0.6, 0.9, 0.9, 10.0], ["B", 0.4, 0.8, 0.8, 20.0]]} for i in range(7)]}
 D.resolve(live_o, [{"name": "A", "close": 11.0}, {"name": "B", "close": 19.0}])
 chk("yon: 5 kayıt günü dolmayan günler sonuçlanmaz, dolan sonuçlanır (d0, d1; d2.. değil)", "res" in live_o["days"][0] and "res" in live_o["days"][1] and "res" not in live_o["days"][2])
 r0 = {r[0]: r[4] for r in live_o["days"][1]["res"]}
@@ -120,6 +138,17 @@ with tempfile.TemporaryDirectory() as td:
     before = (root / "yon_today.json").read_text(encoding="utf-8")
     D.run(str(site), root=root)
     chk("yon: seans içi (history ile uyuşmaz) hiçbir şeyi değiştirmez", (root / "yon_today.json").read_text(encoding="utf-8") == before)
+
+# canlı kayıt sırası: pA eşitliğinde pD (sonra ad) ile deterministik
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td); site = root / "site"; site.mkdir()
+    mt = json.loads(json.dumps(model)); mt["models"]["A"]["b"] = [0.0] * len(mt["models"]["A"]["b"]); mt["models"]["A"]["iso"] = [[0.0, 0.5], [1.0, 0.5]]     # pA herkes için 0,5 (tam eşitlik)
+    (root / "yon_model.json").write_text(json.dumps(mt), encoding="utf-8")
+    (site / "data.json").write_text(json.dumps({"stocks": stocks}), encoding="utf-8")
+    (site / "history.json").write_text(json.dumps({"index": {"last": "2026-06-04", "closes": [1, 2]}, "stocks": hs}), encoding="utf-8")
+    D.run(str(site), root=root)
+    lp = json.loads((root / "yon_live.json").read_text(encoding="utf-8"))["days"][0]["p"]
+    chk("yon: pA eşitliğinde canlı kayıt pD azalan, sonra ada göre sıralı (deterministik)", len(lp) == 40 and all(a[1] == 0.5 for a in lp) and lp == sorted(lp, key=lambda r: (-r[1], -r[2], r[0])))
 
 # depodaki gerçek model (varsa): şema + yüksek olasılıklı iddiaların örneklem dışı isabeti
 mp = ROOT / "yon_model.json"
