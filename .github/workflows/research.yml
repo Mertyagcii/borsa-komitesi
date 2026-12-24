@@ -57,6 +57,7 @@ jobs:
           python gunici_model.py || echo gunici_model >> cache/basarisiz.txt   # gun ici egilim modeli (gunluk; ayni cache kosulu)
           python tavan_onset.py || echo tavan_onset >> cache/basarisiz.txt   # tavan ÖNCESİ modeli (günlük; aynı cache koşulu)
           python model_kapisi.py compare || echo model_kapisi_compare >> cache/basarisiz.txt   # anlamlı kötüleşen yeni modeli reddet, eğitim izini ve canlı bozulma alarmını yaz
+          curl -fsSL --retry 3 https://mertyagcii.github.io/borsa-komitesi/data.json -o data.json || echo veri_data_json >> cache/basarisiz.txt   # canlı veri (depoda yok, gitignore): özellik denetimi canlı ↔ eğitim karşılaştırması için
           python ozellik_denetimi.py || echo ozellik_denetimi >> cache/basarisiz.txt   # canlı (TradingView) ve eğitim özellik tanımları aynı mı (train/serve skew)
           python pattern_research.py || echo pattern_research >> cache/basarisiz.txt   # formasyon/gösterge kütüphanesi ölçümü (FDR'li)
           python interaction_research.py || echo interaction_research >> cache/basarisiz.txt   # iki özellikli bölge araması (eğitim/sınama ayrımlı)
