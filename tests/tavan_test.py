@@ -305,6 +305,20 @@ with tempfile.TemporaryDirectory() as td:
     short = {k: v.iloc[:30] for k, v in wide.items()}
     (root / "cache" / "ohlcv_wide.pkl").write_bytes(pickle.dumps(short))
     chk("durum tamamlama: önbellek durumun ilk gününü kapsamıyorsa atlanır (arada boşluk bırakılmaz)", D.fill_state(st_b, root) == 0 and st_b["days"] == cur_days)
+    # onarım: iç boşluk (eksik gün) + hatalı tohum günü + önbellekte olmayan hissenin kaydı + önbellek sonrası canlı gün
+    (root / "cache" / "ohlcv_wide.pkl").write_bytes(pickle.dumps({k: v.iloc[:90] for k, v in wide.items()}))
+    full60 = [{"d": str(idx_w[i])[:10], "t": []} for i in range(30, 90)]
+    full60 = [x for x in full60 if x["d"] != str(idx_w[55])[:10]]                       # iç boşluk: 55. gün durumda yok (S3'ün tavanı kaçmış)
+    full60[full60.index(next(x for x in full60 if x["d"] == str(idx_w[45])[:10]))]["t"] = ["S1", "YOK1"]   # S1 doğru; YOK1 önbellekte olmayan hisse: korunmalı
+    full60[full60.index(next(x for x in full60 if x["d"] == str(idx_w[50])[:10]))]["t"] = ["S2"]            # hatalı tohum: S2 50'de tavan yapmadı
+    live_after = [{"d": str(idx_w[95])[:10], "t": ["CANLI"]}]
+    st_r = {"asof": live_after[0]["d"], "days": full60 + live_after}
+    n_fix = D.repair_state(st_r, root)
+    gr = {x["d"]: x["t"] for x in st_r["days"]}
+    chk("durum onarımı: iç boşluk dolar (S3 55), hatalı tohum silinir (S2 50), önbellekte olmayan hisse korunur (YOK1)", n_fix >= 2 and gr[str(idx_w[55])[:10]] == ["S3"] and gr[str(idx_w[50])[:10]] == [] and gr[str(idx_w[45])[:10]] == ["S1", "YOK1"])
+    chk("durum onarımı: önbellek sonrası canlı gün aynen kalır, pencere ≤ 60 gün ve artan sıralı", gr[str(idx_w[95])[:10]] == ["CANLI"] and len(st_r["days"]) <= 60 and [x["d"] for x in st_r["days"]] == sorted(x["d"] for x in st_r["days"]))
+    chk("durum onarımı: idempotent (ikinci çağrı değişiklik yapmaz)", D.repair_state(st_r, root) == 0)
+    chk("durum onarımı: önbellek yoksa atlanır", D.repair_state({"days": [{"d": "2026-01-05", "t": []}]}, root / "yok") == 0)
     # run(): önbellekten tamamlanan durum günlüğü yazılır, cnt60 hesaba girer
     (root / "cache" / "ohlcv_wide.pkl").write_bytes(pickle.dumps(wide))
     site2 = root / "site"; site2.mkdir()
@@ -316,7 +330,7 @@ with tempfile.TemporaryDirectory() as td:
     (site2 / "history.json").write_text(json.dumps({"index": {"last": last_d, "closes": [1, 2]}, "stocks": {n: {"closes": [p_] * 5, "last": last_d} for n, p_ in nm.items()}}), encoding="utf-8")
     D.run(str(site2), root=root)
     st_r = json.loads((root / "tavan_state.json").read_text(encoding="utf-8"))
-    chk("run: tavan_state.json 60 güne tamamlandı ve yeni gün eklendi, backfill işareti var", len(st_r["days"]) == 60 and st_r["days"][-1]["d"] == last_d and st_r.get("backfill", {}).get("n") == 19)
+    chk("run: tavan_state.json 60 güne tamamlandı ve yeni gün eklendi, tamamlama/onarım işareti var", len(st_r["days"]) == 60 and st_r["days"][-1]["d"] == last_d and (st_r.get("backfill", {}).get("n") == 19 or st_r.get("repair", {}).get("changed") == 19))
     lv_r = json.loads((root / "tavan_live.json").read_text(encoding="utf-8"))
     chk("canlı kayıt: gösterilen (düzeltilmiş) p gün başına 'pc' olarak da yazılır (model_kapisi kalibre oran)", set(lv_r["days"][-1]["pc"]) == {x[0] for x in lv_r["days"][-1]["p"]} and all(0 <= v <= 1 for v in lv_r["days"][-1]["pc"].values()))
 # --- çok günlük ufuk için kayan blok bootstrap (yön modeli, H=5) ---

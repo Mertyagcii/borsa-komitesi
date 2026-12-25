@@ -320,6 +320,52 @@ def fill_state(state, root):
     return len(add)
 
 
+def repair_state(state, root):
+    """cnt60: durum günlüğündeki İÇ boşlukları ve hatalı tohum günlerini önbellek OHLC'sinden (cache/ohlcv_wide.pkl) onarır.
+    Önbelleğin kapsadığı günlerde (<= önbelleğin son günü) önbellek hissesi için tavan listesi eğitim tanımıyla (getiri >= %9,5 ve kapanış günün zirvesinde) yeniden kurulur;
+    önbellekte OLMAYAN hisselerin mevcut kayıtları korunur; önbelleğin son gününden sonraki canlı günlere dokunulmaz. Pencere = son KEEP işlem günü (eksik günler eklenir).
+    Önbellek yoksa/okunamazsa sessizce atlanır; idempotent. Dönüş: değişen/eklenen gün sayısı."""
+    days = state.get("days") or []
+    pk = Path(root) / "cache" / "ohlcv_wide.pkl"
+    if not days or not pk.exists():
+        return 0
+    try:
+        import pickle
+        data = {k: v.sort_index() for k, v in pickle.loads(pk.read_bytes()).items() if not k.startswith("XU") and len(v)}
+        if not data:
+            return 0
+        hits, dates = {}, set()
+        for n, df in data.items():
+            c, h = df.close.astype(float), df.high.astype(float)
+            tav = (c / c.shift() - 1 >= 0.095) & (c >= h * 0.999)
+            dates.update(str(d)[:10] for d in df.index)
+            for d in tav.index[tav.to_numpy()]:
+                hits.setdefault(str(d)[:10], set()).add(n)
+        last = max(dates)
+        after = [x for x in days if x["d"] > last]
+        window = sorted(d for d in dates if d <= last)[-KEEP:]
+        if after:
+            window = window[-(KEEP - len(after)):] if len(after) < KEEP else []
+        old = {x["d"]: set(x["t"]) for x in days}
+        new, changed = [], 0
+        for d in window:
+            t = hits.get(d, set()) | {n for n in old.get(d, set()) if n not in data}
+            if old.get(d) != t:
+                changed += 1
+            new.append({"d": d, "t": sorted(t)})
+        new += after[-KEEP:]
+        if [x["d"] for x in new] != [x["d"] for x in days]:
+            changed = max(changed, 1)
+        if not changed:
+            return 0
+        state["days"] = new[-KEEP:]
+        state["repair"] = {"changed": changed, "to": last, "src": "ohlcv_wide.pkl"}
+        print(f"tavan_daily: durum günlüğü onarıldı ({changed} gün, ≤ {last}; önbellekten)")
+        return changed
+    except Exception as e:
+        print(f"tavan_daily: durum onarılamadı ({type(e).__name__}: {e})"); return 0
+
+
 def run(site, root=HERE, now=None, force=False):
     data, hist, model = jload(Path(site) / "data.json"), jload(Path(site) / "history.json"), jload(root / "tavan_model.json")
     if not data or not model or not hist or not hist.get("index"):
@@ -341,6 +387,7 @@ def run(site, root=HERE, now=None, force=False):
         state["days"] = (state.get("days", []) + [{"d": trade_date, "t": hit}])[-KEEP:]; state["asof"] = trade_date
     else:
         hit = sorted(set(hit) | set(state["days"][-1]["t"])) if state["days"] and state["days"][-1]["d"] == trade_date else hit
+    repair_state(state, root)         # önbellek varsa iç boşluklar/hatalı tohum günleri eğitim tanımıyla onarılır
     fill_state(state, root)           # bugün eklendikten sonra: yalnız 60 güne kalan eksik geçmiş önbellekten tamamlanır
     state["scored"] = trade_date
     if do_onset:
@@ -379,7 +426,9 @@ def run(site, root=HERE, now=None, force=False):
         o_hit = lambda t: 1 if t[2] > 0 else 0    # res = [ad, p, ilk tavan günü (0=yok), ...]
         ocal, ocal_n = live_factor(olive, o_hit)
         ocurve, ocal_bins = live_curve(olive, o_hit)
-        orows = onset_score(stocks, state["days"], hist, omodel, len(hit), ocurve or ocal)
+        ev_set = set(omodel.get("evren") or [])
+        mt_ev = sum(1 for n in hit if n in ev_set) if ev_set else len(hit)     # mkt_tav_l eğitimde YALNIZ eğitim evreninin tavan sayısı (tavan_onset.py): canlıda aynı evren sayılır (tüm hisse ~2 kat fazlaydı)
+        orows = onset_score(stocks, state["days"], hist, omodel, mt_ev, ocurve or ocal)
         evt = jload(root / "tavan_olay_today.json") or {}
         evs = evt.get("ev", {}) if evt.get("asof") == trade_date else {}
         for r in orows:
