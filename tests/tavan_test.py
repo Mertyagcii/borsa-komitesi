@@ -305,6 +305,19 @@ with tempfile.TemporaryDirectory() as td:
     short = {k: v.iloc[:30] for k, v in wide.items()}
     (root / "cache" / "ohlcv_wide.pkl").write_bytes(pickle.dumps(short))
     chk("durum tamamlama: önbellek durumun ilk gününü kapsamıyorsa atlanır (arada boşluk bırakılmaz)", D.fill_state(st_b, root) == 0 and st_b["days"] == cur_days)
+    # yükleme önceliği: genişletilmiş evren yalnız genis=True ile ve varsa; yoksa/başka çağıranlar için eski sıra
+    old_here = M.HERE
+    try:
+        M.HERE = root
+        (root / "cache" / "ohlcv_wide.pkl").write_bytes(pickle.dumps({"A": wide["S1"], "B": wide["S2"]}))
+        d0, s0 = M.load(genis=True)
+        (root / "cache" / "ohlcv_genis.pkl").write_bytes(pickle.dumps({"A": wide["S1"], "B": wide["S2"], "C": wide["S3"]}))
+        d1, s1 = M.load(genis=True); d2, s2 = M.load()
+    finally:
+        M.HERE = old_here
+    chk("tavan_model.load: genişletilmiş evren yoksa eski önbelleğe düşer", s0 == "ohlcv_wide.pkl" and set(d0) == {"A", "B"})
+    chk("tavan_model.load: genis=True ve ohlcv_genis.pkl varsa onu okur; varsayılan çağrı (yön/gün içi/tavan öncesi) etkilenmez", s1 == "ohlcv_genis.pkl" and set(d1) == {"A", "B", "C"} and s2 == "ohlcv_wide.pkl" and set(d2) == {"A", "B"})
+    (root / "cache" / "ohlcv_genis.pkl").unlink()
     # run(): önbellekten tamamlanan durum günlüğü yazılır, cnt60 hesaba girer
     (root / "cache" / "ohlcv_wide.pkl").write_bytes(pickle.dumps(wide))
     site2 = root / "site"; site2.mkdir()

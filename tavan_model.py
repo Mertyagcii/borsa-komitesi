@@ -25,8 +25,10 @@ LABEL = {"streak": "tavan serisi", "ret1": "bugünkü getiri", "rvol": "göreli 
 BANDS = [(0, 0.02), (0.02, 0.05), (0.05, 0.10), (0.10, 0.20), (0.20, 0.40), (0.40, 0.55), (0.55, 0.70), (0.70, 1.01)]   # üst bantlar ince: "%51" ile "%69" aynı banda düşüp aynı aralığı göstermesin
 
 
-def load():
-    for name in ("ohlcv_wide.pkl", "ohlcv.pkl"):
+def load(genis=False):
+    """genis=True: ÖNCE genişletilmiş evren (cache/ohlcv_genis.pkl, canlı kuralla ~600 hisse; yalnız tavan modeli kullanır: çevrimdışı ileri doğrulamada evren dışı Brier becerisi 0,074 → 0,080).
+    Yok/okunamıyorsa eski sıra (ohlcv_wide.pkl, ohlcv.pkl). Diğer modeller (yön, gün içi, tavan öncesi) genis=False ile kalır: onlar için doğrulanmadı."""
+    for name in (("ohlcv_genis.pkl",) if genis else ()) + ("ohlcv_wide.pkl", "ohlcv.pkl"):
         p = HERE / "cache" / name
         if p.exists():
             return {k: v.sort_index() for k, v in pickle.loads(p.read_bytes()).items() if not k.startswith("XU")}, name
@@ -262,7 +264,7 @@ def apply_split(iso_t, iso_d, raw, tavan_now):
 
 
 def main(argv=None):
-    data, src = load()
+    data, src = load(genis=True)
     if not data:
         print("cache yok: tavan modeli atlandı (mevcut model korunur)")
         return 0

@@ -52,6 +52,7 @@ jobs:
           python forecast.py || echo forecast >> cache/basarisiz.txt            # hafta/ay/6 ay/yıl olasılık konisi + ileri doğrulamalı kapsama testi (ohlcv.json'dan, saniyeler)
           python forecast_log.py || echo forecast_log >> cache/basarisiz.txt        # tahmin bantlarını kaydet, ufku dolanları gerçekleşenle kıyasla (canlı karne)
           WIDE_CAP=250 python pull_wide.py --if-stale || echo pull_wide >> cache/basarisiz.txt   # geniş evren önbelleği (çalışma başına yoksa çekilir): tavan/yön modelleri HER çalışmada güncel veriyle eğitilsin (önceden önbellek yok diye atlanıyor, modeller 53 gün eski kalıyordu)
+          WIDE_CAP=600 python pull_wide.py --genis --if-stale || echo pull_genis >> cache/basarisiz.txt   # genişletilmiş evren (~600 hisse, canlı kural av30>=5 mn TL): YALNIZ tavan modeli için; yoksa tavan modeli ohlcv_wide.pkl'e düşer
           python tavan_model.py || echo tavan_model >> cache/basarisiz.txt   # tavan olasılığı modeli (cache/ohlcv_wide.pkl varsa, yani geniş evren bu çalışmada yenilendiyse; yoksa mevcut model korunur)
           python yon_model.py || echo yon_model >> cache/basarisiz.txt   # beklenti/risk motoru (gunluk; ayni cache kosulu)
           python gunici_model.py || echo gunici_model >> cache/basarisiz.txt   # gun ici egilim modeli (gunluk; ayni cache kosulu)
