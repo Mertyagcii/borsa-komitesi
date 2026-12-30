@@ -20,13 +20,18 @@ if (!C) { console.log("data.json yok; atlandı."); process.exit(0); }
 const alarms = C.run("marketAlarms()");
 let st = rj(STATE, {date: now.date, sent: []});
 if (st.date !== now.date) st = {date: now.date, sent: []};
-const fresh = alarms.filter(a => a.sev >= 3 && !st.sent.includes(a.id));
+/* Seans açılışında (11:30'a kadar) hacim alarmı üretilmez: rvol geçen süreye bölünerek tam güne ölçeklenir ve açılış hacmi onu 8 kata kadar şişirir;
+   tüm büyük hisseler aynı anda "patladı" görünür (30.12.2026 10:04). Ayrıca hacim alarmı e-postası günde en çok 2 kez gider (kalanı yalnız alarm_log.json'a yazılır). */
+const erken = now.min < 11 * 60 + 30, HACIM_MAIL_GUNLUK = 2;
+const aday = alarms.filter(a => a.sev >= 3 && !st.sent.includes(a.id) && !(erken && a.type === "hacim"));
+const hv = st.hmail || 0, fresh = aday.filter(a => a.type !== "hacim" || hv < HACIM_MAIL_GUNLUK);
+if (fresh.some(a => a.type === "hacim")) st.hmail = hv + 1;
 const seen = new Set(log.alarms.filter(a => a.d === now.date).map(a => a.id));
-alarms.filter(a => a.sev >= 2 && !seen.has(a.id)).forEach(a => log.alarms.push({d: now.date, t: now.hm, id: a.id, sev: a.sev, type: a.type, n: a.n, text: a.text}));
+alarms.filter(a => a.sev >= 2 && !seen.has(a.id) && !(erken && a.type === "hacim")).forEach(a => log.alarms.push({d: now.date, t: now.hm, id: a.id, sev: a.sev, type: a.type, n: a.n, text: a.text}));
 log.alarms = log.alarms.slice(-600); log.updated = now.date + " " + now.hm;
 fs.writeFileSync(LOG, JSON.stringify(log)); publishLog();
+st.sent.push(...aday.map(a => a.id));
 if (fresh.length) {
-  st.sent.push(...fresh.map(a => a.id));
   fs.writeFileSync("alarms.txt", `🚨 KRİTİK PİYASA ALARMI ${now.date} ${now.hm}\n` + fresh.slice(0, 12).map(a => "• " + a.text).join("\n") + "\n(yatırım tavsiyesi değildir)");
 }
 fs.writeFileSync(STATE, JSON.stringify(st));

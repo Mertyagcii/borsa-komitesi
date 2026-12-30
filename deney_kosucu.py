@@ -75,7 +75,7 @@ def paired(O1, O2, T, rng):
 
 def main():
     import tavan_model as T
-    t0 = time.time(); data, src = T.load()
+    t0 = time.time(); data, src = T.load(genis=True)   # üretim tavan modeliyle aynı evren
     if not data:
         print("cache yok: deney atlandı"); return 0
     A = T.build(data)

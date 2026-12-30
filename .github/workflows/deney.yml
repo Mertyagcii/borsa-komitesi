@@ -16,7 +16,7 @@ concurrency:
 jobs:
   deney:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +30,7 @@ jobs:
           WIDE_CAP: "250"
         run: |
           python pull_wide.py --if-stale || true
+          WIDE_CAP=600 python pull_wide.py --genis --if-stale || true   # tavan deneyleri üretimle aynı (genişletilmiş) evrende koşar
           python global_veri.py || true
           python deney_kosucu.py
       - name: Agac deneyi (yalniz olcum, canliya girmez)

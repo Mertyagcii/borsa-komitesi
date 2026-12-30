@@ -225,7 +225,7 @@ if op.exists():
     mo = json.loads(op.read_text(encoding="utf-8"))
     chk("gerçek onset modeli: şema tutarlı", len(mo["model"]["b"]) == len(mo["model"]["feats"]) + 1 and mo["model"]["feats"] == O.FEATS and len(mo["model"]["iso"]) >= 10)
     chk("gerçek onset modeli: örneklem dışı AUC > 0,65 ve tabandan iyi Brier", mo["wf"]["auc"] > 0.65 and mo["wf"].get("brierSkillCal", mo["wf"]["brierSkill"]) > 0)
-    chk("gerçek onset modeli: bantlarda kalibrasyon makul (fark < 6 puan)", all(abs(b["pred"] - b["real"]) < 0.06 for b in mo["bands"]))
+    chk("gerçek onset modeli: bantlarda kalibrasyon makul (n>=1000 bantlarda fark < 6 puan; küçük bantlar gürültüdür)", all(abs(b["pred"] - b["real"]) < 0.06 for b in mo["bands"] if b["n"] >= 1000))
 mp = ROOT / "tavan_model.json"
 if mp.exists():
     m = json.loads(mp.read_text(encoding="utf-8"))

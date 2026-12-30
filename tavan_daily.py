@@ -224,7 +224,8 @@ def onset_features(s, days, hist_stock, mkt_tav, mkt_ret, sc):
 
 def onset_score(stocks, days, hist, model, mkt_tav, cal=1.0):
     M = model["model"]; F, mu, sd, b, iso = M["feats"], M["mu"], M["sd"], M["b"], M["iso"]
-    chg = sorted(s["change"] for s in stocks if s.get("change") is not None)
+    ev0 = set(model.get("evren") or [])      # eğitimde mkt_ret, evren hisselerinin medyanıdır: canlıda da aynı kümeden hesaplanır (tüm piyasa ≠ evren: özellik denetiminde -0,41 sd fark)
+    chg = sorted(s["change"] for s in stocks if s.get("change") is not None and (not ev0 or s["name"] in ev0))
     mret = max(-11.0, min(11.0, chg[len(chg) // 2])) if chg else 0.0
     hs = (hist or {}).get("stocks", {})
     rows = []

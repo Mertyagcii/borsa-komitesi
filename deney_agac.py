@@ -85,7 +85,7 @@ def main(argv=None):
         budget = float(argv[argv.index("--budget-s") + 1])
     import tavan_model as T
     import deney_kosucu as D
-    data, src = T.load()
+    data, src = T.load(genis=True)   # üretim tavan modeliyle aynı evren
     if not data:
         print("cache yok: ağaç deneyi atlandı"); return 0
     A = T.build(data)
